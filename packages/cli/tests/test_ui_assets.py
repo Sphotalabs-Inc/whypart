@@ -8,6 +8,8 @@ off-box, and an asset that no longer runs.
 from __future__ import annotations
 
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -219,3 +221,20 @@ def test_review_groups_decisions_by_folder_and_points_at_the_map_tab() -> None:
     source = (assets_dir() / "browse.js").read_text("utf-8")
     assert 'data-open-tab="map"' in source
     assert "topic" not in source.lower()
+
+
+@pytest.mark.phase_3
+def test_every_ui_script_parses() -> None:
+    """A syntax error in any asset blanks the whole page, and no Python test runs the JavaScript.
+
+    An unescaped quote in a copy change did exactly that once. Uses Node when it is installed
+    (the UI itself needs none), and says so when it is not.
+    """
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed; the UI scripts were not syntax-checked")
+    for path in sorted(assets_dir().glob("*.js")):
+        result = subprocess.run(  # noqa: S603 - fixed argv, repo files
+            [node, "--check", str(path)], capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, f"{path.name} does not parse:\n{result.stderr}"

@@ -128,7 +128,7 @@
   const SIDE_LISTS = {
     orphaned: {
       label: "Orphaned",
-      hint: "The code these decisions point at is gone or moved. Mark any that no longer hold as "No longer applies"; decisions on nearby code are listed as possible replacements.",
+      hint: "The code these decisions point at is gone or moved. Mark any that no longer hold with No longer applies; decisions on nearby code are listed as possible replacements.",
       count: function (view) {
         return (view.orphaned || []).length;
       },
