@@ -86,9 +86,10 @@
       identity: identity,
       request: apiFetch,
       successor: successor,
-      done: async function () {
+      done: async function (note) {
         await refresh();
         if (map) await map.reload("Approved " + id);
+        if (note) announce(note);
       },
     });
   }

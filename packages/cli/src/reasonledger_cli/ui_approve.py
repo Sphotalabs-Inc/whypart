@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from reasonledger_core.decisions import load_decisions_from_dir
 from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename
 from reasonledger_core.decisions.lifecycle import (
     RetireError,
@@ -22,6 +23,7 @@ from reasonledger_core.decisions.lifecycle import (
 from reasonledger_core.decisions.service import ApproveError, approve_decision
 from reasonledger_core.models.decision import DecisionOversight
 from reasonledger_core.privacy.pii_linter import PiiLintError
+from reasonledger_core.reasoning.impact import UnknownDecisionError, retire_impact
 
 from reasonledger_cli.ui_identity import JsonResponse, NoIdentityError, acting_as
 
@@ -81,6 +83,34 @@ def _supersede(root: Path, decision_id: str, body: dict[str, Any]) -> JsonRespon
         "status": record.frontmatter.status.value,
         "superseded_by": record.frontmatter.superseded_by,
         "superseded_decided_by": record.frontmatter.superseded_decided_by,
+    }
+
+
+def handle_get_impact(root: Path, decision_id: str) -> JsonResponse:
+    """GET /api/impact?id=<id>: what marking it no longer applying leaves without an explanation.
+
+    Read-only. The retire dialog shows this before the person decides, so the verdict is never
+    mistaken for a change to the code: it lists the places that would lose their only decision,
+    and who still explains the rest.
+    """
+    try:
+        impacts = retire_impact(
+            load_decisions_from_dir(root / DECISIONS_DIR), decision_id, root=root
+        )
+    except UnknownDecisionError:
+        return 404, {"error": "unknown id"}
+    return 200, {
+        "id": decision_id,
+        "loci": [
+            {
+                "locus": i.locus,
+                "covered_by": list(i.covered_by),
+                "file_exists": i.file_exists,
+                "left_unexplained": i.left_unexplained,
+            }
+            for i in impacts
+        ],
+        "left_unexplained": sum(1 for i in impacts if i.left_unexplained),
     }
 
 

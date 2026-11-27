@@ -202,6 +202,19 @@ or a choice is reversed, retiring or superseding the decision stops anyone follo
 that no longer holds: the decision stays as history, but drops out of conflicts, coverage and
 the waiting list, and `why` labels it.
 
+**What retiring leaves behind.** Before you confirm **No longer applies**, the dialog lists the
+places the decision explained that would have no other decision in force behind them, and the
+places other decisions still explain. `reasonledger retire` prints the same list afterwards:
+
+```text
+dec_dhzm4x: retired by sam (The cache layer was removed)
+Your code was not changed. These places now have no decision in force explaining them:
+  src/payments/retry.ts:1-6
+```
+
+Use that list as your to-do: record a replacement decision, or leave the code as it is. A place
+whose file no longer exists is not listed; there is nothing left to explain.
+
 **If retiring a decision means the code should change too,** change the code yourself (or ask
 your agent to) and commit both together. ReasonLedger will not do it for you, by design: it is
 the record of why, so it can still tell you why after the code has moved on.

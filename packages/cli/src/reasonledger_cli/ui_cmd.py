@@ -22,7 +22,7 @@ from reasonledger_cli.conflict_config_ui import (
     handle_get_conflict_config,
     handle_post_conflict_config,
 )
-from reasonledger_cli.ui_approve import handle_decision_action
+from reasonledger_cli.ui_approve import handle_decision_action, handle_get_impact
 from reasonledger_cli.ui_config import (
     handle_get_config,
     handle_post_config,
@@ -146,6 +146,12 @@ def make_ui_handler(*, root: Path, token: str, origin: str) -> type[BaseHTTPRequ
                 if path == "/api/view":
                     view = build_ledger_view_cached(root)
                     self._send_json(200, view.model_dump_json())
+                    return
+                if path == "/api/impact":
+                    ids = parse_qs(parsed.query).get("id", [""])
+                    if self._decision_id(ids[0]) is None:
+                        return
+                    self._send_json(*handle_get_impact(root, ids[0]))
                     return
                 if path == "/api/changed":
                     # A token the page polls: it moves when a decision, proposal, verdict or the

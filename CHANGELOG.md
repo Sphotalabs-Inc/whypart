@@ -14,6 +14,12 @@ Versions move in lockstep across `reasonledger-core`, `reasonledger` and `reason
 - The Map tab opens with a short line on what the map is for.
 - A little more room between lines and cards in the UI.
 
+### Added
+
+- Marking a decision as no longer applying now shows what it leaves behind. The dialog lists the
+  places it explained that no other decision in force explains, and `reasonledger retire` prints
+  the same list. Nothing in your code changes. New `GET /api/impact?id=<decision>` for the UI.
+
 ### Fixed
 
 - The UI no longer goes stale. It checks every few seconds (and when you return to the tab) whether
