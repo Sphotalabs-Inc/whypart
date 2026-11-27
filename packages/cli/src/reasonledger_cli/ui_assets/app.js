@@ -271,6 +271,9 @@
   async function onAction(ev) {
     const btn = ev.target.closest("[data-action]");
     if (!btn) return;
+    // Edit map draws its own data-action buttons (Merge into…, Rename, Move…) and handles them itself;
+    // redrawing the page here would close the form the button just opened.
+    if (btn.closest("#organize-pane")) return;
     const action = btn.getAttribute("data-action");
     try {
       if (action === "confirm") {

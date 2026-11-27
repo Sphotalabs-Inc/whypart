@@ -238,3 +238,19 @@ def test_every_ui_script_parses() -> None:
             [node, "--check", str(path)], capture_output=True, text=True, check=False
         )
         assert result.returncode == 0, f"{path.name} does not parse:\n{result.stderr}"
+
+
+@pytest.mark.phase_3
+def test_the_page_handler_leaves_edit_map_buttons_to_the_workbench() -> None:
+    """app.js redraws the whole page after any data-action click it does not know.
+
+    The Edit map workbench has its own data-action buttons (Merge into..., Rename, Move). If
+    the page handler also sees them it redraws, and the merge form or rename box the button
+    just opened disappears. No Python test runs the DOM, so guard the exclusion itself.
+    """
+    page = (assets_dir() / "index.html").read_text("utf-8")
+    app = (assets_dir() / "app.js").read_text("utf-8")
+    assert 'id="organize-pane"' in page
+    assert 'btn.closest("#organize-pane")' in app
+    workbench = (assets_dir() / "organize_ui.js").read_text("utf-8")
+    assert 'data-action="' in workbench

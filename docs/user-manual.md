@@ -339,6 +339,40 @@ opposite question: *which parts of my app have recorded reasoning, and which hav
 Your agent can build a better map with the MCP tools `get_mapping_task` and
 `submit_module_map`.
 
+### 5.4 Fix the map when the first guess is wrong
+
+`map --scan` reads folders, file names and git history, so it guesses. It may give one feature
+two modules because it lives in two folders, or leave a file in the wrong one. Nothing counts
+until you confirm it, and you can change anything. In the UI, open **Map**, then **Edit map**:
+
+1. **Confirm or reject proposals.** The **Inbox** lists each proposed module, most trusted first.
+   **Confirm** accepts it. **Reject** drops it, and it stays dropped when the map is rebuilt.
+   **Skip for now** leaves it for later.
+2. **Merge two modules that are really one.** Open the one to fold away (say `billing`), choose
+   **Merge into…**, type the module that stays (`payments`) and press **Merge**. Its files and
+   decisions move with it.
+3. **Rename** a module from the same screen.
+4. **Move files.** Open the module they are in, tick the files, type the module to move them to
+   and press **Move**. Before you do, it tells you how many files move and which decisions change
+   module. **New module from selection** starts a module from the ticked files.
+5. Every change shows an **Undo** link until you do something else.
+
+All of this edits `.reasonledger/modules.yml` and nothing else: your code is never touched.
+Files you place by hand stay where you put them when you run `map --scan` again. Commit
+`modules.yml` so your team shares one map.
+
+The same from a terminal:
+
+```bash
+reasonledger modules                                  # confirmed, proposed, buckets
+reasonledger modules confirm api payments reports     # accept proposals
+reasonledger modules merge payments billing           # keep payments, fold billing into it
+reasonledger modules label src/api/webhookRoutes.ts payments   # move a file
+reasonledger modules rename payments "Payments and billing"
+reasonledger modules reject reports --reason "not a feature"
+reasonledger modules place dec_abc123 payments        # file a decision whose code anchor is gone
+```
+
 ---
 
 ## 6. The review UI
@@ -349,9 +383,11 @@ reasonledger ui      # serves on 127.0.0.1 until you press Ctrl+C
 
 | Tab | Shows | Fills in when |
 |---|---|---|
+| **Overview** | How many decisions are judged and pending, whose idea each was, coverage by module, and a box to ask why about a file or line | Any time |
 | **Review** | A getting-started checklist, then proposals and decisions waiting for you | Your agent records a decision, or you `import` |
-| **Map** | Your modules and the decisions that cover them | A map exists (§5.3) |
-| **Organize** | A workbench to move files between modules and place decisions | A map exists (§5.3) |
+| **Conflicts** | Pairs of decisions that may disagree, and your verdicts on them | Related decisions exist (§5.2) |
+| **Ask** | Search for a decision, or browse them by folder; the place to choose **No longer applies** | Any time |
+| **Map** | Your modules and the decisions that cover them. **Edit map** switches this tab to a workbench: confirm, merge and rename modules, move files, place decisions (§5.4) | A map exists (§5.3) |
 | **Settings** | The model for `import` and `judge`, and what may be sent to it | Any time; the default is no model |
 
 An empty tab means nothing has been recorded yet, not that something is broken.
@@ -421,6 +457,7 @@ the agent sees only what it can already see in your repo.
 | `reasonledger confirm` / `reject` | Accept or drop a proposal |
 | `reasonledger judge` / `dismiss` | Judge related pairs; mark a false alarm |
 | `reasonledger map --scan` | Propose the module map without a model |
+| `reasonledger modules …` | Confirm, rename, merge or reject modules and move files between them (§5.4) |
 | `reasonledger consent` | Show or change what may be sent to a model |
 
 `reasonledger <command> --help` lists every flag. The policy gate (`check --policy`), the
@@ -495,10 +532,28 @@ reasonledger ui            # Map tab: tiles with an empty bar have no recorded r
 
 Use it before a refactor, or after an agent session, to see where reasoning is thin (§5.3).
 
+If the tiles look wrong, fix the map first (§9.8).
+
 ### 9.7 Backfilling a repo that already has history
 
 Your decisions may already be written down in `CLAUDE.md`, `docs/` or commit messages. Stage
 them as proposals and confirm what is right (§5.1). Nothing reaches the ledger until you do.
+
+### 9.8 The first map is not quite right
+
+The scan proposed `payments` and `billing` as two modules, but they are one feature, and a
+webhook route under `api/` really belongs with payments. Confirm what is right, then fix the rest:
+
+```bash
+reasonledger map --scan
+reasonledger modules confirm api payments reports
+reasonledger modules merge payments billing
+reasonledger modules label src/api/webhookRoutes.ts payments
+reasonledger ui            # Map: the tiles now show where the reasoning actually is
+```
+
+The same steps are in **Map → Edit map** (§5.4). Your code is not touched: only
+`.reasonledger/modules.yml` changes, so commit it and your team shares the corrected map.
 
 ---
 

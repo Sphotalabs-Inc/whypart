@@ -22,6 +22,10 @@ Versions move in lockstep across `reasonledger-core`, `reasonledger` and `reason
 
 ### Fixed
 
+- **Edit map**: **Merge into…** and **Rename** now stay open. The page redrew itself on every
+  button click, which closed the merge form and the rename box the moment they opened, so a
+  module could not be merged or renamed from the UI (`reasonledger modules merge` and `rename`
+  were unaffected).
 - The UI no longer goes stale. It checks every few seconds (and when you return to the tab) whether
   a decision, proposal, verdict or the module map changed on disk, and redraws if so. It waits while
   a dialog is open, you are typing, or you are editing the map.
