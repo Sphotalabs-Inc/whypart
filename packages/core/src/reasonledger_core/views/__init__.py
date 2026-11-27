@@ -3,6 +3,7 @@
 from reasonledger_core.views.cache import (
     build_ledger_view_cached,
     clear_view_cache,
+    ledger_change_stamp,
     ledger_fingerprint,
 )
 from reasonledger_core.views.ledger import (
@@ -29,5 +30,6 @@ __all__ = [
     "build_ledger_view_cached",
     "build_stats",
     "clear_view_cache",
+    "ledger_change_stamp",
     "ledger_fingerprint",
 ]

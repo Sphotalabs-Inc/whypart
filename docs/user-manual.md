@@ -23,7 +23,11 @@ This manual gets you from nothing to a working loop in about ten minutes. Deeper
   surfaced as a conflict (optional, §5.2).
 
 Nothing runs in the background and nothing leaves your machine unless you configure a model
-and allow it (§7). Your application code is never modified.
+and allow it (§7).
+
+**ReasonLedger records reasoning; it never touches your code.** Approving, retiring or
+superseding a decision updates that decision's file and nothing else. It does not change, merge,
+revert or block any source file. Think `git blame`, not `git revert` (§4.3 spells out each verdict).
 
 ---
 
@@ -75,6 +79,41 @@ are not written to; `init` prints where theirs goes.
 
 Then **restart your agent** so it picks up the MCP server. Claude Code asks you to approve the
 project server the first time.
+
+### 3.1 Your first ten minutes
+
+The quickest way to see the whole loop is to make one real decision and follow it through.
+
+1. **Give your agent a small task that involves a real choice.** Naming ReasonLedger in the
+   prompt makes the first run certain; the rule `init` wrote already asks the agent to record
+   real choices on its own.
+
+   ```text
+   Add retry handling to the webhook sender in src/payments. Choose a backoff strategy and
+   record the decision with ReasonLedger.
+   ```
+
+2. **See what it recorded.**
+
+   ```bash
+   reasonledger status      # one decision should be waiting for you
+   ```
+
+3. **Review it.** Run `reasonledger ui`, open the **Review** tab and press **Review** on the
+   decision. You see the whole record: the question, the choice, the alternatives it rejected,
+   and the code it explains. Press **Approve reasoning** if you agree. This writes your name and
+   the time into the decision file under `.reasonledger/decisions/`. Your code is not touched.
+4. **Ask why.** Pick a line the agent wrote:
+
+   ```bash
+   reasonledger why src/payments/retry.ts:4
+   ```
+
+5. **Commit the decision file with the code it explains,** in the same pull request.
+
+If `status` shows nothing, the agent did not record. Check that you restarted it and approved
+the project server (§3), then ask it directly to record the decision it just made. An agent that
+records nothing is worth reporting: that is the most useful thing to learn from a trial (§10).
 
 ---
 
@@ -137,15 +176,35 @@ reasonledger status                          # lists what is waiting for a verdi
 reasonledger approve dec_dhzm4x              # add --as modified or --as rejected if that is the honest verdict
 ```
 
-Or run `reasonledger ui`, press **Review** on the decision and approve from the dialog, which
-shows the whole record first (§6). Commit the decision file in the same PR as the code it explains.
+Or run `reasonledger ui`, press **Review** on the decision and choose **Approve reasoning** in
+the dialog, which shows the whole record first (§6). Commit the decision file in the same PR as the code it explains.
 
 **Who you are.** Nothing asks for your name. An approval is recorded under the `user.name` git
 has for this checkout, the same name your commit of the decision file carries, along with the
 time. The browser cannot send a different name; with no `user.name` set the UI refuses and tells
 you to run `git config user.name "Your Name"`. On the command line `--by <name>` overrides it.
 
-### 4.3 When a decision stops applying
+### 4.3 What your verdicts do, and when a decision stops applying
+
+Every verdict is about the *reasoning*, not the code. This is what each one writes, and what it
+leaves alone:
+
+| You do this | The decision file gets | Your source code |
+|---|---|---|
+| **Approve** (`reasonledger approve`, or **Approve reasoning** in the UI) | `oversight: reviewed`, your name and the time. `--as modified` or `--as rejected` records the other honest verdicts. | Unchanged |
+| **Retire** (`reasonledger retire`, or **No longer applies** in the UI) | `status: retired`, who, when and your reason | Unchanged |
+| **Supersede** (agent records a replacement, or `reasonledger supersede`) | `status: superseded`, pointing at the decision that stands | Unchanged |
+
+**Why bother, if nothing changes in the code?** Because the record is what `why` reads, and what
+the next person or agent trusts. Until you approve, a decision is the agent's claim and is
+labelled pending; once you approve, `why` shows who vouched for it and when. When code is removed
+or a choice is reversed, retiring or superseding the decision stops anyone following reasoning
+that no longer holds: the decision stays as history, but drops out of conflicts, coverage and
+the waiting list, and `why` labels it.
+
+**If retiring a decision means the code should change too,** change the code yourself (or ask
+your agent to) and commit both together. ReasonLedger will not do it for you, by design: it is
+the record of why, so it can still tell you why after the code has moved on.
 
 An approved decision is not approved forever. Two ways take one out of force, and both keep the
 record and its original approval as history:
@@ -154,13 +213,13 @@ record and its original approval as history:
 reasonledger retire dec_dhzm4x --reason "The cache layer was removed"   # nothing replaces it
 ```
 
-- **Retire** (the command above, or **Retire** on the card in the UI): status becomes `retired`,
+- **Retire** (the command above, or **No longer applies** on the card in the UI): status becomes `retired`,
   with who, when and the reason you must give.
 - **Supersede**: have the agent record the replacement with `supersedes: dec_dhzm4x`. The old
   record becomes `superseded` and points at its successor.
 - **Choose between two that clash**: when both decisions already exist, run
   `reasonledger supersede dec_dhzm4x --successor dec_9k2m1p --reason "Covers both cases"`, or
-  click **Keep** on the one that stands in the conflict on the Review tab. The other becomes
+  click **Keep** on the one that stands in the conflict on the Conflicts tab. The other becomes
   `superseded` with who chose, when and the reason; the one that stands is not changed.
 
 Retired and superseded decisions stay visible, labelled, and drop out of conflicts, coverage and
@@ -252,6 +311,18 @@ reasonledger map --scan          # no model, nothing sent
 
 This proposes a module map from the structure of your repo into `.reasonledger/modules.yml`. Once you
 confirm modules, the UI shows which decisions cover each module and which modules have none.
+
+**What the map is for.** `why` starts from a line and finds its decision. The map answers the
+opposite question: *which parts of my app have recorded reasoning, and which have none?*
+
+- Each **tile** is a module, a part of your code. Its **bar** shows how many of its files a
+  decision explains.
+- **Open a tile** to see the decisions behind that module. A decision that touches several
+  modules is listed in each tile, and counted once in the total.
+- A tile with an empty bar is code nobody has explained yet: a good place to look before a
+  refactor, or to check that an agent's new work was recorded.
+- **Edit map** moves files between modules and places decisions. It edits
+  `.reasonledger/modules.yml` only, never your code.
 Your agent can build a better map with the MCP tools `get_mapping_task` and
 `submit_module_map`.
 
@@ -271,6 +342,10 @@ reasonledger ui      # serves on 127.0.0.1 until you press Ctrl+C
 | **Settings** | The model for `import` and `judge`, and what may be sent to it | Any time; the default is no model |
 
 An empty tab means nothing has been recorded yet, not that something is broken.
+
+The page checks every few seconds whether your agent, git or the command line changed the
+ledger, and redraws when it did. It waits while a dialog is open, you are typing, or you are
+editing the map. **↻ Refresh** forces a redraw.
 
 ---
 
@@ -340,13 +415,87 @@ HTML snapshot and the rest are in [`product-guide.md`](product-guide.md).
 
 ---
 
-## 9. If you are trying this for someone
+## 9. Use cases
+
+### 9.1 "Why is this here?" before you change it
+
+You are about to simplify `withRetry`. Ask first:
+
+```bash
+reasonledger why src/payments/retry.ts::withRetry
+```
+
+You get the choice, the alternatives that were rejected and why, and who approved it. If the
+reason still holds, you have saved yourself from re-trying a rejected idea. If it no longer
+holds, you know exactly what changed.
+
+### 9.2 Reviewing an agent's pull request
+
+The agent's pull request carries decision files next to the code. As reviewer you read the
+reasoning before the diff:
+
+```bash
+reasonledger status        # what is waiting for a verdict
+reasonledger ui            # Review tab: read each record, then Approve reasoning
+```
+
+Your approval is written into the decision file, so it ships with the code in the same PR.
+
+### 9.3 Keeping an agent from re-deciding settled questions
+
+Before it chooses, the agent asks `query_decisions` whether the question was already decided,
+and `decisions_for` for the file it is about to edit (§4.1). If a decision covers it, the agent
+follows it, or records a new decision that supersedes the old one with a reason. Either way the
+change of mind is on the record instead of silently drifting.
+
+### 9.4 A feature is removed
+
+The code is gone, but its decisions are still in the ledger. `status` and the UI list them as
+orphaned. Close them out with the reason:
+
+```bash
+reasonledger status
+reasonledger retire dec_dhzm4x --reason "The cache layer was removed"
+```
+
+The record stays as history, so `why` can still explain what the old code was for.
+
+### 9.5 Two decisions disagree
+
+Run the judge (it needs a configured model, or your coding agent over MCP, §5.2), then settle
+each conflict it finds:
+
+```bash
+reasonledger judge
+reasonledger supersede dec_dhzm4x --successor dec_9k2m1p --reason "Covers both cases"
+```
+
+Or press **Keep** on the one that stands, in the Conflicts tab. To fail a pull request on a
+judged conflict, add `reasonledger check --decisions --base origin/main` to CI (§5.2).
+
+### 9.6 Finding the parts of your app nobody has explained
+
+```bash
+reasonledger map --scan
+reasonledger ui            # Map tab: tiles with an empty bar have no recorded reasoning
+```
+
+Use it before a refactor, or after an agent session, to see where reasoning is thin (§5.3).
+
+### 9.7 Backfilling a repo that already has history
+
+Your decisions may already be written down in `CLAUDE.md`, `docs/` or commit messages. Stage
+them as proposals and confirm what is right (§5.1). Nothing reaches the ledger until you do.
+
+---
+
+## 10. If you are trying this for someone
 
 For your own trial:
 
 The most useful test is on your own repo, during real work:
 
-1. Do §2 and §3, then work with your agent for a session or two.
+1. Do §2 and §3 (the first ten minutes in §3.1 are the fastest start), then work with your agent for a session or two.
 2. Review what it recorded (§4.2).
 3. A few days later, run `why` on a line, function or file the agent wrote.
 

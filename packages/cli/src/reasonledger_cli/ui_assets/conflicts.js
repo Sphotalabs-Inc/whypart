@@ -97,7 +97,7 @@
 
   /**
    * The ways out of a judged conflict: keep one (the other becomes superseded by it), dismiss
-   * it as not a conflict, retire one, or have an agent write a replacement. `settle` is false
+   * it as not a conflict, mark one as no longer applying, or have an agent write a replacement. `settle` is false
    * when a side is a proposal, which is confirmed or rejected instead.
    */
   function settleActions(pair, settle) {
@@ -112,8 +112,8 @@
       dismiss +
       '</div><details class="setup-more"><summary>Other ways to settle it</summary>' +
       '<ul class="setup-options"><li>One no longer applies at all: ' +
-      pairButton("secondary", "retire", pair[0], "", "Retire " + pair[0]) + " " +
-      pairButton("secondary", "retire", pair[1], "", "Retire " + pair[1]) +
+      pairButton("secondary", "retire", pair[0], "", "No longer applies: " + pair[0]) + " " +
+      pairButton("secondary", "retire", pair[1], "", "No longer applies: " + pair[1]) +
       "</li><li>Neither is right: ask your coding agent to record the decision that replaces them. " +
       global.RLSetup.cmd(replacePrompt(pair)) +
       " It supersedes the first; supersede the second with <code>reasonledger supersede " +

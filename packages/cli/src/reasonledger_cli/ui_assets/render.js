@@ -105,7 +105,7 @@
     return (
       '<p class="item-supersede">Replaces ' +
       decisionLink(p.supersedes) +
-      " — confirming this retires that decision.</p>"
+      " — confirming this marks that decision as replaced. No code changes.</p>"
     );
   }
 
@@ -272,7 +272,7 @@
 
   /**
    * `byId` (decisions by id) and `actionsHtml` are given in the live app, where the card can
-   * say what the decision decided and offer Retire without leaving the list.
+   * say what the decision decided and offer "No longer applies" without leaving the list.
    */
   function orphanItem(o, byId, actionsHtml) {
     const d = byId && byId[o.decision_id];

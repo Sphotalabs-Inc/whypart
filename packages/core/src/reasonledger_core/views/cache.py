@@ -14,6 +14,7 @@ from pathlib import Path
 
 from reasonledger_core.decisions.format import DECISIONS_DIR
 from reasonledger_core.importer.propose import PROPOSED_DIR
+from reasonledger_core.modules.config import MANIFEST_PATH
 from reasonledger_core.reasoning.conflict_config import CONFLICT_CONFIG_PATH
 from reasonledger_core.reasoning.dismissals import DISMISSED_PATH
 from reasonledger_core.reasoning.verdicts import VERDICTS_PATH
@@ -58,6 +59,21 @@ def ledger_fingerprint(root: Path) -> tuple[int, float]:
         if side_mtime > max_mtime:
             max_mtime = side_mtime
     return count, max_mtime
+
+
+def ledger_change_stamp(root: Path) -> str:
+    """A short token that changes whenever anything the review UI shows may have changed.
+
+    The ledger fingerprint plus the module map's mtime: a page that polls this and redraws when it
+    moves stays current without re-fetching every view each time. Cheap by the same rule as
+    ``ledger_fingerprint``: file stats only, no content reads.
+    """
+    count, max_mtime = ledger_fingerprint(root)
+    try:
+        map_mtime = (root / MANIFEST_PATH).stat().st_mtime
+    except OSError:
+        map_mtime = 0.0
+    return f"{count}:{max_mtime!r}:{map_mtime!r}"
 
 
 def build_ledger_view_cached(

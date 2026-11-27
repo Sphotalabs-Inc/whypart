@@ -2,6 +2,24 @@
 
 Versions move in lockstep across `reasonledger-core`, `reasonledger` and `reasonledger-mcp`.
 
+## Unreleased
+
+### Changed
+
+- The review UI now says what approving and retiring do: they update the decision record and never
+  change, merge or revert your code. The **Retire** button reads **No longer applies**, the approve
+  button reads **Approve reasoning**, and the dialogs, the state legend and the Conflicts and
+  Orphaned lists say the same. The CLI commands (`approve`, `retire`) and the stored statuses are
+  unchanged.
+- The Map tab opens with a short line on what the map is for.
+- A little more room between lines and cards in the UI.
+
+### Fixed
+
+- The UI no longer goes stale. It checks every few seconds (and when you return to the tab) whether
+  a decision, proposal, verdict or the module map changed on disk, and redraws if so. It waits while
+  a dialog is open, you are typing, or you are editing the map.
+
 ## 0.3.0a9 — pre-release
 
 ### Fixed

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -35,7 +36,7 @@ from reasonledger_core.models.decision import (
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.views import LedgerView
+from reasonledger_core.views import LedgerView, ledger_change_stamp
 
 EXTRACTED_AT = datetime(2026, 7, 22, 12, 0, 0, tzinfo=UTC)
 _TOKEN_HEADER = "X-RL-Token"
@@ -395,7 +396,7 @@ def test_ui_shows_what_a_supersede_would_retire(tmp_path: Path, ui: _UiServer) -
 
     # The renderer turns that field into a warning the reviewer reads before the buttons.
     render_js = (assets_dir() / "render.js").read_text("utf-8")
-    assert "retires that decision" in render_js
+    assert "marks that decision as replaced" in render_js
 
 
 @pytest.mark.phase_3
@@ -443,3 +444,54 @@ def test_ui_serves_spa_shell(ui: _UiServer) -> None:
     status, raw = ui.request("GET", "/api.js", token=None)
     assert status == 200
     assert "RLApi" in raw.decode("utf-8")
+
+
+@pytest.mark.phase_3
+def test_change_stamp_moves_when_a_record_or_the_map_changes(tmp_path: Path) -> None:
+    """The page polls this token, so it must move for anything the UI shows (alpha feedback)."""
+    before = ledger_change_stamp(tmp_path)
+    _stage(tmp_path, "docs/a.md#x", "Retry policy", "Back off")
+    after_record = ledger_change_stamp(tmp_path)
+    assert after_record != before
+
+    manifest = tmp_path / ".reasonledger" / "modules.yml"
+    manifest.write_text("modules: []\n", encoding="utf-8")
+    after_map = ledger_change_stamp(tmp_path)
+    assert after_map != after_record
+
+    # An edit that leaves the file count alone still moves it: the mtime is part of the stamp.
+    bump = manifest.stat().st_mtime + 10
+    os.utime(manifest, (bump, bump))
+    assert ledger_change_stamp(tmp_path) != after_map
+
+
+@pytest.mark.phase_3
+def test_changed_endpoint_serves_the_stamp_and_needs_the_token(
+    tmp_path: Path, ui: _UiServer
+) -> None:
+    status, raw = ui.request("GET", "/api/changed")
+    assert status == 200
+    assert json.loads(raw)["stamp"] == ledger_change_stamp(tmp_path)
+
+    _stage(tmp_path, "docs/b.md#y", "Cache policy", "No cache")
+    status, raw = ui.request("GET", "/api/changed")
+    assert json.loads(raw)["stamp"] == ledger_change_stamp(tmp_path)
+
+    status, _ = ui.request("GET", "/api/changed", token=None)
+    assert status == 403
+
+
+@pytest.mark.phase_3
+def test_app_polls_and_does_not_redraw_over_an_open_dialog() -> None:
+    source = (assets_dir() / "app.js").read_text("utf-8")
+    assert 'apiPath(["changed"])' in source
+    assert "setInterval(pollChanges" in source
+    assert "dialog[open]" in source, "a redraw must not replace a dialog the person is using"
+
+
+@pytest.mark.phase_3
+def test_review_dialog_says_a_verdict_does_not_change_the_code() -> None:
+    """Alpha feedback: a tester expected Retire to revert code. The dialog must say it does not."""
+    review = (assets_dir() / "review.js").read_text("utf-8")
+    assert review.count("not changed") >= 3
+    assert "No longer applies" in review

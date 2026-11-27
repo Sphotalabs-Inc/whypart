@@ -225,8 +225,39 @@
     });
   }
 
+  /** How often the page asks whether the ledger moved on disk, while it is in view. */
+  const POLL_MS = 4000;
+  /** The server's change token as of the last draw; null until the first one. */
+  let lastStamp = null;
+
+  /** True while a redraw would take something away from the person: an open dialog, text being typed, or the map workbench. */
+  function busyEditing() {
+    if (document.querySelector("dialog[open]")) return true;
+    const el = document.activeElement;
+    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+    return activeTab() === "map" && mapMode === "organize";
+  }
+
+  /** Redraw when the ledger changed on disk (an agent recorded, git switched branch, the CLI approved). */
+  async function pollChanges() {
+    if (document.hidden) return;
+    try {
+      const now = await apiFetch(apiPath(["changed"]));
+      if (lastStamp === null || now.stamp === lastStamp) return;
+      // Not accepted yet when busy: the next tick tries again, so nothing is skipped for good.
+      if (busyEditing()) return;
+      await refresh();
+      announce("Updated: the ledger changed on disk.");
+    } catch (err) {
+      // A missed poll is harmless; the next one, or the Refresh button, catches up.
+    }
+  }
+
   async function refresh() {
+    // Read the token first: a change that lands during the draw then shows up on the next poll.
+    const stamp = (await apiFetch(apiPath(["changed"]))).stamp;
     const loaded = await Promise.all([apiFetch(apiPath(["view"])), apiFetch(apiPath(["identity"]))]);
+    lastStamp = stamp;
     identity = loaded[1];
     decisionsById = {};
     (loaded[0].decisions || []).forEach(function (d) {
@@ -294,6 +325,8 @@
     document.addEventListener("click", onNavigate);
     document.addEventListener("click", onAction);
     initTabs();
+    window.setInterval(pollChanges, POLL_MS);
+    document.addEventListener("visibilitychange", pollChanges);
     refresh().catch(function (err) {
       root.innerHTML = '<p class="error">' + escapeHtml(err.message || err) + "</p>";
     });

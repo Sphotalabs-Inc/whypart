@@ -12,17 +12,21 @@
   const MODES = {
     approve: {
       title: "Review decision",
-      verb: "Approve",
+      verb: "Approve reasoning",
       acting: "Approving as",
       buttonClass: "primary",
-      note: "Approving says you read this and agree it should stand.",
+      note:
+        "Approving says you read this and agree the reasoning should stand. It only updates the record: " +
+        "your code is not changed, merged or reverted.",
     },
     retire: {
-      title: "Retire decision",
-      verb: "Retire",
-      acting: "Retiring as",
+      title: "Mark decision as no longer applying",
+      verb: "No longer applies",
+      acting: "Recording as",
       buttonClass: "danger",
-      note: "Retiring keeps the record and its approval as history, and stops it counting as guidance.",
+      note:
+        "This only updates the record: it stays as history, with its approval, and stops counting as guidance. " +
+        "Your code is not changed or reverted. If the code should change too, do that separately.",
       reason: "Why does it no longer apply? (recorded with the decision)",
     },
     supersede: {
@@ -30,7 +34,9 @@
       verb: "Supersede",
       acting: "Superseding as",
       buttonClass: "danger",
-      note: "Superseding keeps this record and its approval as history, and points readers to the decision that stands.",
+      note:
+        "Superseding keeps this record and its approval as history, and points readers to the decision that stands. " +
+        "Your code is not changed.",
       reason: "Why does the other decision stand? (recorded with this one)",
     },
   };
@@ -58,7 +64,7 @@
   /** A decision still in force can be retired whatever its verdict: approval is not forever. */
   function actions(d) {
     if (d.status === "retired" || d.status === "superseded") return "";
-    const retire = decisionButton(d, "retire", "Retire", "secondary");
+    const retire = decisionButton(d, "retire", "No longer applies", "secondary");
     return '<div class="actions">' + reviewAction(d) + retire + "</div>";
   }
 
@@ -73,7 +79,7 @@
   function findAction(d) {
     if (d.status === "retired" || d.status === "superseded") return "";
     const review = global.RLNeeds.isPending(d) ? findButton(d, "approve", "Review", "primary") : "";
-    return '<div class="actions">' + review + findButton(d, "retire", "Retire", "secondary") + "</div>";
+    return '<div class="actions">' + review + findButton(d, "retire", "No longer applies", "secondary") + "</div>";
   }
 
   function lociHtml(d) {

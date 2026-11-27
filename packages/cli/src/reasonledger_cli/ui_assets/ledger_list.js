@@ -10,7 +10,7 @@
   const esc = R.escapeHtml;
 
   function proposalActions(p) {
-    const confirmLabel = p.supersedes ? "Confirm &amp; retire" : "Confirm";
+    const confirmLabel = p.supersedes ? "Confirm &amp; replace" : "Confirm";
     return (
       '<div class="actions">' +
       '<button type="button" class="primary" data-action="confirm" data-id="' +
@@ -90,7 +90,7 @@
     return (
       '<section class="setup-card needs-card"><h2>Waiting on you</h2>' +
       '<p class="hint">Longest-waiting first. Review opens the whole decision; approving there says you read it ' +
-      "and agree it should stand.</p>" +
+      "and agree the reasoning should stand. Approving never changes your code.</p>" +
       group("Decisions to approve", waiting.length, waiting.map(decisionRow).join("")) +
       group(
         "Proposals to confirm",
@@ -128,7 +128,7 @@
   const SIDE_LISTS = {
     orphaned: {
       label: "Orphaned",
-      hint: "The code these decisions point at is gone or moved. Retire any that no longer hold; decisions on nearby code are listed as possible replacements.",
+      hint: "The code these decisions point at is gone or moved. Mark any that no longer hold as "No longer applies"; decisions on nearby code are listed as possible replacements.",
       count: function (view) {
         return (view.orphaned || []).length;
       },

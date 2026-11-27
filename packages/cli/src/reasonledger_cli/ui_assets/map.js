@@ -139,7 +139,11 @@
     const maxFiles = Math.max.apply(null, all.map(function (t) { return t.files; }));
     const capabilities = view.features.length + view.foundations.length;
     state.pane.innerHTML =
-      "<h2>Module map</h2>" + noticeHtml() + global.RLMapActions.datalist() +
+      "<h2>Module map</h2>" +
+      '<p class="map-purpose">The map shows where your app has recorded reasoning and where it has none. ' +
+      "Each tile is a part of your code; its bar shows how much of it a decision explains. " +
+      "Open a tile to see the decisions behind it. Reading only: nothing here changes your code.</p>" +
+      noticeHtml() + global.RLMapActions.datalist() +
       '<p class="map-headline"><strong>' + plural(capabilities, "module") + "</strong> · <strong>" +
       plural(view.files, "file") + "</strong> · <strong>" + plural(view.decisions, "decision") + "</strong></p>" +
       '<p class="map-note">Tiles do not add up to the decision total: a decision anchored in several ' +

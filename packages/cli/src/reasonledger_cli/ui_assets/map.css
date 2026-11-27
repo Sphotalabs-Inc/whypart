@@ -26,6 +26,12 @@
   padding: var(--space-4);
 }
 
+.map-purpose {
+  max-width: 44rem;
+  margin: var(--space-2) 0 var(--space-4);
+  line-height: 1.6;
+}
+
 .map-headline {
   font-size: 1.1rem;
   margin: var(--space-2) 0;
@@ -35,7 +41,8 @@
 .map-facts-line {
   color: var(--color-muted);
   font-size: 0.9rem;
-  margin: var(--space-1) 0;
+  line-height: 1.55;
+  margin: var(--space-2) 0;
 }
 
 .map-toolbar {

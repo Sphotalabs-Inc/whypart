@@ -16,7 +16,7 @@ from reasonledger_core.decisions import load_decisions_from_dir
 from reasonledger_core.decisions.format import DECISIONS_DIR
 from reasonledger_core.reasoning import parse_target, resolve_why, why_payload
 from reasonledger_core.reasoning.why import WhyQueryError
-from reasonledger_core.views import build_ledger_view_cached
+from reasonledger_core.views import build_ledger_view_cached, ledger_change_stamp
 
 from reasonledger_cli.conflict_config_ui import (
     handle_get_conflict_config,
@@ -146,6 +146,11 @@ def make_ui_handler(*, root: Path, token: str, origin: str) -> type[BaseHTTPRequ
                 if path == "/api/view":
                     view = build_ledger_view_cached(root)
                     self._send_json(200, view.model_dump_json())
+                    return
+                if path == "/api/changed":
+                    # A token the page polls: it moves when a decision, proposal, verdict or the
+                    # module map changes on disk, whoever changed it (an agent, git, the CLI).
+                    self._send_json(200, {"stamp": ledger_change_stamp(root)})
                     return
                 if path.startswith(_ORGANIZE):
                     self._send_json(*organize.get(path[len(_ORGANIZE) :], parse_qs(parsed.query)))
