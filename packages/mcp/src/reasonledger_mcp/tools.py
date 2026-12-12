@@ -26,29 +26,14 @@ from reasonledger_core.models.decision import (
 )
 from reasonledger_core.privacy.pii_linter import PiiLintError
 from reasonledger_core.reasoning.retrieval import semantic_recall
-from reasonledger_core.reasoning.symbols import supports, symbol_at_line
+from reasonledger_core.reasoning.symbol_loci import (
+    LocusSources,
+    anchor_line_loci,
+    symbol_locus_warnings,
+)
 from reasonledger_core.reasoning.why import WhyHit, WhyTarget, match_rank, resolve_why
-from reasonledger_core.repo_files import read_repo_text
 
 from reasonledger_mcp.hits import QUERY_LIMIT, compact_hit, in_force, in_force_first
-
-
-def _anchor_symbols(repo_root: Path, loci: list[str]) -> list[str]:
-    """Upgrade supported ``path:line`` loci when the source still names a symbol."""
-    anchored: list[str] = []
-    for locus in loci:
-        path, separator, line_text = locus.rpartition(":")
-        if not separator or not line_text.isdigit() or not supports(path):
-            anchored.append(locus)
-            continue
-        source = read_repo_text(repo_root, path)
-        if source is None:
-            anchored.append(locus)
-            continue
-        symbol = symbol_at_line(source, int(line_text), path)
-        anchored.append(f"{path}::{symbol}" if symbol is not None else locus)
-    return anchored
-
 
 _LINE_LOCUS = re.compile(r":\d+(-\d+)?$")
 
@@ -91,7 +76,8 @@ def _verdict_warnings(kwargs: dict[str, Any]) -> list[str]:
 def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
     proposed_by_raw = kwargs.get("proposed_by")
     proposed_by = DecisionProposer(proposed_by_raw) if proposed_by_raw else None
-    justifies = _anchor_symbols(repo_root, list(kwargs.get("justifies") or []))
+    sources = LocusSources(repo_root)
+    justifies = anchor_line_loci(list(kwargs.get("justifies") or []), sources)
     inp = RecordDecisionInput(
         context=str(kwargs["context"]),
         choice=str(kwargs["choice"]),
@@ -117,6 +103,7 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
         "markdown": render_decision_markdown(record),
         "warnings": _verdict_warnings(kwargs)
         + _bare_path_warnings(justifies)
+        + symbol_locus_warnings(justifies, sources)
         + _proposed_by_warnings(proposed_by),
     }
 

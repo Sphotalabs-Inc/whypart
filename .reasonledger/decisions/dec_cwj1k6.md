@@ -2,9 +2,11 @@
 id: dec_cwj1k6
 ai_tool: claude-code
 model: claude-sonnet-5-5
-oversight: pending
+oversight: reviewed
 status: active
 proposed_by: human
+approved_by: iharpreet
+approved_at: '2026-11-25T05:29:48.065804Z'
 recorded_at: '2026-11-09T22:27:49.069358Z'
 justifies:
 - packages/mcp/src/reasonledger_mcp/tools.py::call_record_decision

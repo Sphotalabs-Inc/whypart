@@ -125,12 +125,12 @@ def test_parse_target_windows_path_unchanged() -> None:
 @pytest.mark.phase_4
 def test_symbol_at_line_nested_method() -> None:
     source = "class Klass:\n    def method(self) -> None:\n        pass\n"
-    assert symbol_at_line(source, 3) == "Klass.method"
+    assert symbol_at_line(source, 3, "klass.py") == "Klass.method"
 
 
 @pytest.mark.phase_4
 def test_extract_symbols_syntax_error_returns_empty() -> None:
-    assert extract_symbols("def broken(:\n") == []
+    assert extract_symbols("def broken(:\n", "broken.py") == []
 
 
 @pytest.mark.phase_4
