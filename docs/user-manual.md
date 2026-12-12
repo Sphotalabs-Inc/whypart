@@ -457,7 +457,7 @@ the agent sees only what it can already see in your repo.
 | `reasonledger confirm` / `reject` | Accept or drop a proposal |
 | `reasonledger judge` / `dismiss` | Judge related pairs; mark a false alarm |
 | `reasonledger map --scan` | Propose the module map without a model |
-| `reasonledger modules …` | Confirm, rename, merge or reject modules and move files between them (§5.4) |
+| `reasonledger modules` | Confirm, rename, merge or reject modules and move files between them (§5.4) |
 | `reasonledger consent` | Show or change what may be sent to a model |
 
 `reasonledger <command> --help` lists every flag. The policy gate (`check --policy`), the
