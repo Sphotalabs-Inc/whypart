@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from reasonledger_core.importer.config import (
+from whypart_core.importer.config import (
     ExtractorConfig,
     ExtractorProvider,
     load_extractor_config,
@@ -23,8 +23,8 @@ def test_config_default_disabled(tmp_path: Path) -> None:
 
 @pytest.mark.phase_3
 def test_config_provider_selection(tmp_path: Path) -> None:
-    (tmp_path / ".reasonledger").mkdir()
-    (tmp_path / ".reasonledger" / "config.yml").write_text(
+    (tmp_path / ".whypart").mkdir()
+    (tmp_path / ".whypart" / "config.yml").write_text(
         "extractor:\n"
         "  provider: anthropic\n"
         "  model: claude-sonnet-5\n"
@@ -66,7 +66,7 @@ def test_writing_extractor_config_preserves_other_top_level_keys(tmp_path: Path)
     wholesale would delete it the next time someone changed their model settings —
     silent data loss that turns the pilot's counters off with no trace.
     """
-    path = tmp_path / ".reasonledger" / "config.yml"
+    path = tmp_path / ".whypart" / "config.yml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("metrics: true\nextractor:\n  provider: disabled\n", encoding="utf-8")
 

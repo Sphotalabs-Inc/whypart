@@ -1,6 +1,6 @@
 """S56 — a page must not tell a reader to run a command the real parser rejects.
 
-Every `reasonledger <subcommand> …` (or `rl …`) written in the three reader-facing docs is
+Every `whypart <subcommand> …` written in the three reader-facing docs is
 fed to `build_parser()`. Docs MUST NOT state how many commands exist, so the count is never
 the thing that is checked — only that what is written parses.
 """
@@ -13,7 +13,7 @@ import shlex
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.parser import build_parser
+from whypart_cli.parser import build_parser
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DOCS = (
@@ -27,7 +27,7 @@ SHELL_FENCES = {"", "bash", "sh", "shell", "console"}
 INLINE_CODE = re.compile(r"`([^`\n]+)`")
 BRACKETED = re.compile(r"\[[^\]]*\]")
 ANGLED = re.compile(r"<[^>]+>")
-COMMAND = re.compile(r"(?:^|\s)(?:reasonledger|rl)\s+(?P<rest>[a-z-].*)$")
+COMMAND = re.compile(r"(?:^|\s)whypart\s+(?P<rest>[a-z-].*)$")
 PRESENTATION_ONLY = {"--help", "-h", "--version"}
 
 
@@ -74,7 +74,7 @@ def _inline_spans(text: str) -> list[str]:
 
 
 def _argv(line: str) -> list[str] | None:
-    """The argv after `reasonledger`, or None when the line is not a command."""
+    """The argv after `whypart`, or None when the line is not a command."""
     line = line.split("#", 1)[0]
     match = COMMAND.search(line)
     if match is None or match.group("rest").startswith("-"):

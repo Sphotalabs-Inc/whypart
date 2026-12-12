@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions import (
+from whypart_core.decisions import (
     load_decisions_from_dir,
     parse_decision_markdown,
     query_decisions,
@@ -13,7 +13,7 @@ from reasonledger_core.decisions import (
     render_decision_markdown,
     superseded_by_map,
 )
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
@@ -76,7 +76,7 @@ def test_record_decision_write_round_trip(tmp_path: Path) -> None:
     record, path = record_decision_to_path(inp, root=tmp_path)
     assert path.exists()
     assert record.frontmatter.id == "dec_test01"
-    loaded = load_decisions_from_dir(tmp_path / ".reasonledger" / "decisions")
+    loaded = load_decisions_from_dir(tmp_path / ".whypart" / "decisions")
     assert len(loaded) == 1
     assert loaded[0] == record
 

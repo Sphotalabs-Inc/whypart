@@ -6,29 +6,29 @@ from pathlib import Path
 
 import pytest
 from modules_helpers import make_repo
-from reasonledger_core.modules import Manifest, Module, ModuleStatus
-from reasonledger_core.modules.config import (
+from whypart_core.modules import Manifest, Module, ModuleStatus
+from whypart_core.modules.config import (
     ALTERNATIVE_SCORE_SHARE,
     INBOX_MAX_ITEMS,
     MEDIUM_SCORE,
     PENDING_QUEUE_CAP,
     RULE_PROMOTION_MIN_LABELS,
 )
-from reasonledger_core.modules.labels import LabelError
-from reasonledger_core.modules.manifest import load_manifest, membership, write_manifest
-from reasonledger_core.modules.models import Confidence, Tier
-from reasonledger_core.modules.organize import (
+from whypart_core.modules.labels import LabelError
+from whypart_core.modules.manifest import load_manifest, membership, write_manifest
+from whypart_core.modules.models import Confidence, Tier
+from whypart_core.modules.organize import (
     bulk_move,
     decline_placement,
     promote_rule,
     promotion_candidates,
 )
-from reasonledger_core.modules.suggest import (
+from whypart_core.modules.suggest import (
     CoChangeIndex,
     build_cochange_index,
     suggest_placements,
 )
-from reasonledger_core.views.inbox import INBOX_FILES_SHOWN, collect_items, inbox_view
+from whypart_core.views.inbox import INBOX_FILES_SHOWN, collect_items, inbox_view
 
 
 def _mod(module_id: str, *paths: str, status: ModuleStatus = ModuleStatus.CONFIRMED) -> Module:
@@ -272,13 +272,11 @@ def test_declined_placements_are_written_sorted_and_survive_a_reload(tmp_path: P
         decline_placement(manifest, ["z.py", "a.py"], "pages"), ["a.py"], "billing"
     )
     write_manifest(tmp_path, manifest)
-    text = (tmp_path / ".reasonledger" / "modules.yml").read_text("utf-8")
+    text = (tmp_path / ".whypart" / "modules.yml").read_text("utf-8")
     assert text.index("a.py:") < text.index("z.py:")
     assert load_manifest(tmp_path).declined == {"a.py": ["billing", "pages"], "z.py": ["pages"]}
     write_manifest(tmp_path, manifest.model_copy(update={"declined": {}}))
-    assert "declined" not in (tmp_path / ".reasonledger" / "modules.yml").read_text(
-        encoding="utf-8"
-    )
+    assert "declined" not in (tmp_path / ".whypart" / "modules.yml").read_text(encoding="utf-8")
 
 
 @pytest.mark.phase_5

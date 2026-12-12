@@ -6,10 +6,10 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_core.models.oversight import OversightClassification
-from reasonledger_core.models.policy import ChangePolicyContext
-from reasonledger_core.models.provenance import ProvenanceStatus
-from reasonledger_core.policy import evaluate_policy, parse_policy_yaml
+from whypart_core.models.oversight import OversightClassification
+from whypart_core.models.policy import ChangePolicyContext
+from whypart_core.models.provenance import ProvenanceStatus
+from whypart_core.policy import evaluate_policy, parse_policy_yaml
 
 FIXTURE_ROOT = Path(__file__).resolve().parents[3] / "fixtures" / "golden" / "policy"
 POLICY_PATH = FIXTURE_ROOT / "sample_policy.yml"
@@ -31,7 +31,7 @@ def test_policy_evaluation_golden_cases() -> None:
 
 @pytest.mark.phase_2
 def test_policy_parse_rejects_invalid_root() -> None:
-    from reasonledger_core.policy import PolicyParseError
+    from whypart_core.policy import PolicyParseError
 
     with pytest.raises(PolicyParseError):
         parse_policy_yaml("- just a list")
@@ -105,7 +105,7 @@ rules:
 
 @pytest.mark.phase_2
 def test_parse_invalid_yaml_and_missing_file(tmp_path: Path) -> None:
-    from reasonledger_core.policy import PolicyParseError, load_policy_file
+    from whypart_core.policy import PolicyParseError, load_policy_file
 
     with pytest.raises(PolicyParseError):
         parse_policy_yaml("rules: [")
@@ -141,7 +141,7 @@ rules:
 
 @pytest.mark.phase_2
 def test_paths_match_empty_patterns() -> None:
-    from reasonledger_core.policy.evaluate import _paths_match
+    from whypart_core.policy.evaluate import _paths_match
 
     assert _paths_match(["a.py"], []) is True
     assert _paths_match([], ["payments/**"]) is False

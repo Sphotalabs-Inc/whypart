@@ -1,4 +1,4 @@
-"""`reasonledger catchup` — the reconnect flow, end to end and offline."""
+"""`whypart catchup` — the reconnect flow, end to end and offline."""
 
 from __future__ import annotations
 
@@ -8,13 +8,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_cli import catchup_cmd
-from reasonledger_cli.main import EXIT_PASS, EXIT_USAGE, main
-from reasonledger_core.decisions.format import DECISIONS_DIR
-from reasonledger_core.importer.extractor import ReplayExtractor
-from reasonledger_core.importer.propose import PROPOSED_DIR, confirm_proposed
-from reasonledger_core.sync import STATE_PATH, load_sync_state
-from reasonledger_core.views import build_ledger_view
+from whypart_cli import catchup_cmd
+from whypart_cli.main import EXIT_PASS, EXIT_USAGE, main
+from whypart_core.decisions.format import DECISIONS_DIR
+from whypart_core.importer.extractor import ReplayExtractor
+from whypart_core.importer.propose import PROPOSED_DIR, confirm_proposed
+from whypart_core.sync import STATE_PATH, load_sync_state
+from whypart_core.views import build_ledger_view
 
 CONFIRMED_AT = datetime(2026, 7, 20, 9, 0, 0, tzinfo=UTC)
 

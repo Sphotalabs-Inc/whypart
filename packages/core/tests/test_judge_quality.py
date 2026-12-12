@@ -7,19 +7,19 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
 )
-from reasonledger_core.reasoning import ReplayConflictClassifier
-from reasonledger_core.reasoning.config import (
+from whypart_core.reasoning import ReplayConflictClassifier
+from whypart_core.reasoning.config import (
     JUDGE_SMOKE_FALSE_POSITIVE_MAX,
     JUDGE_SMOKE_PRECISION_MIN,
     JUDGE_SMOKE_RECALL_MIN,
 )
-from reasonledger_core.reasoning.judge import agreement
+from whypart_core.reasoning.judge import agreement
 
 _CONFLICTS = Path(__file__).resolve().parents[3] / "fixtures" / "golden" / "conflicts"
 _PAIRS = _CONFLICTS / "judge_pairs.json"

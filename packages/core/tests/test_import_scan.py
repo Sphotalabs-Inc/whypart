@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_core.importer.scan import commit_sources, scan_docs, scannable_paths
+from whypart_core.importer.scan import commit_sources, scan_docs, scannable_paths
 
 
 def _write(root: Path, rel: str, text: str = "x") -> None:
@@ -43,12 +43,12 @@ def test_scan_reads_text_and_is_deterministic(tmp_path: Path) -> None:
 
 
 @pytest.mark.phase_3
-def test_scan_skips_reasonledgers_own_records(tmp_path: Path) -> None:
+def test_scan_skips_whyparts_own_records(tmp_path: Path) -> None:
     """Decision records are markdown; without this the extractor imports its own output."""
-    (tmp_path / ".reasonledger" / "decisions").mkdir(parents=True)
-    (tmp_path / ".reasonledger" / "proposed").mkdir(parents=True)
-    (tmp_path / ".reasonledger" / "decisions" / "dec_abc.md").write_text("UTC", encoding="utf-8")
-    (tmp_path / ".reasonledger" / "proposed" / "dec_def.md").write_text("redis", encoding="utf-8")
+    (tmp_path / ".whypart" / "decisions").mkdir(parents=True)
+    (tmp_path / ".whypart" / "proposed").mkdir(parents=True)
+    (tmp_path / ".whypart" / "decisions" / "dec_abc.md").write_text("UTC", encoding="utf-8")
+    (tmp_path / ".whypart" / "proposed" / "dec_def.md").write_text("redis", encoding="utf-8")
     (tmp_path / "claude.md").write_text("# Decisions", encoding="utf-8")
 
     assert [source.path for source in scan_docs(tmp_path)] == ["claude.md"]
@@ -61,8 +61,8 @@ def test_scannable_paths_narrows_a_git_delta(tmp_path: Path) -> None:
         [
             "docs/arch.md",
             "src/app.py",
-            ".reasonledger/state.yml",
-            ".reasonledger/proposed/dec_abc.md",
+            ".whypart/state.yml",
+            ".whypart/proposed/dec_abc.md",
             ".cursorrules",
             "node_modules/pkg/readme.md",
         ]

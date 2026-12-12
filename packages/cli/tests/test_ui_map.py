@@ -1,4 +1,4 @@
-"""Phase 5 — the module map in `reasonledger ui`: endpoints, tab and export."""
+"""Phase 5 — the module map in `whypart ui`: endpoints, tab and export."""
 
 from __future__ import annotations
 
@@ -7,16 +7,16 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
-from reasonledger_core.models.decision import (
+from test_ui_server import _UiServer
+from whypart_cli.main import EXIT_PASS, main
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
 )
-from reasonledger_core.modules import Manifest, Module, write_manifest
-from test_ui_server import _UiServer
+from whypart_core.modules import Manifest, Module, write_manifest
 
 
 def _decision(root: Path, decision_id: str, *loci: str) -> None:

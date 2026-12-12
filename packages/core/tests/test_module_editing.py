@@ -6,10 +6,10 @@ from datetime import UTC, datetime
 
 import pytest
 from modules_helpers import tree
-from reasonledger_core.modules import Manifest, Module, ModuleKind, ModuleStatus, merge_proposals
-from reasonledger_core.modules.buckets import new_bucket
-from reasonledger_core.modules.config import PENDING_QUEUE_CAP, REJECT_REAPPEAR_JACCARD
-from reasonledger_core.modules.editing import (
+from whypart_core.modules import Manifest, Module, ModuleKind, ModuleStatus, merge_proposals
+from whypart_core.modules.buckets import new_bucket
+from whypart_core.modules.config import PENDING_QUEUE_CAP, REJECT_REAPPEAR_JACCARD
+from whypart_core.modules.editing import (
     ModuleEditError,
     confirm_modules,
     high_confidence_ids,
@@ -17,8 +17,8 @@ from reasonledger_core.modules.editing import (
     reject_module,
     rename_module,
 )
-from reasonledger_core.modules.models import Confidence, Suggestion, Tier
-from reasonledger_core.modules.review import next_up, pending_queue
+from whypart_core.modules.models import Confidence, Suggestion, Tier
+from whypart_core.modules.review import next_up, pending_queue
 
 AT = datetime(2026, 10, 30, 9, 0, tzinfo=UTC)
 

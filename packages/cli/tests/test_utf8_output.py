@@ -6,7 +6,7 @@ import io
 import sys
 
 import pytest
-from reasonledger_cli.main import _use_utf8_output
+from whypart_cli.main import _use_utf8_output
 
 
 @pytest.mark.phase_3

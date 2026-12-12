@@ -57,11 +57,11 @@ def test_unknown_index_is_refused() -> None:
 def test_mcp_command_is_read_from_the_config_init_wrote(tmp_path: Path) -> None:
     config = {
         "mcpServers": {
-            "reasonledger": {"command": "uvx", "args": ["reasonledger", "mcp", "--repo-root", "/r"]}
+            "whypart": {"command": "uvx", "args": ["whypart", "mcp", "--repo-root", "/r"]}
         }
     }
     (tmp_path / ".mcp.json").write_text(json.dumps(config), encoding="utf-8")
-    assert verify.mcp_command(tmp_path) == ["uvx", "reasonledger", "mcp", "--repo-root", "/r"]
+    assert verify.mcp_command(tmp_path) == ["uvx", "whypart", "mcp", "--repo-root", "/r"]
 
 
 @pytest.mark.phase_3
@@ -74,7 +74,7 @@ def test_missing_mcp_config_is_a_failure(tmp_path: Path) -> None:
 def test_tool_names_come_from_the_tools_list_reply() -> None:
     lines = [
         "not json at all",
-        json.dumps({"jsonrpc": "2.0", "id": 1, "result": {"serverInfo": {"name": "rl"}}}),
+        json.dumps({"jsonrpc": "2.0", "id": 1, "result": {"serverInfo": {"name": "whypart"}}}),
         json.dumps(
             {
                 "jsonrpc": "2.0",
@@ -129,7 +129,7 @@ def test_retry_gives_up_after_the_bound() -> None:
 @pytest.mark.phase_3
 def test_the_version_is_pinned_in_the_uvx_invocation() -> None:
     command = verify.uvx_cli("0.3.0a1", "--version")
-    assert command[-2:] == ["reasonledger==0.3.0a1", "--version"]
+    assert command[-2:] == ["whypart==0.3.0a1", "--version"]
     assert command[0] == "uvx"
 
 
@@ -168,8 +168,8 @@ def test_core_and_mcp_are_pinned_to_the_same_version_as_the_cli() -> None:
     """The CLI's own range would let an older core or MCP satisfy the install."""
     command = verify.uvx_cli("0.3.0a1", "--version")
     pinned = [command[i + 1] for i, part in enumerate(command) if part == "--with"]
-    assert sorted(pinned) == ["reasonledger-core==0.3.0a1", "reasonledger-mcp==0.3.0a1"]
-    assert command.index("reasonledger==0.3.0a1") > max(
+    assert sorted(pinned) == ["whypart-core==0.3.0a1", "whypart-mcp==0.3.0a1"]
+    assert command.index("whypart==0.3.0a1") > max(
         i for i, part in enumerate(command) if part == "--with"
     )
 

@@ -5,15 +5,15 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.approve_cmd import run_approve_cmd
-from reasonledger_cli.main import main
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, read_decision_file
-from reasonledger_core.models.decision import (
+from whypart_cli.approve_cmd import run_approve_cmd
+from whypart_cli.main import main
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, read_decision_file
+from whypart_core.models.decision import (
     DecisionFrontmatter,
     DecisionOversight,
     DecisionStatus,
 )
-from reasonledger_mcp.tools import call_record_decision
+from whypart_mcp.tools import call_record_decision
 
 
 def _record(root: Path, **extra: object) -> str:
@@ -60,7 +60,7 @@ def test_mcp_record_cannot_grant_verdict(tmp_path: Path) -> None:
     fm = read_decision_file(path).frontmatter
     assert fm.oversight is DecisionOversight.PENDING
     assert fm.approved_by is None and fm.approved_at is None
-    assert any("reasonledger approve" in w and "ignored" in w for w in result["warnings"])
+    assert any("whypart approve" in w and "ignored" in w for w in result["warnings"])
     assert "approved_by" not in path.read_text("utf-8")
 
 

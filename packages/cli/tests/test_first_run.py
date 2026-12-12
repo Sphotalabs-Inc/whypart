@@ -6,10 +6,10 @@ import argparse
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.first_run import LEDGER_DIR
-from reasonledger_cli.main import main
-from reasonledger_cli.parser import COMMAND_GROUPS, build_parser
-from reasonledger_core.links import INSTALL_DOCS_URL
+from whypart_cli.first_run import LEDGER_DIR
+from whypart_cli.main import main
+from whypart_cli.parser import COMMAND_GROUPS, build_parser
+from whypart_core.links import INSTALL_DOCS_URL
 
 
 def _lines(text: str) -> list[str]:
@@ -27,7 +27,7 @@ def test_bare_command_prints_the_first_run_loop_with_init_first(
 
     out = _lines(capsys.readouterr().out)
     assert len(out) <= 15
-    steps = [line.split()[1] for line in out if line.startswith("  reasonledger ")]
+    steps = [line.split()[1] for line in out if line.startswith("  whypart ")]
     assert steps == ["init", "ui", "why"]
     assert any("--help" in line and INSTALL_DOCS_URL in line for line in out)
 
@@ -43,7 +43,7 @@ def test_bare_command_in_a_repo_with_a_ledger_leads_with_status(
 
     out = _lines(capsys.readouterr().out)
     assert len(out) <= 15
-    steps = [line.split()[1] for line in out if line.startswith("  reasonledger ")]
+    steps = [line.split()[1] for line in out if line.startswith("  whypart ")]
     assert steps == ["status", "ui", "why"]
     assert any("already has" in line for line in out)
 
@@ -58,7 +58,7 @@ def test_a_mistyped_command_suggests_the_closest_one(
     assert raised.value.code == 2
     err = _lines(capsys.readouterr().err)
     assert any("Did you mean `init`?" in line for line in err)
-    assert any("reasonledger --help" in line for line in err)
+    assert any("whypart --help" in line for line in err)
 
 
 @pytest.mark.phase_3
@@ -71,7 +71,7 @@ def test_a_command_with_no_close_match_only_points_to_help(
     assert raised.value.code == 2
     err = "\n".join(_lines(capsys.readouterr().err))
     assert "Did you mean" not in err
-    assert "reasonledger --help" in err
+    assert "whypart --help" in err
 
 
 @pytest.mark.phase_3

@@ -6,10 +6,10 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.init_cmd import run_init
-from reasonledger_cli.main import EXIT_PASS, main
+from whypart_cli.init_cmd import run_init
+from whypart_cli.main import EXIT_PASS, main
 
-REASONLEDGER_ROOT = Path(__file__).resolve().parents[3]
+WHYPART_ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.mark.phase_3
@@ -24,8 +24,8 @@ def test_init_reports_candidate_count_offline(
             "init",
             "--root",
             str(tmp_path),
-            "--reasonledger-root",
-            str(REASONLEDGER_ROOT),
+            "--whypart-root",
+            str(WHYPART_ROOT),
         ]
     )
     assert code == EXIT_PASS
@@ -37,38 +37,38 @@ def test_init_reports_candidate_count_offline(
 @pytest.mark.phase_3
 def test_init_no_scan_flag_skips_report(tmp_path: Path) -> None:
     (tmp_path / "doc.md").write_text("# doc\n", encoding="utf-8")
-    out = run_init(agents="all", root=tmp_path, reasonledger_root=REASONLEDGER_ROOT, scan=False)
+    out = run_init(agents="all", root=tmp_path, whypart_root=WHYPART_ROOT, scan=False)
     assert "decision candidates" not in out
 
 
 @pytest.mark.phase_3
 def test_init_zero_candidates_omits_import_commands(tmp_path: Path) -> None:
-    out = run_init(agents="all", root=tmp_path, reasonledger_root=REASONLEDGER_ROOT, scan=True)
+    out = run_init(agents="all", root=tmp_path, whypart_root=WHYPART_ROOT, scan=True)
     assert "No decision candidates found" in out
-    assert "reasonledger import" not in out
+    assert "whypart import" not in out
 
 
 @pytest.mark.phase_3
 def test_init_still_idempotent_with_scan(tmp_path: Path) -> None:
-    first = run_init(agents="all", root=tmp_path, reasonledger_root=REASONLEDGER_ROOT, scan=True)
-    second = run_init(agents="all", root=tmp_path, reasonledger_root=REASONLEDGER_ROOT, scan=True)
+    first = run_init(agents="all", root=tmp_path, whypart_root=WHYPART_ROOT, scan=True)
+    second = run_init(agents="all", root=tmp_path, whypart_root=WHYPART_ROOT, scan=True)
     # Scaffolding actions differ on re-run; candidate report line must stay stable.
     assert "decision candidates" in first or "No decision candidates found" in first
     assert ("decision candidates" in first) == ("decision candidates" in second)
-    assert not (tmp_path / ".reasonledger" / "policy.yml").exists()  # S58: only `init --policy`
+    assert not (tmp_path / ".whypart" / "policy.yml").exists()  # S58: only `init --policy`
 
 
-_LOCAL_AVAILABLE = "reasonledger_cli.init_cmd.local_embedder_available"
+_LOCAL_AVAILABLE = "whypart_cli.init_cmd.local_embedder_available"
 
 
 @pytest.mark.phase_4
 def test_init_starts_new_repo_on_local_embedder(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from reasonledger_core.reasoning.conflict_config import load_conflict_config
+    from whypart_core.reasoning.conflict_config import load_conflict_config
 
     monkeypatch.setattr(_LOCAL_AVAILABLE, lambda: True)
-    out = run_init(agents="all", root=tmp_path, reasonledger_root=REASONLEDGER_ROOT, scan=False)
+    out = run_init(agents="all", root=tmp_path, whypart_root=WHYPART_ROOT, scan=False)
     assert load_conflict_config(tmp_path).embedding_provider == "local"
     assert "conflict.yml (local embedding model)" in out
     assert "basic word matching" not in out
@@ -78,10 +78,10 @@ def test_init_starts_new_repo_on_local_embedder(
 def test_init_without_extra_writes_nothing_and_says_how(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from reasonledger_core.reasoning.conflict_config import CONFLICT_CONFIG_PATH
+    from whypart_core.reasoning.conflict_config import CONFLICT_CONFIG_PATH
 
     monkeypatch.setattr(_LOCAL_AVAILABLE, lambda: False)
-    out = run_init(agents="all", root=tmp_path, reasonledger_root=REASONLEDGER_ROOT, scan=False)
+    out = run_init(agents="all", root=tmp_path, whypart_root=WHYPART_ROOT, scan=False)
     assert not (tmp_path / CONFLICT_CONFIG_PATH).exists()
     assert "Optional real embeddings" in out
 
@@ -90,7 +90,7 @@ def test_init_without_extra_writes_nothing_and_says_how(
 def test_init_keeps_an_existing_conflict_config(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from reasonledger_core.reasoning.conflict_config import (
+    from whypart_core.reasoning.conflict_config import (
         ConflictConfig,
         load_conflict_config,
         write_conflict_config,
@@ -98,7 +98,7 @@ def test_init_keeps_an_existing_conflict_config(
 
     write_conflict_config(tmp_path, ConflictConfig(embedding_provider="deterministic"))
     monkeypatch.setattr(_LOCAL_AVAILABLE, lambda: True)
-    run_init(agents="all", root=tmp_path, reasonledger_root=REASONLEDGER_ROOT, scan=False)
+    run_init(agents="all", root=tmp_path, whypart_root=WHYPART_ROOT, scan=False)
     assert load_conflict_config(tmp_path).embedding_provider == "deterministic"
 
 
@@ -109,7 +109,7 @@ def test_init_writes_cursor_mcp_config_for_this_repo_and_ignores_it(tmp_path: Pa
     run_init(agents="all", root=tmp_path, scan=False)
 
     config = json.loads((tmp_path / ".cursor" / "mcp.json").read_text("utf-8"))
-    entry = config["mcpServers"]["reasonledger"]
+    entry = config["mcpServers"]["whypart"]
     assert entry["args"][-2:] == ["--repo-root", str(tmp_path.resolve())]
     assert ".cursor/mcp.json" in (tmp_path / ".gitignore").read_text("utf-8").splitlines()
 
@@ -132,7 +132,7 @@ def test_init_writes_claude_code_mcp_config_and_ignores_it(tmp_path: Path) -> No
     run_init(agents="all", root=tmp_path, scan=False)
 
     config = json.loads((tmp_path / ".mcp.json").read_text("utf-8"))
-    assert config["mcpServers"]["reasonledger"]["args"][-2:] == [
+    assert config["mcpServers"]["whypart"]["args"][-2:] == [
         "--repo-root",
         str(tmp_path.resolve()),
     ]
@@ -157,16 +157,16 @@ def test_init_ends_by_pointing_at_the_ui_and_says_when_each_tab_fills_in(tmp_pat
 
     assert "nothing was sent anywhere" in out
     tail = out[out.rindex("Next:") :]
-    assert "reasonledger ui" in tail and "What shows up when" in tail
+    assert "whypart ui" in tail and "What shows up when" in tail
     assert "Restart" in out and "Paste into" not in out
-    assert "# ReasonLedger" not in out  # the rule is written, not printed
+    assert "# whypart" not in out  # the rule is written, not printed
 
 
 # --- S46: every supported agent gets its MCP config and its rule, with nothing to paste ---
 
 import json  # noqa: E402
 
-from reasonledger_cli.agent_targets import (  # noqa: E402
+from whypart_cli.agent_targets import (  # noqa: E402
     AGENT_RULE,
     RULE_BEGIN,
     RULE_END,
@@ -180,7 +180,7 @@ def _tree(root: Path) -> dict[str, bytes]:
     return {
         str(p.relative_to(root)): p.read_bytes()
         for p in sorted(root.rglob("*"))
-        if p.is_file() and ".reasonledger/cache" not in str(p)
+        if p.is_file() and ".whypart/cache" not in str(p)
     }
 
 
@@ -193,7 +193,7 @@ def test_init_writes_rule_and_config_per_agent(tmp_path: Path, target) -> None: 
     assert "Never pass `oversight` or `approved_by`" in rule
     if target.mcp_path:
         config = json.loads((tmp_path / target.mcp_path).read_text("utf-8"))
-        assert "reasonledger" in config[target.mcp_root_key]
+        assert "whypart" in config[target.mcp_root_key]
         assert target.mcp_path in (tmp_path / ".gitignore").read_text("utf-8").splitlines()
     assert target.rule_path not in (tmp_path / ".gitignore").read_text("utf-8").splitlines()
 
@@ -203,7 +203,7 @@ def test_init_vscode_config_uses_servers_key(tmp_path: Path) -> None:
     run_init(agents="all", root=tmp_path, scan=False)
     config = json.loads((tmp_path / ".vscode" / "mcp.json").read_text("utf-8"))
     assert "mcpServers" not in config
-    assert config["servers"]["reasonledger"]["type"] == "stdio"
+    assert config["servers"]["whypart"]["type"] == "stdio"
 
 
 @pytest.mark.phase_3
@@ -218,7 +218,7 @@ def test_init_marked_block_appended_then_replaced(
     assert first.startswith(above) and RULE_BEGIN in first and first.rstrip().endswith(RULE_END)
 
     claude.write_text(first + below, encoding="utf-8")
-    monkeypatch.setattr("reasonledger_cli.agent_targets.AGENT_RULE", AGENT_RULE + "6. New step.\n")
+    monkeypatch.setattr("whypart_cli.agent_targets.AGENT_RULE", AGENT_RULE + "6. New step.\n")
     run_init(agents="all", root=tmp_path, scan=False)
     second = claude.read_text("utf-8")
     assert second.startswith(above) and second.endswith(below)
@@ -227,9 +227,9 @@ def test_init_marked_block_appended_then_replaced(
 
 @pytest.mark.phase_3
 def test_init_second_run_is_byte_identical(tmp_path: Path) -> None:
-    run_init(agents="all", root=tmp_path, reasonledger_root=REASONLEDGER_ROOT, scan=False)
+    run_init(agents="all", root=tmp_path, whypart_root=WHYPART_ROOT, scan=False)
     before = _tree(tmp_path)
-    out = run_init(agents="all", root=tmp_path, reasonledger_root=REASONLEDGER_ROOT, scan=False)
+    out = run_init(agents="all", root=tmp_path, whypart_root=WHYPART_ROOT, scan=False)
     assert _tree(tmp_path) == before
     assert "No changes" in out and "  + " not in out
 
@@ -238,7 +238,7 @@ def test_init_second_run_is_byte_identical(tmp_path: Path) -> None:
 def test_init_agents_flag_limits_targets(tmp_path: Path) -> None:
     assert main(["init", "--root", str(tmp_path), "--no-scan", "--agents", "cursor"]) == EXIT_PASS
     assert (tmp_path / ".cursor" / "mcp.json").is_file()
-    assert (tmp_path / ".cursor" / "rules" / "reasonledger.mdc").is_file()
+    assert (tmp_path / ".cursor" / "rules" / "whypart.mdc").is_file()
     for absent in (".mcp.json", "CLAUDE.md", ".vscode", "AGENTS.md", ".github"):
         assert not (tmp_path / absent).exists()
     assert main(["init", "--root", str(tmp_path), "--agents", "emacs"]) == 2
@@ -265,8 +265,8 @@ def test_init_existing_mcp_config_untouched(tmp_path: Path) -> None:
 def test_init_falls_back_to_uvx_when_run_through_uvx(
     tmp_path: Path, launch_as: Callable[[Path, Path | None], None]
 ) -> None:
-    launch_as(tmp_path / "uv" / "environments-v2" / "x" / "bin" / "reasonledger", None)
+    launch_as(tmp_path / "uv" / "environments-v2" / "x" / "bin" / "whypart", None)
     app = tmp_path / "app"
     run_init(agents="all", root=app, scan=False)
-    entry = json.loads((app / ".mcp.json").read_text("utf-8"))["mcpServers"]["reasonledger"]
-    assert entry["command"] == "uvx" and entry["args"][:2] == ["reasonledger", "mcp"]
+    entry = json.loads((app / ".mcp.json").read_text("utf-8"))["mcpServers"]["whypart"]
+    assert entry["command"] == "uvx" and entry["args"][:2] == ["whypart", "mcp"]

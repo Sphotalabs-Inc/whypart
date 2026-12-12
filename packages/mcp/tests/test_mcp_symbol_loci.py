@@ -6,8 +6,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from reasonledger_core.decisions.format import parse_decision_markdown
-from reasonledger_mcp.tools import call_record_decision
+from whypart_core.decisions.format import parse_decision_markdown
+from whypart_mcp.tools import call_record_decision
 
 FS = (
     "#[cfg(unix)]\npub fn open() -> u8 {\n    1\n}\n"

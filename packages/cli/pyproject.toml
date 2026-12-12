@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "reasonledger"
+name = "whypart"
 version = "0.3.0a9"
 description = "Never lose the why behind AI-written code — decision capture, review, and policy checks"
 readme = "README.md"
@@ -23,30 +23,29 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "reasonledger-core==0.3.0a9",
-    "reasonledger-mcp==0.3.0a9",
+    "whypart-core==0.3.0a9",
+    "whypart-mcp==0.3.0a9",
 ]
 
 [project.optional-dependencies]
 embeddings = [
-    "reasonledger-core[embeddings]==0.3.0a9",
+    "whypart-core[embeddings]==0.3.0a9",
 ]
 
 [project.urls]
-Homepage = "https://github.com/Sphotalabs-Inc/ReasonLedger"
-Repository = "https://github.com/Sphotalabs-Inc/ReasonLedger"
-Issues = "https://github.com/Sphotalabs-Inc/ReasonLedger/issues"
+Homepage = "https://github.com/Sphotalabs-Inc/whypart"
+Repository = "https://github.com/Sphotalabs-Inc/whypart"
+Issues = "https://github.com/Sphotalabs-Inc/whypart/issues"
 
 [project.scripts]
-reasonledger = "reasonledger_cli.main:main"
-rl = "reasonledger_cli.main:main"
+whypart = "whypart_cli.main:main"
 
 [tool.uv.sources]
-reasonledger-core = { workspace = true }
-reasonledger-mcp = { workspace = true }
+whypart-core = { workspace = true }
+whypart-mcp = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/reasonledger_cli"]
+packages = ["src/whypart_cli"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

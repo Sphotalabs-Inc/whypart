@@ -1,4 +1,4 @@
-"""Phase 4 CLI — `rl why <file:line>` reasoning-blame."""
+"""Phase 4 CLI — `whypart why <file:line>` reasoning-blame."""
 
 from __future__ import annotations
 
@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_core.decisions import (
+from whypart_cli.main import EXIT_PASS, main
+from whypart_core.decisions import (
     read_decision_file,
     record_decision_to_path,
     write_decision_file,
 )
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionOversight,
     DecisionStatus,

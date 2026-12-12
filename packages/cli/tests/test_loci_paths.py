@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions.fingerprint import fingerprint_loci
-from reasonledger_mcp.tools import call_decisions_for
+from whypart_core.decisions.fingerprint import fingerprint_loci
+from whypart_mcp.tools import call_decisions_for
 
 
 @pytest.mark.phase_4

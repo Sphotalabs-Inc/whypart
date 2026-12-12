@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_FAIL, EXIT_PASS, main
+from whypart_cli.main import EXIT_FAIL, EXIT_PASS, main
 
 SANDBOX = Path(__file__).resolve().parents[3] / "fixtures" / "sandbox" / "pr-workflows"
 

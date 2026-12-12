@@ -1,7 +1,7 @@
 """Record a real model's verdicts on the hand-labelled judge pairs, for CI to replay.
 
 CI never calls a model. This script is run by hand, once per prompt or model change,
-against a repo whose `.reasonledger/config.yml` names the model (`reasonledger
+against a repo whose `.whypart/config.yml` names the model (`whypart
 config`). It writes fixtures/golden/conflicts/judge_verdicts.json in the format
 `ReplayConflictClassifier` reads, and prints how the verdicts agree with the labels.
 
@@ -17,14 +17,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from reasonledger_core.importer.config import load_extractor_config
-from reasonledger_core.models.decision import (
+from whypart_core.importer.config import load_extractor_config
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
 )
-from reasonledger_core.reasoning.judge import agreement, build_model_judge
+from whypart_core.reasoning.judge import agreement, build_model_judge
 
 CONFLICTS = Path(__file__).resolve().parents[1] / "fixtures" / "golden" / "conflicts"
 PAIRS = CONFLICTS / "judge_pairs.json"

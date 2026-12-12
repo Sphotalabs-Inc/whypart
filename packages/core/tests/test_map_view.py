@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 from modules_helpers import tree, write_files
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
-from reasonledger_core.models.decision import (
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
@@ -15,16 +15,16 @@ from reasonledger_core.models.decision import (
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.models.reasoning import Conflict, Severity
-from reasonledger_core.modules import Manifest, Module, ModuleKind, ModuleStatus, write_manifest
-from reasonledger_core.modules.buckets import new_bucket
-from reasonledger_core.modules.config import MAX_MODULES_PER_DECISION
-from reasonledger_core.modules.digest import labelable_files, source_files
-from reasonledger_core.modules.labels import label_files
-from reasonledger_core.modules.manifest import load_manifest
-from reasonledger_core.modules.models import Tier
-from reasonledger_core.modules.placement import place_decisions
-from reasonledger_core.views.map_view import load_map, module_page, overview
+from whypart_core.models.reasoning import Conflict, Severity
+from whypart_core.modules import Manifest, Module, ModuleKind, ModuleStatus, write_manifest
+from whypart_core.modules.buckets import new_bucket
+from whypart_core.modules.config import MAX_MODULES_PER_DECISION
+from whypart_core.modules.digest import labelable_files, source_files
+from whypart_core.modules.labels import label_files
+from whypart_core.modules.manifest import load_manifest
+from whypart_core.modules.models import Tier
+from whypart_core.modules.placement import place_decisions
+from whypart_core.views.map_view import load_map, module_page, overview
 
 
 def _module(

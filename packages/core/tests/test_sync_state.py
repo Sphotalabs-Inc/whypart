@@ -1,4 +1,4 @@
-"""Sync watermark + git delta: the primitive behind `reasonledger catchup`."""
+"""Sync watermark + git delta: the primitive behind `whypart catchup`."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.sync import (
+from whypart_core.sync import (
     STATE_PATH,
     SyncState,
     SyncStateError,

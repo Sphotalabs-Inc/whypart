@@ -6,18 +6,16 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.agent_targets import AGENT_RULE, RULE_BEGIN, RULE_END, detect_agents
-from reasonledger_cli.check_cmd import run_check
-from reasonledger_cli.init_cmd import run_init, scan_candidates
-from reasonledger_cli.main import EXIT_USAGE, main
-from reasonledger_core.importer.scan import RULE_ONLY_MAX_BYTES, scan_docs
+from whypart_cli.agent_targets import AGENT_RULE, RULE_BEGIN, RULE_END, detect_agents
+from whypart_cli.check_cmd import run_check
+from whypart_cli.init_cmd import run_init, scan_candidates
+from whypart_cli.main import EXIT_USAGE, main
+from whypart_core.importer.scan import RULE_ONLY_MAX_BYTES, scan_docs
 
 
 def _on_path(monkeypatch: pytest.MonkeyPatch, *names: str) -> None:
     """Pin which agent CLIs this test sees on PATH, whatever the machine has."""
-    monkeypatch.setattr(
-        "reasonledger_cli.agent_targets.agent_cli_found", lambda name: name in names
-    )
+    monkeypatch.setattr("whypart_cli.agent_targets.agent_cli_found", lambda name: name in names)
 
 
 def _keys(root: Path) -> set[str]:
@@ -56,15 +54,15 @@ def test_init_writes_only_detected_agents(tmp_path: Path, monkeypatch: pytest.Mo
     (tmp_path / ".cursorrules").write_text("Use tabs.\n", encoding="utf-8")
     out = run_init(root=tmp_path, scan=False)
     exists = _exists(tmp_path)
-    assert exists(".cursor/mcp.json") and exists(".cursor/rules/reasonledger.mdc")
+    assert exists(".cursor/mcp.json") and exists(".cursor/rules/whypart.mdc")
     assert exists(".mcp.json") and exists("CLAUDE.md")
     assert not exists(".vscode") and not exists(".github") and not exists("AGENTS.md")
     # Every file written or changed is printed, so nobody needs `git status`.
     for written in (".mcp.json", "CLAUDE.md", ".cursor/mcp.json", ".gitignore"):
         assert written in out
     assert "Skipped" in out
-    assert "reasonledger init --agents vscode" in out
-    assert "reasonledger init --agents agents-md" in out
+    assert "whypart init --agents vscode" in out
+    assert "whypart init --agents agents-md" in out
     again = run_init(root=tmp_path, scan=False)
     assert "No changes" in again
 
@@ -96,14 +94,14 @@ def test_init_does_not_write_policy_by_default(
 ) -> None:
     _on_path(monkeypatch)
     run_init(root=tmp_path, scan=False)
-    assert not (tmp_path / ".reasonledger" / "policy.yml").exists()
+    assert not (tmp_path / ".whypart" / "policy.yml").exists()
     run_init(root=tmp_path, scan=False, policy=True)
-    assert (tmp_path / ".reasonledger" / "policy.yml").is_file()
+    assert (tmp_path / ".whypart" / "policy.yml").is_file()
 
 
 @pytest.mark.phase_3
 def test_init_policy_flag_never_overwrites(tmp_path: Path) -> None:
-    policy = tmp_path / ".reasonledger" / "policy.yml"
+    policy = tmp_path / ".whypart" / "policy.yml"
     policy.parent.mkdir()
     policy.write_text('version: "1"\nmine: true\n', encoding="utf-8")
     run_init(root=tmp_path, scan=False, policy=True, agents="agents-md")
@@ -118,7 +116,7 @@ def test_check_policy_without_a_file_names_the_command(
     change.write_text("{}", encoding="utf-8")
     code = main(["check", "--policy", str(tmp_path / "missing.yml"), "--change", str(change)])
     assert code == EXIT_USAGE
-    assert "reasonledger init --policy" in capsys.readouterr().err
+    assert "whypart init --policy" in capsys.readouterr().err
     assert run_check  # imported for the contract: the same function backs the CLI
 
 
@@ -165,7 +163,7 @@ def test_the_rule_block_fits_under_the_read_threshold() -> None:
 @pytest.mark.phase_3
 def test_embeddings_hint_is_one_line(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _on_path(monkeypatch)
-    monkeypatch.setattr("reasonledger_cli.init_cmd.local_embedder_available", lambda: False)
+    monkeypatch.setattr("whypart_cli.init_cmd.local_embedder_available", lambda: False)
     out = run_init(root=tmp_path, scan=False)
     hint = [line for line in out.splitlines() if line.startswith("Optional real embeddings")]
     assert len(hint) == 1 and "(" not in hint[0]

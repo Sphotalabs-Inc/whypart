@@ -7,28 +7,28 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions import load_decisions_from_dir
-from reasonledger_core.decisions.format import (
+from whypart_core.decisions import load_decisions_from_dir
+from whypart_core.decisions.format import (
     DECISIONS_DIR,
     decision_filename,
     read_decision_file,
     write_decision_file,
 )
-from reasonledger_core.decisions.lifecycle import (
+from whypart_core.decisions.lifecycle import (
     RetireError,
     retire_decision,
     supersede_decision,
 )
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.privacy.pii_linter import PiiLintError
-from reasonledger_core.reasoning.related import is_retired
-from reasonledger_core.views import build_ledger_view
+from whypart_core.privacy.pii_linter import PiiLintError
+from whypart_core.reasoning.related import is_retired
+from whypart_core.views import build_ledger_view
 
 AT = datetime(2026, 11, 9, 12, 0, tzinfo=UTC)
 COMMITTED = "2026-03-04T05:06:07+00:00"
@@ -173,7 +173,7 @@ def test_an_undated_record_shows_when_git_first_saw_it_and_says_so(tmp_path: Pat
 
 @pytest.mark.phase_4
 def test_retired_excluded_from_shortlist(tmp_path: Path) -> None:
-    from reasonledger_core.reasoning.related import shortlist
+    from whypart_core.reasoning.related import shortlist
 
     _write(tmp_path, "dec_live01")
     _write(tmp_path, "dec_live02")

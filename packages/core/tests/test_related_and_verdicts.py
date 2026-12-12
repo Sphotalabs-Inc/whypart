@@ -6,18 +6,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.models.reasoning import Relation, Severity
-from reasonledger_core.reasoning import DeterministicEmbedder
-from reasonledger_core.reasoning.dismissals import pair_fingerprint, pair_key
-from reasonledger_core.reasoning.related import Candidate, relate_decisions, shortlist
-from reasonledger_core.reasoning.verdicts import (
+from whypart_core.models.reasoning import Relation, Severity
+from whypart_core.reasoning import DeterministicEmbedder
+from whypart_core.reasoning.dismissals import pair_fingerprint, pair_key
+from whypart_core.reasoning.related import Candidate, relate_decisions, shortlist
+from whypart_core.reasoning.verdicts import (
     PII_WITHHELD,
     VERDICTS_PATH,
     JudgeAnswer,

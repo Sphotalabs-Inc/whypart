@@ -1,6 +1,6 @@
 """Retiring never touches code, but it can leave code with no decision in force behind it.
 
-The retire dialog and `reasonledger retire` say which places those are (alpha feedback: a tester
+The retire dialog and `whypart retire` say which places those are (alpha feedback: a tester
 expected Retire to act on the code and could not tell what it did).
 """
 
@@ -10,12 +10,12 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import main
-from reasonledger_core.decisions import load_decisions_from_dir
-from reasonledger_core.decisions.format import DECISIONS_DIR
-from reasonledger_core.reasoning.impact import UnknownDecisionError, retire_impact
-from reasonledger_mcp.tools import call_record_decision
 from test_ui_server import _UiServer
+from whypart_cli.main import main
+from whypart_core.decisions import load_decisions_from_dir
+from whypart_core.decisions.format import DECISIONS_DIR
+from whypart_core.reasoning.impact import UnknownDecisionError, retire_impact
+from whypart_mcp.tools import call_record_decision
 
 SOURCE = "def one():\n    return 1\n\n\ndef two():\n    return 2\n"
 

@@ -32,10 +32,10 @@ jobs:
       - name: Phase 1 tests
         run: >
           uv run pytest -m phase_1
-          --cov=reasonledger_core.provenance
-          --cov=reasonledger_core.oversight
-          --cov=reasonledger_core.ingest
-          --cov=reasonledger_core.paths
+          --cov=whypart_core.provenance
+          --cov=whypart_core.oversight
+          --cov=whypart_core.ingest
+          --cov=whypart_core.paths
           --cov-report=term-missing
           --cov-fail-under=80
 
@@ -55,11 +55,11 @@ jobs:
       - name: Phase 2 tests (and Phase 1 regression)
         run: >
           uv run pytest -m "phase_1 or phase_2"
-          --cov=reasonledger_core.provenance
-          --cov=reasonledger_core.oversight
-          --cov=reasonledger_core.ingest
-          --cov=reasonledger_core.paths
-          --cov=reasonledger_core.policy
+          --cov=whypart_core.provenance
+          --cov=whypart_core.oversight
+          --cov=whypart_core.ingest
+          --cov=whypart_core.paths
+          --cov=whypart_core.policy
           --cov-report=term-missing
           --cov-fail-under=80
 
@@ -115,8 +115,8 @@ jobs:
       - name: Phase 5 tests (and Phase 1–4 regression)
         run: >
           uv run pytest -m "phase_1 or phase_2 or phase_3 or phase_4 or phase_5"
-          --cov=reasonledger_core --cov=reasonledger_cli
-          --cov=reasonledger_mcp
+          --cov=whypart_core --cov=whypart_cli
+          --cov=whypart_mcp
           --cov-report=term-missing
           --cov-fail-under=80
 

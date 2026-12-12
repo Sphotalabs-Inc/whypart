@@ -7,13 +7,14 @@ from pathlib import Path
 
 import pytest
 from modules_helpers import tree, write_files
-from reasonledger_core.modules import Manifest, Module, ModuleKind, ModuleStatus
-from reasonledger_core.modules.buckets import new_bucket
-from reasonledger_core.modules.editing import ModuleEditError, create_module
-from reasonledger_core.modules.labels import LabelError
-from reasonledger_core.modules.manifest import membership
-from reasonledger_core.modules.models import Tier
-from reasonledger_core.modules.organize import (
+from test_map_view import _decision
+from whypart_core.modules import Manifest, Module, ModuleKind, ModuleStatus
+from whypart_core.modules.buckets import new_bucket
+from whypart_core.modules.editing import ModuleEditError, create_module
+from whypart_core.modules.labels import LabelError
+from whypart_core.modules.manifest import membership
+from whypart_core.modules.models import Tier
+from whypart_core.modules.organize import (
     UNPLACED,
     folder_rule,
     move_labels,
@@ -21,8 +22,7 @@ from reasonledger_core.modules.organize import (
     preview_move,
     select_files,
 )
-from reasonledger_core.views.organize_files import PAGE_SIZE, list_files, load_records
-from test_map_view import _decision
+from whypart_core.views.organize_files import PAGE_SIZE, list_files, load_records
 
 AT = datetime(2026, 10, 30, 9, 0, tzinfo=UTC)
 FILES = [

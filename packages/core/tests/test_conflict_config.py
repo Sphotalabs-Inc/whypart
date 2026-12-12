@@ -1,12 +1,12 @@
-"""Per-repo conflict-detection tuning — `.reasonledger/conflict.yml`."""
+"""Per-repo conflict-detection tuning — `.whypart/conflict.yml`."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import pytest
-from reasonledger_core.reasoning.config import SHORTLIST_K
-from reasonledger_core.reasoning.conflict_config import (
+from whypart_core.reasoning.config import SHORTLIST_K
+from whypart_core.reasoning.conflict_config import (
     CONFLICT_CONFIG_PATH,
     ConflictConfig,
     ConflictConfigError,
@@ -17,7 +17,7 @@ from reasonledger_core.reasoning.conflict_config import (
     unavailable_provider_error,
     write_conflict_config,
 )
-from reasonledger_core.reasoning.embeddings import DeterministicEmbedder
+from whypart_core.reasoning.embeddings import DeterministicEmbedder
 
 
 @pytest.mark.phase_4
@@ -128,7 +128,7 @@ def test_resolve_conflict_embedder_uses_local_override(tmp_path: Path) -> None:
     """The real lever this whole feature exists for: swap the hash embedder for a
     genuine semantic model per repo, without touching RL_EMBEDDING_PROVIDER."""
     pytest.importorskip("fastembed")
-    from reasonledger_core.reasoning.embeddings import LocalEmbedder
+    from whypart_core.reasoning.embeddings import LocalEmbedder
 
     write_conflict_config(tmp_path, ConflictConfig(embedding_provider="local"))
     embedder = resolve_conflict_embedder(tmp_path)
@@ -150,7 +150,7 @@ def test_missing_local_extra_degrades_with_install_hint(
     a working `status` — and be told why the hints got noisier."""
     write_conflict_config(tmp_path, ConflictConfig(embedding_provider="local"))
     monkeypatch.setattr(
-        "reasonledger_core.reasoning.conflict_config.get_embedder",
+        "whypart_core.reasoning.conflict_config.get_embedder",
         _fail_with(ImportError("No module named 'fastembed'")),
     )
     embedder, status = resolve_conflict_embedder_with_status(tmp_path)
@@ -168,7 +168,7 @@ def test_failed_model_start_degrades_and_names_the_error(
 ) -> None:
     write_conflict_config(tmp_path, ConflictConfig(embedding_provider="local"))
     monkeypatch.setattr(
-        "reasonledger_core.reasoning.conflict_config.get_embedder",
+        "whypart_core.reasoning.conflict_config.get_embedder",
         _fail_with(RuntimeError("model download blocked")),
     )
     _, status = resolve_conflict_embedder_with_status(tmp_path)
@@ -187,7 +187,7 @@ def test_working_embedder_reports_no_fallback(tmp_path: Path) -> None:
 
 @pytest.mark.phase_4
 def test_unavailable_provider_error_only_for_missing_local(monkeypatch: pytest.MonkeyPatch) -> None:
-    target = "reasonledger_core.reasoning.conflict_config.local_embedder_available"
+    target = "whypart_core.reasoning.conflict_config.local_embedder_available"
     monkeypatch.setattr(target, lambda: False)
     message = unavailable_provider_error("local")
     assert message is not None and "--extra embeddings" in message
@@ -199,7 +199,7 @@ def test_unavailable_provider_error_only_for_missing_local(monkeypatch: pytest.M
 
 @pytest.mark.phase_4
 def test_write_refuses_a_missing_repo_root(tmp_path: Path) -> None:
-    """A mistyped --root must not scatter a stray .reasonledger across the disk."""
+    """A mistyped --root must not scatter a stray .whypart across the disk."""
     missing = tmp_path / "no-such-repo"
     with pytest.raises(ConflictConfigError, match="does not exist"):
         write_conflict_config(missing, ConflictConfig())

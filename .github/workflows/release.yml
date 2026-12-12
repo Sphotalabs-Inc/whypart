@@ -10,9 +10,9 @@ name: Release
 # environment, so each package has its own environment:
 #
 #   package             PyPI          TestPyPI
-#   reasonledger-core   pypi-core     testpypi-core
-#   reasonledger        pypi          testpypi
-#   reasonledger-mcp    pypi-mcp      testpypi-mcp
+#   whypart-core   pypi-core     testpypi-core
+#   whypart        pypi          testpypi
+#   whypart-mcp    pypi-mcp      testpypi-mcp
 #
 # Create the same six environments under the repository's Settings > Environments, and make the
 # maintainer a required reviewer on the three `pypi*` ones: the environment is the last gate
@@ -94,15 +94,15 @@ jobs:
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
-      - name: Publish reasonledger-core
+      - name: Publish whypart-core
         run: >
           uv publish --trusted-publishing always
           ${{ env.INDEX == 'testpypi' && '--publish-url https://test.pypi.org/legacy/' || '' }}
-          dist/reasonledger_core-*
+          dist/whypart_core-*
 
   # One package at a time, each after the one it declares a version range against: the MCP server
   # needs core, and the CLI needs both. An index cannot resolve a range until its target is there,
-  # so publishing the CLI first would leave `reasonledger` uninstallable until the MCP server lands.
+  # so publishing the CLI first would leave `whypart` uninstallable until the MCP server lands.
   publish-mcp:
     needs: publish-core
     runs-on: ubuntu-latest
@@ -117,11 +117,11 @@ jobs:
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
-      - name: Publish reasonledger-mcp
+      - name: Publish whypart-mcp
         run: >
           uv publish --trusted-publishing always
           ${{ env.INDEX == 'testpypi' && '--publish-url https://test.pypi.org/legacy/' || '' }}
-          dist/reasonledger_mcp-*
+          dist/whypart_mcp-*
 
   publish-app:
     needs: [publish-core, publish-mcp]
@@ -137,11 +137,11 @@ jobs:
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
-      - name: Publish reasonledger
+      - name: Publish whypart
         run: >
           uv publish --trusted-publishing always
           ${{ env.INDEX == 'testpypi' && '--publish-url https://test.pypi.org/legacy/' || '' }}
-          dist/reasonledger-0*
+          dist/whypart-0*
 
   # What a stranger does, on the operating systems strangers use, against the index that was
   # just published to. Nothing from this checkout is installed: the checkout supplies only the

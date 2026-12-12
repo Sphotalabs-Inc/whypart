@@ -9,16 +9,16 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from reasonledger_core.importer.adapters import (
+from whypart_core.importer.adapters import (
     EXTRACTION_TASK,
     ExtractorError,
     _validate_candidates,
     build_extractor,
 )
-from reasonledger_core.importer.config import ExtractorConfig, ExtractorProvider
-from reasonledger_core.importer.extractor import DecisionCandidate, Extractor
-from reasonledger_core.importer.llm import anthropic_payload, openai_compatible_payload
-from reasonledger_core.importer.scan import ImportSource
+from whypart_core.importer.config import ExtractorConfig, ExtractorProvider
+from whypart_core.importer.extractor import DecisionCandidate, Extractor
+from whypart_core.importer.llm import anthropic_payload, openai_compatible_payload
+from whypart_core.importer.scan import ImportSource
 
 FIXTURES = Path(__file__).resolve().parents[3] / "fixtures" / "golden" / "import"
 

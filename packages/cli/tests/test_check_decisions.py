@@ -6,16 +6,16 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_FAIL, EXIT_PASS, EXIT_USAGE, main
-from reasonledger_core.decisions import record_decision_to_path
-from reasonledger_core.models.decision import (
+from verdict_helpers import commit_verdict
+from whypart_cli.main import EXIT_FAIL, EXIT_PASS, EXIT_USAGE, main
+from whypart_core.decisions import record_decision_to_path
+from whypart_core.models.decision import (
     AiTool,
     DecisionOversight,
     DecisionStatus,
     RecordDecisionInput,
 )
-from reasonledger_core.models.reasoning import Severity
-from verdict_helpers import commit_verdict
+from whypart_core.models.reasoning import Severity
 
 
 def _seed(
@@ -33,7 +33,7 @@ def _seed(
     )
     if status is not DecisionStatus.ACTIVE:
         record.frontmatter.status = status
-        from reasonledger_core.decisions.format import write_decision_file
+        from whypart_core.decisions.format import write_decision_file
 
         write_decision_file(path, record)
 
@@ -114,7 +114,7 @@ def test_unjudged_pair_warns_but_passes(tmp_path: Path, capsys: pytest.CaptureFi
     assert main(["check", "--decisions", "--root", str(tmp_path)]) == EXIT_PASS
     err = capsys.readouterr().err
     assert "1 related pair(s) touching new decisions are not judged" in err
-    assert "reasonledger judge" in err
+    assert "whypart judge" in err
 
 
 @pytest.mark.phase_4

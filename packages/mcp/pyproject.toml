@@ -3,9 +3,9 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "reasonledger-mcp"
+name = "whypart-mcp"
 version = "0.3.0a9"
-description = "ReasonLedger MCP server — vendor-neutral decision capture"
+description = "whypart MCP server — vendor-neutral decision capture"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -22,25 +22,25 @@ classifiers = [
 ]
 dependencies = [
     "mcp>=1.27,<2",
-    "reasonledger-core==0.3.0a9",
+    "whypart-core==0.3.0a9",
     # mcp needs pyjwt[crypto]; cryptography 49+ ships no Intel macOS wheel, so an install there
     # builds it from source and fails without Rust 1.83+. 48.x still has the wheel.
     "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
 ]
 
 [project.urls]
-Homepage = "https://github.com/Sphotalabs-Inc/ReasonLedger"
-Repository = "https://github.com/Sphotalabs-Inc/ReasonLedger"
-Issues = "https://github.com/Sphotalabs-Inc/ReasonLedger/issues"
+Homepage = "https://github.com/Sphotalabs-Inc/whypart"
+Repository = "https://github.com/Sphotalabs-Inc/whypart"
+Issues = "https://github.com/Sphotalabs-Inc/whypart/issues"
 
 [project.scripts]
-reasonledger-mcp = "reasonledger_mcp.server:main"
+whypart-mcp = "whypart_mcp.server:main"
 
 [tool.uv.sources]
-reasonledger-core = { workspace = true }
+whypart-core = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/reasonledger_mcp"]
+packages = ["src/whypart_mcp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,25 @@
+name: whypart Check
+description: Evaluate .whypart/policy.yml against a PR change context
+inputs:
+  policy-path:
+    description: Path to policy.yml
+    required: false
+    default: .whypart/policy.yml
+  change-path:
+    description: Path to JSON change context for the PR
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install whypart CLI
+      shell: bash
+      run: |
+        uv sync --all-packages --dev
+    - name: Run whypart check
+      shell: bash
+      run: |
+        set -euo pipefail
+        uv run whypart check \
+          --policy "${{ inputs.policy-path }}" \
+          --change "${{ inputs.change-path }}" \
+          --json

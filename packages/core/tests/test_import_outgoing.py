@@ -7,13 +7,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.importer.adapters import build_extractor
-from reasonledger_core.importer.config import ExtractorConfig, ExtractorProvider
-from reasonledger_core.importer.extractor import DecisionCandidate, ReplayExtractor
-from reasonledger_core.importer.outgoing import HeldSource, preview_repo_text, screen_sources
-from reasonledger_core.importer.scan import ImportSource
-from reasonledger_core.importer.service import run_import
-from reasonledger_core.reasoning import DeterministicEmbedder
+from whypart_core.importer.adapters import build_extractor
+from whypart_core.importer.config import ExtractorConfig, ExtractorProvider
+from whypart_core.importer.extractor import DecisionCandidate, ReplayExtractor
+from whypart_core.importer.outgoing import HeldSource, preview_repo_text, screen_sources
+from whypart_core.importer.scan import ImportSource
+from whypart_core.importer.service import run_import
+from whypart_core.reasoning import DeterministicEmbedder
 
 WHEN = datetime(2026, 11, 22, 12, 0, tzinfo=UTC)
 CLEAN = "# Queue\nWe chose Postgres for jobs over Redis, to keep one datastore."

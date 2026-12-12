@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from reasonledger_core.reasoning.rust_symbols import declared_rust_names, extract_rust_symbols
-from reasonledger_core.reasoning.symbols import extract_symbols, symbol_at_line
+from whypart_core.reasoning.rust_symbols import declared_rust_names, extract_rust_symbols
+from whypart_core.reasoning.symbols import extract_symbols, symbol_at_line
 
 FIXTURE = """//! Crate docs with a } brace
 use std::fmt;

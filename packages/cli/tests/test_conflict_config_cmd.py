@@ -1,23 +1,23 @@
-"""`reasonledger conflict-config` — per-repo conflict-detection tuning."""
+"""`whypart conflict-config` — per-repo conflict-detection tuning."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_FAIL, EXIT_PASS, EXIT_USAGE, main
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
-from reasonledger_core.models.decision import (
+from verdict_helpers import commit_verdict
+from whypart_cli.main import EXIT_FAIL, EXIT_PASS, EXIT_USAGE, main
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.reasoning.conflict_config import CONFLICT_CONFIG_PATH
-from verdict_helpers import commit_verdict
+from whypart_core.reasoning.conflict_config import CONFLICT_CONFIG_PATH
 
-_LOCAL_AVAILABLE = "reasonledger_core.reasoning.conflict_config.local_embedder_available"
+_LOCAL_AVAILABLE = "whypart_core.reasoning.conflict_config.local_embedder_available"
 
 
 @pytest.mark.phase_4
@@ -124,7 +124,7 @@ def _write_confirmed(root: Path, decision_id: str, *, context: str, choice: str)
 
 @pytest.mark.phase_4
 def test_widened_gate_suppresses_conflict_in_the_ci_gate(tmp_path: Path) -> None:
-    """`reasonledger check --decisions` must respect a per-repo conflict.yml too —
+    """`whypart check --decisions` must respect a per-repo conflict.yml too —
     not just `status`/`ui`: a pair the floor drops from the shortlist cannot fail
     the gate, even with a committed conflict verdict."""
     root = str(tmp_path)

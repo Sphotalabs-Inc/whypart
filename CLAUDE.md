@@ -7,9 +7,9 @@ the two drift), this file imports it.
 
 ## Non-negotiable for this repo
 
-**We dogfood ReasonLedger.** See §10 of the charter. Before deciding, call MCP
+**We dogfood whypart.** See §10 of the charter. Before deciding, call MCP
 `query_decisions`; after a real decision, call `record_decision`. The MCP server is wired
-in `.mcp.json` and writes to `.reasonledger/decisions/`.
+in `.mcp.json` and writes to `.whypart/decisions/`.
 
 The trigger is narrow — a choice between viable alternatives that changed the code — and
 three field rules are mandatory: `context` and `choice` must differ, `justifies` must use

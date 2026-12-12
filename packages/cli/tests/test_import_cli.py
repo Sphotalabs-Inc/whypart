@@ -1,15 +1,15 @@
-"""P0-4 S10/S11: `reasonledger config`, `import`, and `confirm` CLI."""
+"""P0-4 S10/S11: `whypart config`, `import`, and `confirm` CLI."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_core.decisions import load_decisions_from_dir
-from reasonledger_core.decisions.format import DECISIONS_DIR
-from reasonledger_core.importer.config import ExtractorProvider, load_extractor_config
-from reasonledger_core.importer.propose import PROPOSED_DIR
+from whypart_cli.main import EXIT_PASS, main
+from whypart_core.decisions import load_decisions_from_dir
+from whypart_core.decisions.format import DECISIONS_DIR
+from whypart_core.importer.config import ExtractorProvider, load_extractor_config
+from whypart_core.importer.propose import PROPOSED_DIR
 
 FIXTURES = Path(__file__).resolve().parents[3] / "fixtures" / "golden" / "import"
 CONFLICT_FIXTURE = FIXTURES / "extractor_replay_conflict.json"
@@ -56,7 +56,7 @@ def test_cli_config_writes_no_secret(tmp_path: Path, capsys: pytest.CaptureFixtu
     out = capsys.readouterr().out
     assert "wrote" in out
 
-    config_path = tmp_path / ".reasonledger" / "config.yml"
+    config_path = tmp_path / ".whypart" / "config.yml"
     text = config_path.read_text("utf-8")
     assert "ANTHROPIC_API_KEY" in text
     assert "sk-" not in text
@@ -78,7 +78,7 @@ def test_cli_import_fixture_reports_conflict(
     # Fresh proposals have no verdicts yet: the pair is reported as related and
     # unjudged, with the command that would judge it.
     assert "related decisions: 1 — 1 not judged yet" in out
-    assert "reasonledger judge" in out
+    assert "whypart judge" in out
     assert "proposals:" in out
     assert "created: 2" in out
     assert str(PROPOSED_DIR) in out

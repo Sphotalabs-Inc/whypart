@@ -18,10 +18,10 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[3]
 CLI_PYPROJECT = REPO_ROOT / "packages" / "cli" / "pyproject.toml"
 
-DIST_NAME = "reasonledger"
-PACKAGES = ("reasonledger-core", "reasonledger", "reasonledger-mcp")
-CORE_DIST = "reasonledger-core"
-MCP_DIST = "reasonledger-mcp"
+DIST_NAME = "whypart"
+PACKAGES = ("whypart-core", "whypart", "whypart-mcp")
+CORE_DIST = "whypart-core"
+MCP_DIST = "whypart-mcp"
 EXPECTED_ASSETS = {
     "agent_card.js",
     "api.js",
@@ -112,14 +112,14 @@ def test_dists_carry_license_and_notice(all_dists: list[Path]) -> None:
 
 
 @pytest.mark.phase_3
-def test_cli_dist_is_named_reasonledger() -> None:
-    """`uvx reasonledger` only works if the dist itself is called that."""
+def test_cli_dist_is_named_whypart() -> None:
+    """`uvx whypart` only works if the dist itself is called that."""
     assert _cli_metadata()["name"] == DIST_NAME
 
 
 @pytest.mark.phase_3
 def test_cli_declares_publishable_core_and_mcp_dependencies() -> None:
-    """A bare `reasonledger-core` is unresolvable from an index, and a range lets an upgrade of
+    """A bare `whypart-core` is unresolvable from an index, and a range lets an upgrade of
     the CLI keep an older core or MCP release: each sibling is pinned to this release."""
     version = _cli_metadata()["version"]
     assert _cli_metadata()["dependencies"] == [
@@ -129,12 +129,9 @@ def test_cli_declares_publishable_core_and_mcp_dependencies() -> None:
 
 
 @pytest.mark.phase_3
-def test_cli_exposes_both_console_scripts() -> None:
+def test_cli_exposes_its_console_script() -> None:
     scripts = _cli_metadata()["scripts"]
-    assert scripts == {
-        "reasonledger": "reasonledger_cli.main:main",
-        "rl": "reasonledger_cli.main:main",
-    }
+    assert scripts == {"whypart": "whypart_cli.main:main"}
 
 
 @pytest.mark.phase_3
@@ -147,11 +144,11 @@ def test_cli_carries_pypi_metadata() -> None:
 
 @pytest.mark.phase_3
 def test_wheel_contains_ui_assets(cli_wheel: zipfile.ZipFile) -> None:
-    """`reasonledger ui` serves these from the installed package — losing them is silent."""
+    """`whypart ui` serves these from the installed package — losing them is silent."""
     shipped = {
         Path(name).name
         for name in cli_wheel.namelist()
-        if name.startswith("reasonledger_cli/ui_assets/")
+        if name.startswith("whypart_cli/ui_assets/")
     }
     assert shipped == EXPECTED_ASSETS
 
@@ -160,5 +157,4 @@ def test_wheel_contains_ui_assets(cli_wheel: zipfile.ZipFile) -> None:
 def test_wheel_entry_points_are_installable(cli_wheel: zipfile.ZipFile) -> None:
     entry_points = next(n for n in cli_wheel.namelist() if n.endswith("entry_points.txt"))
     declared = cli_wheel.read(entry_points).decode("utf-8")
-    assert "reasonledger = reasonledger_cli.main:main" in declared
-    assert "rl = reasonledger_cli.main:main" in declared
+    assert "whypart = whypart_cli.main:main" in declared

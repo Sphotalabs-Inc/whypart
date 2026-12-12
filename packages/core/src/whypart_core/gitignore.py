@@ -1,0 +1,26 @@
+"""Appending one rule to a repo's .gitignore without touching any other line."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+GITIGNORE = ".gitignore"
+
+
+def has_ignore_rule(root: Path, rule: str) -> bool:
+    path = root / GITIGNORE
+    return path.is_file() and rule in path.read_text(encoding="utf-8").splitlines()
+
+
+def append_ignore_rule(root: Path, rule: str) -> str | None:
+    """Add ``rule`` to ``root``/.gitignore when absent; say what was done, else None."""
+    path = root / GITIGNORE
+    if path.is_file():
+        contents = path.read_text(encoding="utf-8")
+        if rule in contents.splitlines():
+            return None
+        separator = "" if not contents or contents.endswith("\n") else "\n"
+        path.write_text(f"{contents}{separator}{rule}\n", encoding="utf-8")
+        return f"updated {GITIGNORE}"
+    path.write_text(f"{rule}\n", encoding="utf-8")
+    return f"created {GITIGNORE}"

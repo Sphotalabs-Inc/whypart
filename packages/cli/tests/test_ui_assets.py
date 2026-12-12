@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.ui_html import _STATIC_APP_JS, STATIC_NAMES, assets_dir, write_status_html
+from whypart_cli.ui_html import _STATIC_APP_JS, STATIC_NAMES, assets_dir, write_status_html
 
 _SCRIPTS = [
     "agent_card.js",

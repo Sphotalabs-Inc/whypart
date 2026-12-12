@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions import load_decisions_from_dir, record_decision_to_path
-from reasonledger_core.models.decision import AiTool, DecisionOversight, RecordDecisionInput
-from reasonledger_core.reasoning.why_nearby import (
+from whypart_core.decisions import load_decisions_from_dir, record_decision_to_path
+from whypart_core.models.decision import AiTool, DecisionOversight, RecordDecisionInput
+from whypart_core.reasoning.why_nearby import (
     NEARBY_CHOICE_CHARS,
     NEARBY_LIMIT,
     Nearby,
@@ -39,7 +39,7 @@ def _decide(
 
 def _nearby(root: Path, line: int | None) -> Nearby:
     return find_nearby(
-        load_decisions_from_dir(root / ".reasonledger" / "decisions"), SOURCE, line, root=root
+        load_decisions_from_dir(root / ".whypart" / "decisions"), SOURCE, line, root=root
     )
 
 
@@ -60,7 +60,7 @@ def test_nearest_line_anchor_comes_first(repo: Path) -> None:
     nearby = _nearby(repo, 1)
     assert [a.decision_id for a in nearby.anchors] == ["dec_near", "dec_far"]
     assert [a.distance for a in nearby.anchors] == [9, 29]
-    assert nearby.anchors[0].command == "reasonledger why src/cache.py:10"
+    assert nearby.anchors[0].command == "whypart why src/cache.py:10"
 
 
 @pytest.mark.phase_4
@@ -69,7 +69,7 @@ def test_a_symbol_anchor_is_placed_by_its_span(repo: Path) -> None:
     _decide(repo, "dec_line", [f"{SOURCE}:5-6"])
     nearby = _nearby(repo, 43)  # asked inside lookup's span: distance 0
     assert nearby.anchors[0].decision_id == "dec_sym" and nearby.anchors[0].distance == 0
-    assert nearby.anchors[0].command == "reasonledger why src/cache.py::lookup"
+    assert nearby.anchors[0].command == "whypart why src/cache.py::lookup"
 
 
 @pytest.mark.phase_4
@@ -84,7 +84,7 @@ def test_with_no_asked_line_distance_is_unknown_and_order_is_by_id(repo: Path) -
 @pytest.mark.phase_4
 def test_a_whole_file_anchor_is_listed(repo: Path) -> None:
     _decide(repo, "dec_file", [SOURCE])
-    assert _nearby(repo, 1).anchors[0].command == "reasonledger why src/cache.py"
+    assert _nearby(repo, 1).anchors[0].command == "whypart why src/cache.py"
 
 
 @pytest.mark.phase_4
@@ -104,12 +104,12 @@ def test_anchors_in_other_files_are_ignored(repo: Path) -> None:
 
 @pytest.mark.phase_4
 def test_payload_lists_in_force_then_out_of_force_with_status(repo: Path) -> None:
-    from reasonledger_core.decisions import read_decision_file, write_decision_file
-    from reasonledger_core.models.decision import DecisionStatus
+    from whypart_core.decisions import read_decision_file, write_decision_file
+    from whypart_core.models.decision import DecisionStatus
 
     _decide(repo, "dec_live", [f"{SOURCE}:10-12"])
     _decide(repo, "dec_gone", [f"{SOURCE}:11-12"])
-    path = repo / ".reasonledger" / "decisions" / "dec_gone.md"
+    path = repo / ".whypart" / "decisions" / "dec_gone.md"
     record = read_decision_file(path)
     record.frontmatter.status = DecisionStatus.RETIRED
     write_decision_file(path, record)

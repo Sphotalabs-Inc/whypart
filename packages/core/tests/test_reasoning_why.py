@@ -1,4 +1,4 @@
-"""Phase 4 — `rl why` reasoning-blame resolver."""
+"""Phase 4 — `whypart why` reasoning-blame resolver."""
 
 from __future__ import annotations
 
@@ -6,14 +6,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions import load_decisions_from_dir, record_decision_to_path
-from reasonledger_core.importer.extractor import DecisionCandidate
-from reasonledger_core.importer.propose import confirm_proposed, propose_decisions
-from reasonledger_core.models.decision import AiTool, DecisionOversight, RecordDecisionInput
-from reasonledger_core.reasoning import MatchKind, parse_target, resolve_why
-from reasonledger_core.reasoning.symbols import extract_symbols, symbol_at_line
-from reasonledger_core.reasoning.why import WhyQueryError
-from reasonledger_core.views import build_ledger_view
+from whypart_core.decisions import load_decisions_from_dir, record_decision_to_path
+from whypart_core.importer.extractor import DecisionCandidate
+from whypart_core.importer.propose import confirm_proposed, propose_decisions
+from whypart_core.models.decision import AiTool, DecisionOversight, RecordDecisionInput
+from whypart_core.reasoning import MatchKind, parse_target, resolve_why
+from whypart_core.reasoning.symbols import extract_symbols, symbol_at_line
+from whypart_core.reasoning.why import WhyQueryError
+from whypart_core.views import build_ledger_view
 
 _IMPORT_TIME = datetime(2026, 7, 21, 12, 0, 0, tzinfo=UTC)
 
@@ -73,7 +73,7 @@ def test_why_survives_line_shift(tmp_path: Path) -> None:
     )
 
     path.write_text("\n" * 40 + source, encoding="utf-8")
-    records = load_decisions_from_dir(tmp_path / ".reasonledger" / "decisions")
+    records = load_decisions_from_dir(tmp_path / ".whypart" / "decisions")
     hits = resolve_why(records, parse_target("retry.py:55"), root=tmp_path)
 
     assert [hit.record.frontmatter.id for hit in hits] == ["dec_shift01"]
@@ -101,7 +101,7 @@ def test_why_labels_file_level_fallback(tmp_path: Path) -> None:
         ),
         root=tmp_path,
     )
-    records = load_decisions_from_dir(tmp_path / ".reasonledger" / "decisions")
+    records = load_decisions_from_dir(tmp_path / ".whypart" / "decisions")
     hits = resolve_why(records, parse_target("catalog/cache.py"))
 
     assert hits[0].match is MatchKind.FILE
@@ -180,7 +180,7 @@ def test_resolve_why_flags_superseded_record(tmp_path: Path) -> None:
         confirmed_at=_IMPORT_TIME,
     )
 
-    records = load_decisions_from_dir(tmp_path / ".reasonledger" / "decisions")
+    records = load_decisions_from_dir(tmp_path / ".whypart" / "decisions")
     hits = {hit.record.frontmatter.id: hit for hit in resolve_why(records, parse_target(target))}
 
     assert set(hits) == {original_id, new_id}
@@ -212,7 +212,7 @@ def test_orphan_detects_removed_symbol(tmp_path: Path) -> None:
 
 @pytest.mark.phase_4
 def test_why_payload_reports_matched_loci_context_and_missing_path(tmp_path: Path) -> None:
-    from reasonledger_core.reasoning import why_payload
+    from whypart_core.reasoning import why_payload
 
     (tmp_path / "payments").mkdir()
     (tmp_path / "payments" / "retry.py").write_text("x = 1\n", encoding="utf-8")

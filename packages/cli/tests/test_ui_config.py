@@ -14,18 +14,18 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from reasonledger_cli import ui_config
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_cli.ui_html import assets_dir
-from reasonledger_core.importer.config import (
+from test_ui_server import _UiServer
+from whypart_cli import ui_config
+from whypart_cli.main import EXIT_PASS, main
+from whypart_cli.ui_html import assets_dir
+from whypart_core.importer.config import (
     CONFIG_PATH,
     ExtractorConfig,
     ExtractorProvider,
     load_extractor_config,
     write_extractor_config,
 )
-from reasonledger_core.importer.probe import ProbeResult
-from test_ui_server import _UiServer
+from whypart_core.importer.probe import ProbeResult
 
 FAKE_KEY = "sk-live-do-not-leak-0123456789"
 KEY_ENV = "RL_TEST_API_KEY"

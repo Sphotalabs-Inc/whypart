@@ -7,14 +7,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.reasoning import (
+from whypart_core.reasoning import (
     DeterministicEmbedder,
     ReplayConflictClassifier,
     StubConflictClassifier,
@@ -22,7 +22,7 @@ from reasonledger_core.reasoning import (
     detect_conflicts,
     detect_conflicts_among,
 )
-from reasonledger_core.reasoning.config import (
+from whypart_core.reasoning.config import (
     CONFLICT_SMOKE_FALSE_POSITIVE_MAX,
     CONFLICT_SMOKE_PRECISION_MIN,
     CONFLICT_SMOKE_RECALL_MIN,
@@ -112,7 +112,7 @@ def test_stub_flags_opposing_choice_and_ignores_agreement() -> None:
 
 @pytest.mark.phase_4
 def test_stub_constructor_overrides_change_the_verdict() -> None:
-    """A per-repo `.reasonledger/conflict.yml` override works by construction.
+    """A per-repo `.whypart/conflict.yml` override works by construction.
 
     Every other call site in this file constructs `StubConflictClassifier()`
     bare and must keep behaving exactly as before — this test is what proves

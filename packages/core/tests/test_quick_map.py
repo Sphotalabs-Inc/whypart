@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_core.modules.manifest import load_manifest
-from reasonledger_core.modules.quick_map import MAPPED_BY, quick_map
+from whypart_core.modules.manifest import load_manifest
+from whypart_core.modules.quick_map import MAPPED_BY, quick_map
 
 
 def _app(root: Path) -> None:
@@ -35,8 +35,8 @@ def test_quick_map_is_repeatable_and_keeps_what_a_person_confirmed(tmp_path: Pat
     quick_map(tmp_path)
     manifest = load_manifest(tmp_path)
     first = next(m for m in manifest.modules if m.status.value == "proposed")
-    from reasonledger_core.modules.manifest import write_manifest
-    from reasonledger_core.modules.models import ModuleStatus
+    from whypart_core.modules.manifest import write_manifest
+    from whypart_core.modules.models import ModuleStatus
 
     confirmed = manifest.model_copy(
         update={

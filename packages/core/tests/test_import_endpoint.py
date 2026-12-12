@@ -10,15 +10,15 @@ from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
-from reasonledger_core.consent import DataClass, destination, grant, missing_classes
-from reasonledger_core.importer.config import (
+from whypart_core.consent import DataClass, destination, grant, missing_classes
+from whypart_core.importer.config import (
     ConfigError,
     ExtractorConfig,
     ExtractorProvider,
     load_extractor_config,
 )
-from reasonledger_core.importer.endpoint import EndpointError, origin, validate_base_url
-from reasonledger_core.importer.llm import LlmError, http_post_json
+from whypart_core.importer.endpoint import EndpointError, origin, validate_base_url
+from whypart_core.importer.llm import LlmError, http_post_json
 
 SECRET = "hunter2-not-a-real-password"
 
@@ -66,7 +66,7 @@ def test_the_config_refuses_an_unsafe_base_url_and_keeps_its_password_out_of_the
     with pytest.raises(ValidationError):
         ExtractorConfig(provider=ExtractorProvider.OPENAI_COMPATIBLE, base_url="http://x.test")
 
-    path = tmp_path / ".reasonledger" / "config.yml"
+    path = tmp_path / ".whypart" / "config.yml"
     path.parent.mkdir(parents=True)
     path.write_text(
         "extractor:\n  provider: openai_compatible\n  model: m\n"

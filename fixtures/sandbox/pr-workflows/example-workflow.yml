@@ -1,7 +1,7 @@
-name: ReasonLedger policy gate (customer example)
+name: whypart policy gate (customer example)
 
-# Copy into a customer repo as .github/workflows/reasonledger-check.yml.
-# Not installed on the ReasonLedger monorepo itself — CI exercises the
+# Copy into a customer repo as .github/workflows/whypart-check.yml.
+# Not installed on the whypart monorepo itself — CI exercises the
 # composite action + CLI against fixtures/sandbox/pr-workflows.
 
 "on":
@@ -9,7 +9,7 @@ name: ReasonLedger policy gate (customer example)
     types: [opened, synchronize, reopened]
 
 jobs:
-  reasonledger-check:
+  whypart-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,11 +21,11 @@ jobs:
       - name: Build change context from PR metadata
         id: context
         run: |
-          # In production this would be produced by the ReasonLedger GitHub App.
-          # Sandbox demos commit a change JSON under .reasonledger/pr-context.json.
-          echo "change_path=.reasonledger/pr-context.json" >> "$GITHUB_OUTPUT"
+          # In production this would be produced by the whypart GitHub App.
+          # Sandbox demos commit a change JSON under .whypart/pr-context.json.
+          echo "change_path=.whypart/pr-context.json" >> "$GITHUB_OUTPUT"
 
-      - uses: Sphotalabs-Inc/ReasonLedger/.github/actions/reasonledger-check@main
+      - uses: Sphotalabs-Inc/whypart/.github/actions/whypart-check@main
         with:
-          policy-path: .reasonledger/policy.yml
+          policy-path: .whypart/policy.yml
           change-path: ${{ steps.context.outputs.change_path }}

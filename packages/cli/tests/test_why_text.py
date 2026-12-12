@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_core.models.decision import DecisionStatus
 from why_helpers import HUNTER, decide, write_source
+from whypart_cli.main import EXIT_PASS, main
+from whypart_core.models.decision import DecisionStatus
 
 
 def _why(capsys: pytest.CaptureFixture[str], root: Path, *args: str) -> str:

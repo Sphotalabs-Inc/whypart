@@ -5,10 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, main
+from whypart_cli.main import EXIT_PASS, main
 
-REASONLEDGER_ROOT = Path(__file__).resolve().parents[3]
-ROOT_PYPROJECT = REASONLEDGER_ROOT / "pyproject.toml"
+WHYPART_ROOT = Path(__file__).resolve().parents[3]
+ROOT_PYPROJECT = WHYPART_ROOT / "pyproject.toml"
 
 
 @pytest.mark.phase_3
@@ -42,8 +42,8 @@ def test_developer_loop_offline(
             "init",
             "--root",
             str(tmp_path),
-            "--reasonledger-root",
-            str(REASONLEDGER_ROOT),
+            "--whypart-root",
+            str(WHYPART_ROOT),
         ]
     )
     assert code == EXIT_PASS

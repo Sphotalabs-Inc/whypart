@@ -6,15 +6,15 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions import load_decisions_from_dir
-from reasonledger_core.reasoning import (
+from whypart_core.decisions import load_decisions_from_dir
+from whypart_core.reasoning import (
     DeterministicEmbedder,
     embed_decision,
     semantic_search,
 )
-from reasonledger_core.reasoning.conflict_config import ConflictConfig, write_conflict_config
-from reasonledger_core.reasoning.embeddings import cosine_similarity
-from reasonledger_core.reasoning.retrieval import semantic_recall
+from whypart_core.reasoning.conflict_config import ConflictConfig, write_conflict_config
+from whypart_core.reasoning.embeddings import cosine_similarity
+from whypart_core.reasoning.retrieval import semantic_recall
 
 _GOLDEN = Path(__file__).resolve().parents[3] / "fixtures" / "golden" / "reasoning"
 _CORPUS = _GOLDEN / "decisions"
@@ -75,7 +75,7 @@ def test_semantic_recall_still_answers_when_the_configured_embedder_cannot_start
         raise ImportError("No module named 'fastembed'")
 
     write_conflict_config(tmp_path, ConflictConfig(embedding_provider="local"))
-    monkeypatch.setattr("reasonledger_core.reasoning.conflict_config.get_embedder", _missing)
+    monkeypatch.setattr("whypart_core.reasoning.conflict_config.get_embedder", _missing)
     records = load_decisions_from_dir(_CORPUS)
 
     hits, status = semantic_recall(tmp_path, records, "redis shared cache store")

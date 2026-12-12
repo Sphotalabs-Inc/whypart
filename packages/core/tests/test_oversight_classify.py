@@ -7,8 +7,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from reasonledger_core.models.oversight import ChangeOversightInput, OversightClassification
-from reasonledger_core.oversight.classify import classify_oversight
+from whypart_core.models.oversight import ChangeOversightInput, OversightClassification
+from whypart_core.oversight.classify import classify_oversight
 
 FIXTURES = Path(__file__).resolve().parents[3] / "fixtures" / "golden" / "oversight" / "cases.json"
 

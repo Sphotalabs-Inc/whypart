@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 
 import pytest
-from reasonledger_core.decisions.ids import harvest_decision_id, import_decision_id
+from whypart_core.decisions.ids import harvest_decision_id, import_decision_id
 
 
 @pytest.mark.phase_3

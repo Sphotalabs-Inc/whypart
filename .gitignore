@@ -28,23 +28,23 @@ dist/
 .claude/
 
 # Local ledger caches (embeddings / view)
-.reasonledger/cache/
+.whypart/cache/
 
 # Per-checkout watermark of the files `import` has already read
-.reasonledger/import-seen.yml
+.whypart/import-seen.yml
 
 # Opt-in pilot metrics. Local-only by design — committing it would publish a
 # per-developer usage record to everyone with a clone.
-.reasonledger/metrics.jsonl
+.whypart/metrics.jsonl
 
-# Machine-specific editor MCP configs (absolute paths) - `reasonledger init` generates them
+# Machine-specific editor MCP configs (absolute paths) - `whypart init` generates them
 .mcp.json
 .cursor/mcp.json
 
 # Personal scratch sheets
 *.numbers
 
-# A cloned project used to try ReasonLedger on a real codebase
+# A cloned project used to try whypart on a real codebase
 .test-ts-project/
 
 # Local-only material that must never reach a commit or the public repository.

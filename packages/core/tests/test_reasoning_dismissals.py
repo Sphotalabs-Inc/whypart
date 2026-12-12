@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 import yaml
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
 )
-from reasonledger_core.reasoning.dismissals import (
+from whypart_core.reasoning.dismissals import (
     DISMISSED_PATH,
     Dismissal,
     DismissalError,

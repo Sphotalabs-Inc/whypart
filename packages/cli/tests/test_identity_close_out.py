@@ -8,17 +8,17 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_FAIL, EXIT_PASS, EXIT_USAGE, main
-from reasonledger_core.decisions.format import (
+from test_import_cli import _import_fixture
+from whypart_cli.main import EXIT_FAIL, EXIT_PASS, EXIT_USAGE, main
+from whypart_core.decisions.format import (
     DECISIONS_DIR,
     parse_decision_markdown,
     read_decision_file,
     render_decision_markdown,
 )
-from reasonledger_core.harvest.deterministic import harvest_decision_from_pr
-from reasonledger_core.importer.propose import PROPOSED_DIR
-from reasonledger_mcp.tools import call_record_decision
-from test_import_cli import _import_fixture
+from whypart_core.harvest.deterministic import harvest_decision_from_pr
+from whypart_core.importer.propose import PROPOSED_DIR
+from whypart_mcp.tools import call_record_decision
 
 LEGACY = Path(__file__).resolve().parents[3] / "fixtures" / "golden" / "decisions"
 

@@ -6,15 +6,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions.format import (
+from whypart_core.decisions.format import (
     DECISIONS_DIR,
     decision_filename,
     read_decision_file,
     write_decision_file,
 )
-from reasonledger_core.importer.extractor import DecisionCandidate
-from reasonledger_core.importer.propose import propose_decisions
-from reasonledger_core.models.decision import (
+from whypart_core.importer.extractor import DecisionCandidate
+from whypart_core.importer.propose import propose_decisions
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
@@ -22,10 +22,10 @@ from reasonledger_core.models.decision import (
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.models.reasoning import Relation, Severity
-from reasonledger_core.reasoning.conflict_config import ConflictConfig, write_conflict_config
-from reasonledger_core.reasoning.dismissals import add_dismissal
-from reasonledger_core.views import build_ledger_view
+from whypart_core.models.reasoning import Relation, Severity
+from whypart_core.reasoning.conflict_config import ConflictConfig, write_conflict_config
+from whypart_core.reasoning.dismissals import add_dismissal
+from whypart_core.views import build_ledger_view
 
 EXTRACTED_AT = datetime(2026, 7, 22, 12, 0, 0, tzinfo=UTC)
 
@@ -255,10 +255,10 @@ def test_dismissal_reopens_when_a_decision_is_edited(tmp_path: Path) -> None:
     Regression: editing a decision into a genuine contradiction used to stay
     permanently suppressed by the dismissal recorded against its old wording.
     """
-    from reasonledger_core.decisions import load_decisions_from_dir
-    from reasonledger_core.decisions.format import DECISIONS_DIR
-    from reasonledger_core.models.reasoning import ConflictStatus
-    from reasonledger_core.reasoning.dismissals import pair_fingerprint
+    from whypart_core.decisions import load_decisions_from_dir
+    from whypart_core.decisions.format import DECISIONS_DIR
+    from whypart_core.models.reasoning import ConflictStatus
+    from whypart_core.reasoning.dismissals import pair_fingerprint
 
     _write_ledger_record(
         tmp_path,
@@ -307,8 +307,8 @@ def test_dismissal_reopens_when_a_decision_is_edited(tmp_path: Path) -> None:
 
 @pytest.mark.phase_4
 def test_cached_view_matches_uncached(tmp_path: Path) -> None:
-    from reasonledger_core.views import build_ledger_view_cached
-    from reasonledger_core.views.cache import clear_view_cache
+    from whypart_core.views import build_ledger_view_cached
+    from whypart_core.views.cache import clear_view_cache
 
     clear_view_cache()
     _write_ledger_record(
@@ -325,8 +325,8 @@ def test_cached_view_matches_uncached(tmp_path: Path) -> None:
 
 @pytest.mark.phase_4
 def test_cache_invalidates_on_new_decision(tmp_path: Path) -> None:
-    from reasonledger_core.views import build_ledger_view_cached
-    from reasonledger_core.views.cache import clear_view_cache
+    from whypart_core.views import build_ledger_view_cached
+    from whypart_core.views.cache import clear_view_cache
 
     clear_view_cache()
     _write_ledger_record(
@@ -352,12 +352,12 @@ def test_cache_invalidates_on_new_decision(tmp_path: Path) -> None:
 
 @pytest.mark.phase_4
 def test_cache_invalidates_on_conflict_config_change(tmp_path: Path) -> None:
-    """A retuned gate only touches .reasonledger/conflict.yml — no decision file
+    """A retuned gate only touches .whypart/conflict.yml — no decision file
     changes — so the fingerprint has to notice that file too, exactly like the
     dismissed.yml case above.
     """
-    from reasonledger_core.views import build_ledger_view_cached
-    from reasonledger_core.views.cache import clear_view_cache
+    from whypart_core.views import build_ledger_view_cached
+    from whypart_core.views.cache import clear_view_cache
 
     clear_view_cache()
     _write_ledger_record(
@@ -395,8 +395,8 @@ def test_cache_invalidates_on_dismissal(tmp_path: Path) -> None:
     to invalidate the cache — which is exactly the gap the UI's Dismiss button
     would have silently hit.
     """
-    from reasonledger_core.views import build_ledger_view_cached
-    from reasonledger_core.views.cache import clear_view_cache
+    from whypart_core.views import build_ledger_view_cached
+    from whypart_core.views.cache import clear_view_cache
 
     clear_view_cache()
     _write_ledger_record(
@@ -432,7 +432,7 @@ def test_cache_invalidates_on_dismissal(tmp_path: Path) -> None:
 def test_view_budget_500_decisions(tmp_path: Path) -> None:
     import time
 
-    from reasonledger_core.reasoning.embeddings import DeterministicEmbedder
+    from whypart_core.reasoning.embeddings import DeterministicEmbedder
 
     for i in range(500):
         _write_ledger_record(
@@ -469,7 +469,7 @@ def test_view_reports_embedder_fallback(tmp_path: Path, monkeypatch: pytest.Monk
     def _missing(**_: object) -> object:
         raise ImportError("No module named 'fastembed'")
 
-    monkeypatch.setattr("reasonledger_core.reasoning.conflict_config.get_embedder", _missing)
+    monkeypatch.setattr("whypart_core.reasoning.conflict_config.get_embedder", _missing)
     view = build_ledger_view(tmp_path)
     assert view.embedder is not None
     assert view.embedder.requested == "local"
@@ -500,11 +500,11 @@ def test_superseded_record_drops_out_of_the_view_conflicts(tmp_path: Path) -> No
 
 
 def _commit_verdict(root: Path, a: str, b: str, *, conflict: bool) -> None:
-    """Write a verdict the way `reasonledger judge` does, fingerprinted on current text."""
-    from reasonledger_core.decisions import load_decisions_from_dir
-    from reasonledger_core.decisions.format import DECISIONS_DIR
-    from reasonledger_core.reasoning.dismissals import pair_fingerprint, pair_key
-    from reasonledger_core.reasoning.verdicts import (
+    """Write a verdict the way `whypart judge` does, fingerprinted on current text."""
+    from whypart_core.decisions import load_decisions_from_dir
+    from whypart_core.decisions.format import DECISIONS_DIR
+    from whypart_core.reasoning.dismissals import pair_fingerprint, pair_key
+    from whypart_core.reasoning.verdicts import (
         StoredVerdict,
         load_verdicts,
         write_verdicts,
@@ -567,8 +567,8 @@ def test_verdict_lapses_when_a_decision_is_edited(tmp_path: Path) -> None:
 
 @pytest.mark.phase_4
 def test_cache_invalidates_on_new_verdict(tmp_path: Path) -> None:
-    from reasonledger_core.views import build_ledger_view_cached
-    from reasonledger_core.views.cache import clear_view_cache
+    from whypart_core.views import build_ledger_view_cached
+    from whypart_core.views.cache import clear_view_cache
 
     clear_view_cache()
     _two_timezone_records(tmp_path)

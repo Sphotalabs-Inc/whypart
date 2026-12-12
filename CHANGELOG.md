@@ -1,8 +1,29 @@
 # Changelog
 
-Versions move in lockstep across `reasonledger-core`, `reasonledger` and `reasonledger-mcp`.
+Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`. Releases up to
+`0.3.0a8` were published as `reasonledger-core`, `reasonledger` and `reasonledger-mcp`; entries
+below that name the old commands describe them as they were.
 
 ## Unreleased
+
+### Renamed
+
+- **ReasonLedger is now whypart.** The distributions are `whypart`, `whypart-core` and
+  `whypart-mcp`; the command is `whypart` (the `rl` alias is gone) and the MCP server is
+  registered as `whypart`. The Python packages are `whypart_core`, `whypart_cli` and
+  `whypart_mcp`. The old `reasonledger*` projects on PyPI get a last release that depends on the
+  new ones and says so, and are then archived.
+- A project's ledger moves from `.reasonledger/` to `.whypart/`. The first `whypart` command run
+  in a project moves the old directory (it is moved, never copied, and left alone when both
+  exist), carries the `.gitignore` rule for the cache across, and says it did. Your consent
+  settings move from `~/.config/reasonledger` to `~/.config/whypart` the same way. If your
+  ledger is committed, commit the move.
+- Environment variables are `WHYPART_*` (`WHYPART_CONSENT_DIR`, `WHYPART_METRICS`,
+  `WHYPART_MCP_REPO_ROOT`); the old `RL_*` names are still read for now and the new name wins.
+- `init` recognises the rule block an earlier release wrote into `CLAUDE.md`, `AGENTS.md` and
+  similar files and replaces it in place. It cannot edit your editor's MCP config, so it tells
+  you to replace the old `reasonledger` server entry, and to delete the old
+  `.cursor/rules/reasonledger.mdc`.
 
 ### Changed
 

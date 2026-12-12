@@ -6,11 +6,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions.format import DECISIONS_DIR
-from reasonledger_core.importer.extractor import DecisionCandidate, ReplayExtractor
-from reasonledger_core.importer.propose import PROPOSED_DIR
-from reasonledger_core.importer.service import run_import
-from reasonledger_core.reasoning import DeterministicEmbedder
+from whypart_core.decisions.format import DECISIONS_DIR
+from whypart_core.importer.extractor import DecisionCandidate, ReplayExtractor
+from whypart_core.importer.propose import PROPOSED_DIR
+from whypart_core.importer.service import run_import
+from whypart_core.reasoning import DeterministicEmbedder
 
 EXTRACTED_AT = datetime(2026, 7, 21, 12, 0, 0, tzinfo=UTC)
 

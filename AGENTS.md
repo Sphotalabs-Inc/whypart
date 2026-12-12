@@ -1,4 +1,4 @@
-# AGENTS.md — ReasonLedger Engineering Charter
+# AGENTS.md — whypart Engineering Charter
 
 Canonical rules for any agent or human contributing to this repo. `README.md` and `docs/` describe **what** the product does; this file governs **how** to change it.
 
@@ -24,7 +24,7 @@ Every client is pointed here rather than given its own copy: `.cursor/rules/inde
 packages/
   core/       Framework-free domain logic: provenance, oversight, policy,
               decision format, PII linter. The audit-critical heart.
-  cli/        `reasonledger` CLI (e.g. `check`, `ui`) — depends on core
+  cli/        `whypart` CLI (e.g. `check`, `ui`) — depends on core
   mcp/        MCP server (Phase 3) — depends on core
 fixtures/     recorded GitHub data, golden artifacts, decision corpus
 tests/        cross-package integration + e2e; unit tests live beside their package
@@ -85,7 +85,7 @@ docs/         install, usage, integration and release documentation
 
 ## 10. Decision capture — we dogfood this product (MANDATORY)
 
-ReasonLedger exists because the reasoning behind AI-assisted code evaporates when the
+whypart exists because the reasoning behind AI-assisted code evaporates when the
 session ends. Capture does not happen unless something makes it happen, so in this repo
 it is a rule, not a habit. This section is that rule.
 
@@ -122,11 +122,11 @@ noise is what killed a decade of ADR adoption.
 2. **`justifies` must carry line or symbol loci, not bare file paths.** Use
    `path/to/file.py:120-168` or `path/to/file.py::function_name`. Bare file paths match
    at the coarsest tier, and a file touched by six decisions returns six low-precision
-   hits from `rl why`.
+   hits from `whypart why`.
 3. **`alternatives_rejected` must be non-empty.** If nothing was rejected, there was no
    decision — see the trigger above.
 
-Always set `model` to the exact model id. Do not pass `oversight` or `approved_by`: a record written through MCP is always `pending`, and the server ignores both (with a warning). Only a person at a checkout closes it, with `reasonledger approve <id>` or in `reasonledger ui`, under their git identity. Never claim `reviewed` for a human who has not looked.
+Always set `model` to the exact model id. Do not pass `oversight` or `approved_by`: a record written through MCP is always `pending`, and the server ignores both (with a warning). Only a person at a checkout closes it, with `whypart approve <id>` or in `whypart ui`, under their git identity. Never claim `reviewed` for a human who has not looked.
 
 Set `proposed_by` on every record: `human` only when the user stated or explicitly accepted the choice in chat before you acted, `ai` when you chose or recommended it. It is a separate claim from `oversight` — an AI-recommended choice a person later approves is `proposed_by: ai`, `oversight: reviewed`. If unsure, say `ai`; the UI shows `human` as "agreed", and wrongly claiming it is the same kind of false evidence as claiming `reviewed`.
 Never put a name, email, or any PII in free-text fields; the PII linter will reject the
@@ -144,5 +144,5 @@ before committing it.
 
 ### Verify
 
-`reasonledger why <file>:<line>` should return the decision you just recorded. If it
+`whypart why <file>:<line>` should return the decision you just recorded. If it
 returns nothing, your `justifies` loci are wrong — fix them rather than moving on.

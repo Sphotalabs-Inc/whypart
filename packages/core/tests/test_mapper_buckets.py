@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 import yaml
 from modules_helpers import git, make_repo, tree, write_files
-from reasonledger_core.modules import (
+from test_mapper_core import Provider, local_mapper
+from whypart_core.modules import (
     Manifest,
     Module,
     ModuleKind,
@@ -15,16 +16,16 @@ from reasonledger_core.modules import (
     load_manifest,
     write_manifest,
 )
-from reasonledger_core.modules.agent_route import modules_view, submit_map
-from reasonledger_core.modules.buckets import bucket_of, new_bucket
-from reasonledger_core.modules.config import MANIFEST_PATH, TIER_DOMINANCE_SHARE
-from reasonledger_core.modules.digest import source_files
-from reasonledger_core.modules.drift import detect_drift
-from reasonledger_core.modules.files import modelled_files
-from reasonledger_core.modules.labels import LabelError, label_files
-from reasonledger_core.modules.manifest import dangling_labels, membership
-from reasonledger_core.modules.mapper_check import validate_map
-from reasonledger_core.modules.mapping import (
+from whypart_core.modules.agent_route import modules_view, submit_map
+from whypart_core.modules.buckets import bucket_of, new_bucket
+from whypart_core.modules.config import MANIFEST_PATH, TIER_DOMINANCE_SHARE
+from whypart_core.modules.digest import source_files
+from whypart_core.modules.drift import detect_drift
+from whypart_core.modules.files import modelled_files
+from whypart_core.modules.labels import LabelError, label_files
+from whypart_core.modules.manifest import dangling_labels, membership
+from whypart_core.modules.mapper_check import validate_map
+from whypart_core.modules.mapping import (
     accept_suggestions,
     apply_map,
     apply_refresh,
@@ -33,9 +34,8 @@ from reasonledger_core.modules.mapping import (
     refresh_map,
     with_buckets,
 )
-from reasonledger_core.modules.models import Suggestion, Tier
-from reasonledger_core.modules.tiers import Tiers
-from test_mapper_core import Provider, local_mapper
+from whypart_core.modules.models import Suggestion, Tier
+from whypart_core.modules.tiers import Tiers
 
 TWO_TIERS = [
     *tree("backend/app/billing", 3),

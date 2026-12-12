@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
 )
-from reasonledger_core.privacy.pii_linter import PiiLintError, lint_decision_text, lint_text
+from whypart_core.privacy.pii_linter import PiiLintError, lint_decision_text, lint_text
 
 CASES = Path(__file__).resolve().parents[3] / "fixtures" / "golden" / "pii" / "seeded_cases.json"
 
@@ -62,7 +62,7 @@ def test_decision_lint_blocks_email_in_body_allows_approver() -> None:
 
 @pytest.mark.phase_3
 def test_pii_error_message_redacts_snippet() -> None:
-    from reasonledger_core.privacy.pii_linter import redact
+    from whypart_core.privacy.pii_linter import redact
 
     secret = "sk-ABCDEFGHIJKLMNOPQRSTUVWX"
     record = DecisionRecord(
@@ -84,7 +84,7 @@ def test_pii_error_message_redacts_snippet() -> None:
 
 @pytest.mark.phase_3
 def test_redact_keeps_prefix() -> None:
-    from reasonledger_core.privacy.pii_linter import redact
+    from whypart_core.privacy.pii_linter import redact
 
     assert redact("sk-abcdef") == "sk-a*****"
 

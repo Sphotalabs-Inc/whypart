@@ -6,9 +6,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions.lifecycle import retire_decision
-from reasonledger_mcp.hits import QUERY_LIMIT
-from reasonledger_mcp.tools import call_query_decisions, call_record_decision
+from whypart_core.decisions.lifecycle import retire_decision
+from whypart_mcp.hits import QUERY_LIMIT
+from whypart_mcp.tools import call_query_decisions, call_record_decision
 
 
 def _record(root: Path, decision_id: str, choice: str = "Use a cache") -> None:

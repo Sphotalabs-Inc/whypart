@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 from modules_helpers import make_repo, tree
-from reasonledger_core.modules import Manifest, Module, ModuleKind, ModuleStatus, scan_repo
-from reasonledger_core.modules.fold import fold_parts
-from reasonledger_core.modules.globs import PathMatcher
-from reasonledger_core.modules.models import Confidence, Tier
-from reasonledger_core.modules.tiers import Tiers
+from whypart_core.modules import Manifest, Module, ModuleKind, ModuleStatus, scan_repo
+from whypart_core.modules.fold import fold_parts
+from whypart_core.modules.globs import PathMatcher
+from whypart_core.modules.models import Confidence, Tier
+from whypart_core.modules.tiers import Tiers
 
 FEATURE = "apps/client/src/features/editor"
 BACKEND = sorted(tree("apps/server/src/core/pages", 4, ".ts"))

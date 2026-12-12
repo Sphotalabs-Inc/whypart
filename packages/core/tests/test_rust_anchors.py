@@ -5,12 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions import load_decisions_from_dir, record_decision_to_path
-from reasonledger_core.decisions.format import DECISIONS_DIR
-from reasonledger_core.models.decision import AiTool, RecordDecisionInput
-from reasonledger_core.reasoning import MatchKind, resolve_why
-from reasonledger_core.reasoning.anchors import MISSING_SYMBOL, locus_problem
-from reasonledger_core.reasoning.why import WhyTarget
+from whypart_core.decisions import load_decisions_from_dir, record_decision_to_path
+from whypart_core.decisions.format import DECISIONS_DIR
+from whypart_core.models.decision import AiTool, RecordDecisionInput
+from whypart_core.reasoning import MatchKind, resolve_why
+from whypart_core.reasoning.anchors import MISSING_SYMBOL, locus_problem
+from whypart_core.reasoning.why import WhyTarget
 
 LIB = """use std::io;
 

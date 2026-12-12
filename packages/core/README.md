@@ -1,11 +1,11 @@
-# reasonledger-core
+# whypart-core
 
-[![CI](https://github.com/Sphotalabs-Inc/ReasonLedger/actions/workflows/ci.yml/badge.svg)](https://github.com/Sphotalabs-Inc/ReasonLedger/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/reasonledger-core?include_prereleases&label=PyPI)](https://pypi.org/project/reasonledger-core/)
+[![CI](https://github.com/Sphotalabs-Inc/whypart/actions/workflows/ci.yml/badge.svg)](https://github.com/Sphotalabs-Inc/whypart/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/whypart-core?include_prereleases&label=PyPI)](https://pypi.org/project/whypart-core/)
 
-Framework-free domain logic for [ReasonLedger](https://github.com/Sphotalabs-Inc/ReasonLedger) —
+Framework-free domain logic for [whypart](https://github.com/Sphotalabs-Inc/whypart) —
 the audit-critical heart shared by the CLI and the MCP server.
 
-This is a library. Most people want [`reasonledger`](https://pypi.org/project/reasonledger/)
+This is a library. Most people want [`whypart`](https://pypi.org/project/whypart/)
 (the CLI) instead; install this directly only if you are building your own surface on top
 of the same domain model.
 
@@ -16,7 +16,7 @@ of the same domain model.
 | `decisions` | The Decision record format — frontmatter parse/write, round-trip, on-disk layout |
 | `importer` | Bring-your-own-model extraction, propose-and-confirm staging, connection probe |
 | `reasoning` | `why` resolution, conflict detection, staleness watchers, pluggable embeddings |
-| `views` | `build_ledger_view` — a read-only projection of a repo's `.reasonledger/` state |
+| `views` | `build_ledger_view` — a read-only projection of a repo's `.whypart/` state |
 | `policy` | Policy evaluation for CI gates |
 | `privacy` | The PII linter |
 | `provenance` | AI-authorship signals read from commit metadata |
@@ -40,6 +40,6 @@ Python 3.12+.
 
 ```bash
 # --pre: every release is a pre-release for now, and pip skips those unless told otherwise
-pip install --pre reasonledger-core
-pip install --pre "reasonledger-core[embeddings]"   # real embeddings via fastembed
+pip install --pre whypart-core
+pip install --pre "whypart-core[embeddings]"   # real embeddings via fastembed
 ```

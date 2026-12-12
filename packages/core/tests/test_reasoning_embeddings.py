@@ -13,9 +13,9 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 from pydantic import ValidationError
-from reasonledger_core.reasoning.cache import CACHE_DIR, CachingEmbedder
-from reasonledger_core.reasoning.config import EMBEDDING_DIM, EMBEDDING_PROVIDER_DETERMINISTIC
-from reasonledger_core.reasoning.embeddings import (
+from whypart_core.reasoning.cache import CACHE_DIR, CachingEmbedder
+from whypart_core.reasoning.config import EMBEDDING_DIM, EMBEDDING_PROVIDER_DETERMINISTIC
+from whypart_core.reasoning.embeddings import (
     LOCAL_EMBEDDER_INSTALL_HINT,
     DeterministicEmbedder,
     Embedder,
@@ -23,7 +23,7 @@ from reasonledger_core.reasoning.embeddings import (
     _shared_local_embedder,
     get_embedder,
 )
-from reasonledger_core.settings import Settings
+from whypart_core.settings import Settings
 
 _GOLDEN = Path(__file__).resolve().parents[3] / "fixtures" / "golden" / "reasoning"
 _CORPUS = _GOLDEN / "decisions"
@@ -116,8 +116,8 @@ def test_get_embedder_loads_the_local_model_once_per_process(
 @pytest.mark.phase_4
 def test_semantic_quality_local() -> None:
     pytest.importorskip("fastembed")
-    from reasonledger_core.decisions import load_decisions_from_dir
-    from reasonledger_core.reasoning import LocalEmbedder, semantic_search
+    from whypart_core.decisions import load_decisions_from_dir
+    from whypart_core.reasoning import LocalEmbedder, semantic_search
 
     records = load_decisions_from_dir(_CORPUS)
     assert len(records) >= 4
@@ -161,6 +161,6 @@ def test_local_embedder_returns_plain_floats_the_disk_cache_can_store(tmp_path: 
 
 @pytest.mark.phase_4
 def test_install_hint_names_this_release_so_pip_finds_a_pre_release() -> None:
-    """A bare `pip install 'reasonledger[embeddings]'` skips pre-releases and finds nothing."""
-    pinned = f"pip install 'reasonledger[embeddings]=={version('reasonledger-core')}'"
+    """A bare `pip install 'whypart[embeddings]'` skips pre-releases and finds nothing."""
+    pinned = f"pip install 'whypart[embeddings]=={version('whypart-core')}'"
     assert LOCAL_EMBEDDER_INSTALL_HINT.startswith(pinned)

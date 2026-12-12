@@ -28,7 +28,7 @@ mkdir -p "$DIST" "$APP"
 # cannot carry — which is how three packages sat with a LICENSE symlink escaping the
 # archive, wheel-green and unpublishable.
 echo "==> Building sdists + wheels (offline)"
-for pkg in reasonledger-core reasonledger reasonledger-mcp; do
+for pkg in whypart-core whypart whypart-mcp; do
   uv build --package "$pkg" --offline --out-dir "$DIST"
 done
 
@@ -63,12 +63,12 @@ import sys, zipfile
 from pathlib import Path
 
 # The source directory is the list: a hard-coded one goes stale each time a page is added.
-source = Path(sys.argv[2]) / "packages/cli/src/reasonledger_cli/ui_assets"
+source = Path(sys.argv[2]) / "packages/cli/src/whypart_cli/ui_assets"
 expected = {p.name for p in source.iterdir() if p.is_file()}
-wheels = [p for p in Path(sys.argv[1]).glob("reasonledger-*.whl")]
+wheels = [p for p in Path(sys.argv[1]).glob("whypart-*.whl")]
 assert len(wheels) == 1, f"expected one CLI wheel, got {wheels}"
 names = zipfile.ZipFile(wheels[0]).namelist()
-shipped = {Path(n).name for n in names if n.startswith("reasonledger_cli/ui_assets/")}
+shipped = {Path(n).name for n in names if n.startswith("whypart_cli/ui_assets/")}
 assert shipped == expected, f"ui_assets mismatch in wheel: missing {expected - shipped}, extra {shipped - expected}"
 print("ui_assets ok:", len(shipped), "files")
 PY
@@ -85,70 +85,69 @@ run() { (cd "$APP" && env -u PYTHONPATH "$@"); }
 
 echo "==> Verifying the installed package, not the checkout, is what runs"
 run "$BIN/python" - "$ROOT" <<'PY'
-import sys, reasonledger_cli, reasonledger_core, reasonledger_mcp
+import sys, whypart_cli, whypart_core, whypart_mcp
 checkout = sys.argv[1]
-for mod in (reasonledger_cli, reasonledger_core, reasonledger_mcp):
+for mod in (whypart_cli, whypart_core, whypart_mcp):
     assert not mod.__file__.startswith(checkout), f"{mod.__name__} resolved to the checkout"
 print("imports resolve to the venv")
 PY
 
 echo "==> Console scripts"
-run "$BIN/reasonledger" --help >/dev/null
-run "$BIN/rl" --help >/dev/null
-run "$BIN/reasonledger-mcp" --help >/dev/null
+run "$BIN/whypart" --help >/dev/null
+run "$BIN/whypart-mcp" --help >/dev/null
 
 echo "==> init / status / --html"
 # Cursor only: the Claude Code rule lands in CLAUDE.md, which the import step below must not see.
-run "$BIN/reasonledger" init --root "$APP" --agents cursor >/dev/null
-test -d "$APP/.reasonledger/decisions"
-run "$BIN/reasonledger" status --root "$APP" >/dev/null
-run "$BIN/reasonledger" status --root "$APP" --json | python3 -c \
+run "$BIN/whypart" init --root "$APP" --agents cursor >/dev/null
+test -d "$APP/.whypart/decisions"
+run "$BIN/whypart" status --root "$APP" >/dev/null
+run "$BIN/whypart" status --root "$APP" --json | python3 -c \
   'import json,sys; json.load(sys.stdin)["counts"]; print("status --json ok")'
-run "$BIN/reasonledger" status --root "$APP" --html "$WORK/status.html" >/dev/null
-grep -q "ReasonLedger" "$WORK/status.html"
+run "$BIN/whypart" status --root "$APP" --html "$WORK/status.html" >/dev/null
+grep -q "whypart" "$WORK/status.html"
 
 # The install-anywhere contract: cwd is the ledger root. `run` already puts us in $APP
 # with the checkout off PYTHONPATH, so dropping --root here is the whole point — a
 # regression in the cwd default shows up as `proposed: 0` and nothing else.
 echo "==> cwd is the default root (no --root anywhere)"
 printf '# Notes\n\nWe store all timestamps in UTC.\n' > "$APP/claude.md"
-run "$BIN/reasonledger" import \
+run "$BIN/whypart" import \
   --extracted-by fixture/dist-check \
   --fixture "$ROOT/fixtures/golden/import/extractor_replay.json" >/dev/null
-run "$BIN/reasonledger" status --json | python3 -c '
+run "$BIN/whypart" status --json | python3 -c '
 import json, sys
 counts = json.load(sys.stdin)["counts"]
 assert counts["proposed"] == 1, f"cwd default root staged nothing: {counts}"
 print("cwd default root ok:", counts)
 '
-run "$BIN/reasonledger" confirm --all --confirmed-by dist-check@example.com >/dev/null
-run "$BIN/reasonledger" why backend/app/date_utils.py | grep -q "UTC"
+run "$BIN/whypart" confirm --all --confirmed-by dist-check@example.com >/dev/null
+run "$BIN/whypart" why backend/app/date_utils.py | grep -q "UTC"
 echo "why ok (no --root)"
 
 # `init` writes the MCP config each agent reads; if it names a command that is not on PATH,
 # MCP silently never starts. PATH includes the venv, as it would after `uv tool install`.
 echo "==> init writes an MCP config whose command exists, and the agent rules"
-run env PATH="$BIN:$PATH" "$BIN/reasonledger" init --no-scan --agents all >/dev/null
+run env PATH="$BIN:$PATH" "$BIN/whypart" init --no-scan --agents all >/dev/null
 python3 - "$APP" "$BIN" <<'PY'
 import json, shutil, sys
 from pathlib import Path
 
 app, bin_dir = Path(sys.argv[1]), sys.argv[2]
 for config, key in ((".mcp.json", "mcpServers"), (".vscode/mcp.json", "servers")):
-    entry = json.loads((app / config).read_text(encoding="utf-8"))[key]["reasonledger"]
+    entry = json.loads((app / config).read_text(encoding="utf-8"))[key]["whypart"]
     assert "--directory" not in entry["args"], f"init emits --directory: {entry}"
-    assert entry["command"] == "reasonledger", entry
+    assert entry["command"] == "whypart", entry
     assert entry["args"][0] == "mcp", entry
     assert shutil.which(entry["command"], path=bin_dir), f"{entry['command']} not installed"
 for rule in ("CLAUDE.md", "AGENTS.md", ".github/copilot-instructions.md"):
-    assert "reasonledger:begin" in (app / rule).read_text(encoding="utf-8"), rule
-assert (app / ".cursor/rules/reasonledger.mdc").is_file()
+    assert "whypart:begin" in (app / rule).read_text(encoding="utf-8"), rule
+assert (app / ".cursor/rules/whypart.mdc").is_file()
 print("init ok")
 PY
 
 echo "==> version flags match the installed metadata"
-run "$BIN/reasonledger" --version | grep -q "^reasonledger [0-9]"
-run "$BIN/reasonledger-mcp" --version | grep -q "^reasonledger-mcp [0-9]"
+run "$BIN/whypart" --version | grep -q "^whypart [0-9]"
+run "$BIN/whypart-mcp" --version | grep -q "^whypart-mcp [0-9]"
 
 # The clean-machine proof: a record written by an agent through the MCP server
 # comes back from `why`, using nothing but the installed wheels.
@@ -163,7 +162,7 @@ from mcp.client.stdio import stdio_client
 
 app, bin_dir = sys.argv[1], sys.argv[2]
 # Absolute: the venv is not necessarily on PATH (it is not in CI).
-params = StdioServerParameters(command=f"{bin_dir}/reasonledger-mcp", args=["--repo-root", app])
+params = StdioServerParameters(command=f"{bin_dir}/whypart-mcp", args=["--repo-root", app])
 
 
 async def main() -> None:
@@ -191,7 +190,7 @@ async def main() -> None:
 
 asyncio.run(main())
 PY
-run "$BIN/reasonledger" why src/store.py:1 | grep -q "Use sqlite"
+run "$BIN/whypart" why src/store.py:1 | grep -q "Use sqlite"
 echo "mcp round trip ok"
 
 echo "==> ui: start, fetch /api/view, stop"
@@ -201,7 +200,7 @@ echo "==> ui: start, fetch /api/view, stop"
 # `exec` makes the backgrounded subshell *be* the server, so $! is the server's pid. Going
 # through `run &` left a shell between us and the server: `kill "$UI_PID"` stopped the shell and
 # the server outlived the script, one orphan per run.
-(cd "$APP" && exec env -u PYTHONPATH "$BIN/reasonledger" ui --root "$APP" --port 0 --no-open) \
+(cd "$APP" && exec env -u PYTHONPATH "$BIN/whypart" ui --root "$APP" --port 0 --no-open) \
   >"$WORK/ui.log" 2>&1 &
 UI_PID=$!
 trap 'kill "$UI_PID" 2>/dev/null || true; rm -rf "$WORK"' EXIT
@@ -214,7 +213,7 @@ log = Path(sys.argv[1])
 deadline = time.time() + 30
 origin = None
 while time.time() < deadline:
-    match = re.search(r"ReasonLedger UI: (\S+)", log.read_text() if log.exists() else "")
+    match = re.search(r"whypart UI: (\S+)", log.read_text() if log.exists() else "")
     if match:
         origin = match.group(1)
         break

@@ -15,21 +15,21 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from reasonledger_core.decisions import read_decision_file, write_decision_file
-from reasonledger_core.models.decision import DecisionStatus
-from reasonledger_core.reasoning import DeterministicEmbedder
-from reasonledger_core.reasoning.cache import CACHE_DIR
-from reasonledger_core.reasoning.conflict_config import ConflictConfig, write_conflict_config
-from reasonledger_core.reasoning.embeddings import Embedder
-from reasonledger_core.settings import Settings
-from reasonledger_mcp.server import create_mcp_server
-from reasonledger_mcp.tools import call_query_decisions, call_record_decision
+from whypart_core.decisions import read_decision_file, write_decision_file
+from whypart_core.models.decision import DecisionStatus
+from whypart_core.reasoning import DeterministicEmbedder
+from whypart_core.reasoning.cache import CACHE_DIR
+from whypart_core.reasoning.conflict_config import ConflictConfig, write_conflict_config
+from whypart_core.reasoning.embeddings import Embedder
+from whypart_core.settings import Settings
+from whypart_mcp.server import create_mcp_server
+from whypart_mcp.tools import call_query_decisions, call_record_decision
 
 CONCEPTS = (
     {"cache", "caching", "redis", "lookups", "faster", "speed"},
     {"api", "rest", "endpoints", "interface", "clients"},
 )
-PROVIDER_PATCH_TARGET = "reasonledger_core.reasoning.conflict_config.get_embedder"
+PROVIDER_PATCH_TARGET = "whypart_core.reasoning.conflict_config.get_embedder"
 CACHE_QUESTION = "make lookups faster"
 
 
@@ -100,8 +100,8 @@ def _select_embedders(
 def test_server_tool_is_the_in_process_query_path(tmp_path: Path) -> None:
     _record(tmp_path, "dec_old003", "Retry policy", "Exponential", justifies=["pay/retry.py:1-9"])
     _record(tmp_path, "dec_new003", "Retry policy", "Fixed delay", justifies=["pay/retry.py:1-9"])
-    old_path = tmp_path / ".reasonledger" / "decisions" / "dec_old003.md"
-    new_path = tmp_path / ".reasonledger" / "decisions" / "dec_new003.md"
+    old_path = tmp_path / ".whypart" / "decisions" / "dec_old003.md"
+    new_path = tmp_path / ".whypart" / "decisions" / "dec_new003.md"
     old = read_decision_file(old_path)
     old.frontmatter.status = DecisionStatus.SUPERSEDED
     write_decision_file(old_path, old)

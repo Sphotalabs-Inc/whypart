@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 from modules_helpers import git, make_repo, tree, write_files
-from reasonledger_core.modules import (
+from test_mapper_core import Provider, local_mapper
+from whypart_core.modules import (
     Confidence,
     Manifest,
     Module,
@@ -16,24 +17,23 @@ from reasonledger_core.modules import (
     load_manifest,
     write_manifest,
 )
-from reasonledger_core.modules.agent_route import (
+from whypart_core.modules.agent_route import (
     mapping_task,
     modules_view,
     submit_map,
 )
-from reasonledger_core.modules.config import MANIFEST_PATH
-from reasonledger_core.modules.digest import source_files
-from reasonledger_core.modules.drift import detect_drift
-from reasonledger_core.modules.manifest import paths_fingerprint
-from reasonledger_core.modules.mapping import (
+from whypart_core.modules.config import MANIFEST_PATH
+from whypart_core.modules.digest import source_files
+from whypart_core.modules.drift import detect_drift
+from whypart_core.modules.manifest import paths_fingerprint
+from whypart_core.modules.mapping import (
     accept_suggestions,
     apply_map,
     apply_refresh,
     propose_map,
     refresh_map,
 )
-from reasonledger_core.modules.models import RejectedModule
-from test_mapper_core import Provider, local_mapper
+from whypart_core.modules.models import RejectedModule
 
 
 def _repo(tmp_path: Path) -> Path:

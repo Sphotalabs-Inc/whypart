@@ -6,24 +6,24 @@ from pathlib import Path
 
 import pytest
 from modules_helpers import tree, write_files
-from reasonledger_core.modules.config import (
+from whypart_core.modules.config import (
     COCHANGE_EDGE_THRESHOLD,
     MAX_COMMITS_SCANNED,
     MAX_FILES_PER_COMMIT,
     MIN_COCHANGE_COMMITS,
     MIN_MODULE_FILES,
 )
-from reasonledger_core.modules.globs import PathMatcher, compress_paths, glob_regex
-from reasonledger_core.modules.models import SignalKind
-from reasonledger_core.modules.signals.cochange import (
+from whypart_core.modules.globs import PathMatcher, compress_paths, glob_regex
+from whypart_core.modules.models import SignalKind
+from whypart_core.modules.signals.cochange import (
     cochange_candidates,
     commit_scope,
 )
-from reasonledger_core.modules.signals.codeowners import codeowners_candidates
-from reasonledger_core.modules.signals.layout import layout_candidates
-from reasonledger_core.modules.signals.specs import spec_candidates
-from reasonledger_core.modules.signals.workspace import workspace_candidates
-from reasonledger_core.sync.repo import CommitChange
+from whypart_core.modules.signals.codeowners import codeowners_candidates
+from whypart_core.modules.signals.layout import layout_candidates
+from whypart_core.modules.signals.specs import spec_candidates
+from whypart_core.modules.signals.workspace import workspace_candidates
+from whypart_core.sync.repo import CommitChange
 
 
 @pytest.mark.phase_5
@@ -224,7 +224,7 @@ def test_commit_scope_parsing() -> None:
 
 @pytest.mark.phase_5
 def test_modelled_files_skip_secrets_generated_output_and_test_named_dirs(tmp_path: Path) -> None:
-    from reasonledger_core.modules.files import is_support, modelled_files
+    from whypart_core.modules.files import is_support, modelled_files
 
     write_files(
         tmp_path,
@@ -245,7 +245,7 @@ def test_modelled_files_skip_secrets_generated_output_and_test_named_dirs(tmp_pa
 
 @pytest.mark.phase_5
 def test_layout_skips_test_named_directories_and_model_binaries(tmp_path: Path) -> None:
-    from reasonledger_core.modules.files import modelled_files
+    from whypart_core.modules.files import modelled_files
 
     write_files(tmp_path, {**tree("svc/orders", 4), **tree("test_pdfs", 5), "svc/m.onnx": ""})
     files, _ = modelled_files(tmp_path)
@@ -255,7 +255,7 @@ def test_layout_skips_test_named_directories_and_model_binaries(tmp_path: Path) 
 
 @pytest.mark.phase_5
 def test_convention_groups_a_feature_across_layers() -> None:
-    from reasonledger_core.modules.signals.convention import (
+    from whypart_core.modules.signals.convention import (
         convention_candidates,
         layer_of,
         stem_of,
@@ -287,7 +287,7 @@ def test_convention_groups_a_feature_across_layers() -> None:
 
 @pytest.mark.phase_5
 def test_tooling_candidates_collect_deploy_and_script_dirs_but_not_tests() -> None:
-    from reasonledger_core.modules.signals.tooling import tooling_candidates
+    from whypart_core.modules.signals.tooling import tooling_candidates
 
     files = [
         *tree("deploy", 2),

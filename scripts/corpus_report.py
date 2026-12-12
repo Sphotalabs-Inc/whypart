@@ -15,8 +15,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from reasonledger_core.modules import Manifest, PathMatcher, ScanResult, scan_repo
-from reasonledger_core.modules.files import modelled_files
+from whypart_core.modules import Manifest, PathMatcher, ScanResult, scan_repo
+from whypart_core.modules.files import modelled_files
 
 DEFAULT_TOP = 25
 SHEET_ROWS_PER_REPO = 30

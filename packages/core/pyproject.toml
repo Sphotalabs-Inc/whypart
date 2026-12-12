@@ -3,9 +3,9 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "reasonledger-core"
+name = "whypart-core"
 version = "0.3.0a9"
-description = "Framework-free domain logic for ReasonLedger"
+description = "Framework-free domain logic for whypart"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -39,12 +39,12 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Sphotalabs-Inc/ReasonLedger"
-Repository = "https://github.com/Sphotalabs-Inc/ReasonLedger"
-Issues = "https://github.com/Sphotalabs-Inc/ReasonLedger/issues"
+Homepage = "https://github.com/Sphotalabs-Inc/whypart"
+Repository = "https://github.com/Sphotalabs-Inc/whypart"
+Issues = "https://github.com/Sphotalabs-Inc/whypart/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/reasonledger_core"]
+packages = ["src/whypart_core"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -52,5 +52,5 @@ pythonpath = ["src"]
 addopts = "-q --strict-markers"
 
 [tool.coverage.run]
-source = ["reasonledger_core"]
+source = ["whypart_core"]
 branch = true

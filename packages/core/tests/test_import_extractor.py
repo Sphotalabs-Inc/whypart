@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_core.importer.extractor import Extractor, ReplayExtractor
-from reasonledger_core.importer.scan import ImportSource
+from whypart_core.importer.extractor import Extractor, ReplayExtractor
+from whypart_core.importer.scan import ImportSource
 
 FIXTURE = (
     Path(__file__).resolve().parents[3] / "fixtures" / "golden" / "import" / "extractor_replay.json"

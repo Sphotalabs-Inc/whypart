@@ -3,21 +3,21 @@
 from __future__ import annotations
 
 import pytest
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.models.reasoning import WatcherStatus
-from reasonledger_core.reasoning import (
+from whypart_core.models.reasoning import WatcherStatus
+from whypart_core.reasoning import (
     RecordingPROpener,
     build_stale_pr,
     parse_condition,
     rebuild_watchers,
 )
-from reasonledger_core.reasoning.watchers import WatcherConditionError, breached_watchers
+from whypart_core.reasoning.watchers import WatcherConditionError, breached_watchers
 
 
 def _record(watchers: list[str]) -> DecisionRecord:
@@ -71,7 +71,7 @@ def test_breach_opens_stale_pr_with_status_diff() -> None:
     assert draft.status_from == DecisionStatus.ACTIVE.value
     assert draft.status_to == DecisionStatus.STALE.value
     assert "status: stale" in draft.new_markdown
-    assert draft.file_path == ".reasonledger/decisions/dec_pg.md"
+    assert draft.file_path == ".whypart/decisions/dec_pg.md"
     assert ref.number == 1
     assert opener.opened[0].draft.decision_id == "dec_pg"
 

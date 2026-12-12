@@ -13,10 +13,10 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "reasonledger",
-    "reasonledger-core",
-    "reasonledger-mcp",
-    "reasonledger-workspace",
+    "whypart",
+    "whypart-core",
+    "whypart-mcp",
+    "whypart-workspace",
 ]
 
 [[package]]
@@ -1374,108 +1374,6 @@ wheels = [
 ]
 
 [[package]]
-name = "reasonledger"
-version = "0.3.0a9"
-source = { editable = "packages/cli" }
-dependencies = [
-    { name = "reasonledger-core" },
-    { name = "reasonledger-mcp" },
-]
-
-[package.optional-dependencies]
-embeddings = [
-    { name = "reasonledger-core", extra = ["embeddings"] },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "reasonledger-core", editable = "packages/core" },
-    { name = "reasonledger-core", extras = ["embeddings"], marker = "extra == 'embeddings'", editable = "packages/core" },
-    { name = "reasonledger-mcp", editable = "packages/mcp" },
-]
-provides-extras = ["embeddings"]
-
-[[package]]
-name = "reasonledger-core"
-version = "0.3.0a9"
-source = { editable = "packages/core" }
-dependencies = [
-    { name = "numpy" },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "pyyaml" },
-]
-
-[package.optional-dependencies]
-dev = [
-    { name = "hypothesis" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-]
-embeddings = [
-    { name = "fastembed" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "fastembed", marker = "extra == 'embeddings'", specifier = ">=0.5" },
-    { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.120" },
-    { name = "numpy", specifier = ">=2.0,<3" },
-    { name = "pydantic", specifier = ">=2.10" },
-    { name = "pydantic-settings", specifier = ">=2.7" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=6.0" },
-    { name = "pyyaml", specifier = ">=6.0" },
-]
-provides-extras = ["embeddings", "dev"]
-
-[[package]]
-name = "reasonledger-mcp"
-version = "0.3.0a9"
-source = { editable = "packages/mcp" }
-dependencies = [
-    { name = "cryptography", version = "48.0.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
-    { name = "mcp" },
-    { name = "reasonledger-core" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "cryptography", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", specifier = "<49" },
-    { name = "mcp", specifier = ">=1.27,<2" },
-    { name = "reasonledger-core", editable = "packages/core" },
-]
-
-[[package]]
-name = "reasonledger-workspace"
-version = "0.3.0a9"
-source = { virtual = "." }
-
-[package.dev-dependencies]
-dev = [
-    { name = "hypothesis" },
-    { name = "mypy" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-cov" },
-    { name = "ruff" },
-    { name = "types-pyyaml" },
-]
-
-[package.metadata]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "hypothesis", specifier = ">=6.120" },
-    { name = "mypy", specifier = ">=1.14" },
-    { name = "pytest", specifier = ">=8.3" },
-    { name = "pytest-asyncio", specifier = ">=0.25" },
-    { name = "pytest-cov", specifier = ">=6.0" },
-    { name = "ruff", specifier = ">=0.9" },
-    { name = "types-pyyaml", specifier = ">=6.0" },
-]
-
-[[package]]
 name = "referencing"
 version = "0.37.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1749,6 +1647,108 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/2e/41/06cce5dbb9f77591512957710ac709e60b12e6216a2f2d0d607fd49706e8/uvicorn-0.50.0.tar.gz", hash = "sha256:0c92e1bc2259cb7faa4fcef774a5966588f2e88542744550b66799fba10b76f1", size = 93257, upload-time = "2026-07-04T05:03:26.33Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a0/3a/eb70620ca2bf8213603d5c731460687c49fee38b0072f0b4a637781f0a53/uvicorn-0.50.0-py3-none-any.whl", hash = "sha256:05f0eb19edf38208f79f43df8a63081b48df31b0cd1e5997be957a4dc97d1b19", size = 72716, upload-time = "2026-07-04T05:03:24.848Z" },
+]
+
+[[package]]
+name = "whypart"
+version = "0.3.0a9"
+source = { editable = "packages/cli" }
+dependencies = [
+    { name = "whypart-core" },
+    { name = "whypart-mcp" },
+]
+
+[package.optional-dependencies]
+embeddings = [
+    { name = "whypart-core", extra = ["embeddings"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "whypart-core", editable = "packages/core" },
+    { name = "whypart-core", extras = ["embeddings"], marker = "extra == 'embeddings'", editable = "packages/core" },
+    { name = "whypart-mcp", editable = "packages/mcp" },
+]
+provides-extras = ["embeddings"]
+
+[[package]]
+name = "whypart-core"
+version = "0.3.0a9"
+source = { editable = "packages/core" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "pyyaml" },
+]
+
+[package.optional-dependencies]
+dev = [
+    { name = "hypothesis" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+]
+embeddings = [
+    { name = "fastembed" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastembed", marker = "extra == 'embeddings'", specifier = ">=0.5" },
+    { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.120" },
+    { name = "numpy", specifier = ">=2.0,<3" },
+    { name = "pydantic", specifier = ">=2.10" },
+    { name = "pydantic-settings", specifier = ">=2.7" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3" },
+    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=6.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
+]
+provides-extras = ["embeddings", "dev"]
+
+[[package]]
+name = "whypart-mcp"
+version = "0.3.0a9"
+source = { editable = "packages/mcp" }
+dependencies = [
+    { name = "cryptography", version = "48.0.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
+    { name = "mcp" },
+    { name = "whypart-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cryptography", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", specifier = "<49" },
+    { name = "mcp", specifier = ">=1.27,<2" },
+    { name = "whypart-core", editable = "packages/core" },
+]
+
+[[package]]
+name = "whypart-workspace"
+version = "0.3.0a9"
+source = { virtual = "." }
+
+[package.dev-dependencies]
+dev = [
+    { name = "hypothesis" },
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-cov" },
+    { name = "ruff" },
+    { name = "types-pyyaml" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "hypothesis", specifier = ">=6.120" },
+    { name = "mypy", specifier = ">=1.14" },
+    { name = "pytest", specifier = ">=8.3" },
+    { name = "pytest-asyncio", specifier = ">=0.25" },
+    { name = "pytest-cov", specifier = ">=6.0" },
+    { name = "ruff", specifier = ">=0.9" },
+    { name = "types-pyyaml", specifier = ">=6.0" },
 ]
 
 [[package]]
