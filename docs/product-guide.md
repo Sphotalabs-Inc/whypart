@@ -49,7 +49,7 @@ main` shows what changed while you were away. There is no server and nothing to 
 
 ## Quickstart
 
-Install once ([`install.md`](install.md)), then work from the app repo — `--root` defaults to the
+Install once (`uv tool install whypart`, or skip it and prefix each command with `uvx` — see [`install.md`](install.md)), then work from the app repo — `--root` defaults to the
 current directory, so none of these need a path:
 
 ```bash
@@ -74,7 +74,7 @@ whypart status
 whypart why src/payments/retry.py:42
 ```
 
-Running from a whypart checkout rather than an installed tool? Prefix each command with
+Contributing from a whypart checkout rather than using an installed tool? Prefix each command with
 `uv run --project /path/to/whypart`. Do **not** use `uv run --directory` — it moves the working
 directory into the checkout, and every command above then reads the wrong repo. See
 [`install.md`](install.md#the-cwd-trap-directory-vs-project).

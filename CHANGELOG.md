@@ -4,7 +4,9 @@ Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`. Re
 `0.3.0a8` were published as `reasonledger-core`, `reasonledger` and `reasonledger-mcp`; entries
 below that name the old commands describe them as they were.
 
-## Unreleased
+## 0.3.0a9 — pre-release
+
+The first release published as `whypart`, `whypart-core` and `whypart-mcp`.
 
 ### Renamed
 
@@ -38,35 +40,27 @@ below that name the old commands describe them as they were.
 ### Added
 
 - Marking a decision as no longer applying now shows what it leaves behind. The dialog lists the
-  places it explained that no other decision in force explains, and `reasonledger retire` prints
+  places it explained that no other decision in force explains, and `whypart retire` prints
   the same list. Nothing in your code changes. New `GET /api/impact?id=<decision>` for the UI.
+- A "Help test the alpha" section in the README, and bug-report and feedback forms for GitHub
+  issues that ask for the version, OS, install method and coding agent.
 
 ### Fixed
 
 - **Edit map**: **Merge into…** and **Rename** now stay open. The page redrew itself on every
   button click, which closed the merge form and the rename box the moment they opened, so a
-  module could not be merged or renamed from the UI (`reasonledger modules merge` and `rename`
+  module could not be merged or renamed from the UI (`whypart modules merge` and `rename`
   were unaffected).
 - The UI no longer goes stale. It checks every few seconds (and when you return to the tab) whether
   a decision, proposal, verdict or the module map changed on disk, and redraws if so. It waits while
   a dialog is open, you are typing, or you are editing the map.
-
-## 0.3.0a9 — pre-release
-
-### Fixed
-
 - Installing on an Intel Mac no longer needs a Rust compiler. `mcp` pulls in `cryptography`, whose
   releases from 49 on ship no Intel macOS wheel, so pip and uv built it from source and failed
-  without Rust 1.83 or newer. `reasonledger-mcp` now keeps Intel Macs on `cryptography<49`, which
+  without Rust 1.83 or newer. `whypart-mcp` now keeps Intel Macs on `cryptography<49`, which
   has the wheel; every other platform is unchanged.
 - The hint shown when the local embedder is missing names this release
-  (`pip install 'reasonledger[embeddings]==0.3.0a9'`). Without a version, pip skips pre-releases
+  (`pip install 'whypart[embeddings]==0.3.0a9'`). Without a version, pip skips pre-releases
   and found nothing to install.
-
-### Added
-
-- A "Help test the alpha" section in the README, and bug-report and feedback forms for GitHub
-  issues that ask for the version, OS, install method and coding agent.
 
 ## 0.3.0a8 — pre-release
 
