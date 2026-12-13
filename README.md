@@ -122,7 +122,9 @@ decision justifies a line, function, or file. Also built:
 Not yet: a hosted team layer; teams share decisions through git. The suite runs on macOS,
 Linux and Windows in CI. All five phase suites pass.
 
-Install from PyPI — nothing to clone, and `uvx` needs no install at all. See
+Install from PyPI — nothing to clone. `uvx whypart …` runs it with no install at all;
+`uv tool install whypart` (or `pip install whypart`) keeps `whypart` on your `PATH`. All versions
+so far are pre-releases, which these commands install without a flag. See
 [`docs/install.md`](docs/install.md); the first screen above is the whole loop.
 
 Working on whypart itself? The checkout flow is in the contributors section of

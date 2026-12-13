@@ -68,7 +68,9 @@ uv tool update-shell     # only if uv warns the tool directory is not on your PA
 whypart --version
 ```
 
-While the only published versions are pre-releases (`0.3.0a9`), `uvx` and `uv tool install` pick them up without a flag; if yours does not, add `--prerelease allow`. whypart runs on macOS, Linux and Windows.
+Prefer pip? `pip install whypart` works too, ideally inside a virtual environment or with `pipx`; it brings `whypart-core` and `whypart-mcp` with it. Update a tool install with `uv tool upgrade whypart`.
+
+The command is `whypart`; there is no short alias. Every published version is still a pre-release (`0.3.0a9`), and `uvx`, `uv tool install` and `pip install` all pick it up without a flag because no stable release exists to prefer. If one of them skips it anyway (an index or config that excludes pre-releases), add `--prerelease allow` (uv) or `--pre` (pip). whypart runs on macOS, Linux and Windows.
 
 ## Contributors: install from a checkout
 
@@ -290,16 +292,12 @@ No `node_modules`, no build step, no server files, nothing outside `.whypart/`. 
 ## Upgrading from ReasonLedger
 
 whypart is ReasonLedger under a new name. Install `whypart` (`uv tool install whypart`) and remove
-the old tool (`uv tool uninstall reasonledger`). In each project, the first `whypart` command moves
+the old tool (`uv tool uninstall reasonledger`, or `pip uninstall reasonledger reasonledger-core reasonledger-mcp` if you used pip). In each project, the first `whypart` command moves
 `.reasonledger/` to `.whypart/` and tells you; nothing is copied or deleted. Then update two
 things by hand, because they belong to your editor and your repo: replace the `reasonledger`
 entry in your MCP config with the one `whypart init` prints, and delete
 `.cursor/rules/reasonledger.mdc` if you have it. Environment variables named `RL_*` still work;
 rename them to `WHYPART_*` when convenient.
-
-## Installing from PyPI
-
-[Install](#install) is the PyPI path: `uvx whypart init`, or `uv tool install whypart`. The checkout flow under [Contributors](#contributors-install-from-a-checkout) gives the same executables from a clone. Publishing is a maintainer step — see [`releasing.md`](releasing.md).
 
 ## Troubleshooting
 

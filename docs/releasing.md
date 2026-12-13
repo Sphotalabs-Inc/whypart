@@ -2,21 +2,19 @@
 
 **Audience:** maintainers publishing the packages. If you are installing whypart, you want [`install.md`](install.md) instead — publishing is not a step users perform.
 
-**Status:** the current version is `0.3.0a9`, an alpha. Publishing is done only by the **Release** workflow (`.github/workflows/release.yml`) using PyPI Trusted Publishing: no API token exists, and none belongs in this repository or in a maintainer's shell. This page is the procedure.
-
-Publishing is **not** what makes whypart installable — [`install.md`](install.md) already documents a working `uv tool install` from a checkout, and that is the supported path today. What publishing buys is dropping the clone: `uvx whypart` from a machine that has never seen this repo.
+**Status:** `0.3.0a9`, an alpha, is released: `whypart-core`, `whypart-mcp` and `whypart` are on PyPI (tag `v0.3.0a9`, published by the **Release** workflow, `.github/workflows/release.yml`). Users install it with `uvx whypart` or `uv tool install whypart`, as [`install.md`](install.md) describes; the checkout install there is the contributor route. Publishing is done only by that workflow, using PyPI Trusted Publishing: no API token exists, and none belongs in this repository or in a maintainer's shell. This page is the procedure.
 
 ---
 
 ## What gets published
 
-Three packages, versioned in lockstep, all at `0.3.0a9`:
+Three packages, versioned in lockstep (currently all `0.3.0a9`):
 
 | Dist name | Source | Depends on |
 |---|---|---|
 | `whypart-core` | `packages/core` | — |
-| `whypart` | `packages/cli` | `whypart-core>=0.3.0a1,<0.4.0`, `whypart-mcp>=0.3.0a1,<0.4.0` |
-| `whypart-mcp` | `packages/mcp` | `whypart-core>=0.3.0a1,<0.4.0` |
+| `whypart` | `packages/cli` | `whypart-core==X`, `whypart-mcp==X` |
+| `whypart-mcp` | `packages/mcp` | `whypart-core==X` |
 
 **Publish in this order: `whypart-core`, then `whypart-mcp`, then `whypart`.** Each pins the ones before it to the same version, and an index cannot resolve a pin until its target is there. If `whypart` lands before `whypart-mcp`, it is uninstallable until the MCP server arrives.
 
@@ -47,9 +45,9 @@ Expect six files — a `.tar.gz` and a `.whl` for each package.
 
 ## Publish
 
-`release.yml` runs the gate (which builds and tests the files it uploads), then publishes core, then the MCP server, then the CLI, using PyPI Trusted Publishing: no token in the repo, and no manual `uv publish`. A tag push goes to PyPI; a manual run always goes to TestPyPI and has no way to reach PyPI.
+`release.yml` runs the `gate` job (the release gate, which builds and tests the files it uploads), then `publish-core`, `publish-mcp` and `publish-app` (the CLI) in that order, then `verify`, using PyPI Trusted Publishing: no token in the repo, and no manual `uv publish`. A tag push goes to PyPI; a manual run always goes to TestPyPI and has no way to reach PyPI.
 
-1. One-time, on pypi.org and test.pypi.org, for each of the three projects: add a trusted publisher for this repository and workflow `release.yml`. PyPI allows one pending publisher per repository, workflow and environment, so each project has its own environment: `whypart-core` → `pypi-core`, `whypart` → `pypi`, `whypart-mcp` → `pypi-mcp` (TestPyPI: `testpypi-core`, `testpypi`, `testpypi-mcp`). Create the same six environments under the repository's Settings → Environments, and make the maintainer a required reviewer on the three `pypi*` ones, so a tag push waits for an approval on each publish job.
+1. One-time (done for all three projects), on pypi.org and test.pypi.org: add a trusted publisher for this repository and workflow `release.yml`. PyPI allows one pending publisher per repository, workflow and environment, so each project has its own environment: `whypart-core` → `pypi-core`, `whypart` → `pypi`, `whypart-mcp` → `pypi-mcp` (TestPyPI: `testpypi-core`, `testpypi`, `testpypi-mcp`). Create the same six environments under the repository's Settings → Environments, and make the maintainer a required reviewer on the three `pypi*` ones, so a tag push waits for an approval on each of the three publish jobs.
 2. Rehearse: Actions → Release → Run workflow (it always uploads to TestPyPI). Then verify from that index in a scratch repo, with an **absolute** `--root` because `uvx` runs from wherever you are:
 
    ```bash
@@ -59,47 +57,36 @@ Expect six files — a `.tar.gz` and a `.whl` for each package.
    ```
 
    The `--extra-index-url` is required: TestPyPI does not mirror real dependencies like `pydantic`.
-3. Release: push the tag (`git tag v0.3.0a9 && git push origin v0.3.0a9`). **The tag is the maintainer's step.** The workflow refuses a tag that is not exactly `v` plus the version the packages declare, or that points at a commit `main` does not contain.
+3. Release: push the tag (for example `git tag v0.3.0a10 && git push origin v0.3.0a10`). **The tag is the maintainer's step.** The workflow refuses a tag that is not exactly `v` plus the version the packages declare, or that points at a commit `main` does not contain. Approve each `pypi*` deployment as it comes up.
+4. Check the `verify` job. It runs `scripts/verify_published.py` on Linux, macOS and Windows against the index that was just published to, with nothing from the checkout installed: `uvx whypart==<version> --version`, then `init` and `status` in a new repository, then the MCP command `init` wrote. It runs after the upload, so a red job cannot take the version back: it means do not hand this version to anyone, and ship the next pre-release.
 
 A version number on an index can never be reused, even after deletion, so a fix after publishing ships as the next pre-release (`0.3.0a10`).
 
-## After the first publish
+## After each publish
 
-Once all three are on PyPI, the install story changes and the docs must follow:
+Update the version string in the places that quote it, once the `verify` job and a manual `uvx whypart --version` agree: the Status line above, [`README.md`](../README.md) (the alpha sentence) and the top of [`install.md`](install.md). Do not change them in advance: a doc that names a version that does not resolve yet sends users to a failure with no way to tell whether the problem is them or the tool.
 
-1. [`install.md`](install.md) — move `uvx whypart` / `uv tool install whypart` from "planned" to the primary path; keep the checkout flow for contributors.
-2. [`product-guide.md`](product-guide.md) — its commands still say `uv run`.
-3. [`README.md`](../README.md) — the Status section.
+Until a stable release exists, every published version is a pre-release. `uvx whypart`, `uv tool install whypart` and `pip install whypart` still install it without a flag, because no stable version exists to prefer. The first stable release changes nothing for new installs; once one exists, anyone who wants a newer pre-release than it needs `--prerelease allow` (uv) or `--pre` (pip), and the pre-release wording in `install.md` and `README.md` should be revisited.
 
-Do not update any of these in advance. Documenting a command that does not resolve yet sends users to a failure with no way to tell whether the problem is them or the tool.
+## Release checklist
 
-## First-release checklist
+Copy into the release PR. The one-time setup is done: the three names are claimed on PyPI and TestPyPI, the six trusted publishers and six GitHub environments exist (`pypi-core`, `pypi`, `pypi-mcp`, `testpypi-core`, `testpypi`, `testpypi-mcp`), and there is no API token to generate. A fix after publishing ships as the next pre-release (`0.3.0a10` after `0.3.0a9`); `0.3.0` follows the friend test.
 
-Copy into the release PR. Nothing below has been done yet.
+**Prepare:**
 
-**Blocked on a human — these cannot be automated away:**
+- [ ] The three `pyproject.toml` versions and the sibling pins in `packages/cli` and `packages/mcp` all move together, and `CHANGELOG.md` has an entry for the version
+- [ ] `./scripts/release_gate.sh` (ruff, mypy, phases 1–5, `check_dists.sh`) is green on a clean tree, with no untracked file under `packages/` — `uv build` packages what is on disk, not what is committed. The gate checks both.
+- [ ] The release PR is merged to `main`; the tag will point at a commit `main` contains
 
-- [ ] Claim the three names on **TestPyPI** and confirm they are free on **PyPI**. `whypart`, `whypart-core`, and `whypart-mcp` are all unclaimed as of this writing; if any is taken by the time you get there, the dist names change and so does every `pyproject.toml` and the `[tool.uv.sources]` block in `packages/cli` and `packages/mcp`.
-- [ ] Register the trusted publishers and create the six GitHub environments (see step 1 of *Publish*). There is no API token to generate.
-- [x] Release version decided: `0.3.0a9` (pre-release); `0.3.0` follows the friend test. A fix after publishing ships as `0.3.0a10`.
-
-**Gate — all green before any upload:**
-
-- [ ] `./scripts/release_gate.sh` (ruff, mypy, phases 1–5, `check_dists.sh`)
-- [ ] Working tree clean, with no untracked file under `packages/` — `uv build` packages what is on disk, not what is committed. The gate checks both.
-
-**Upload, by the Release workflow only (core → MCP → CLI):**
+**Upload, by the Release workflow only (`publish-core` → `publish-mcp` → `publish-app`):**
 
 - [ ] Run the workflow manually (TestPyPI) and confirm `gate`, the three publish jobs and `verify` are green
 - [ ] Push the tag; approve each `pypi*` deployment as it comes up
-- [ ] Verify from PyPI: `uvx whypart --help` and `uv tool install whypart`
+- [ ] `verify` is green on all three operating systems, and `uvx whypart --version` prints the new version from a scratch directory
 
-**Post-publish doc flip** — only after the PyPI verification above actually succeeds:
+**Then:**
 
-- [ ] [`install.md`](install.md) — promote `uv tool install whypart` above the checkout build; the "Installing from PyPI (not yet)" section becomes the primary Install section, and the current one becomes the contributor path
-- [ ] [`product-guide.md`](product-guide.md) — the install pointer
-- [ ] [`README.md`](../README.md) — the Status section
-- [ ] This page's **Status** line
+- [ ] The version strings listed under *After each publish*
 
 ## Versioning
 
