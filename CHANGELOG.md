@@ -2,6 +2,23 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
+## 0.3.0a10 — pre-release
+
+### Changed
+
+- New logo: a speech bubble with a question mark and a `whypart` wordmark.
+
+### Fixed
+
+- `WHYPART_EMBEDDING_PROVIDER` and the other model and policy settings are now read under the
+  `WHYPART_` prefix. 0.3.0a9 only read them under an earlier prefix, so the `WHYPART_` names
+  were silently ignored.
+
+### Removed
+
+- The one-time move of a ledger and consent folder from their previous locations, and the
+  fallbacks for previous environment variable names, rule markers and editor entries.
+
 ## 0.3.0a9 — pre-release
 
 ### Changed
