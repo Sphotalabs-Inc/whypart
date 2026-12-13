@@ -22,7 +22,7 @@ context: The spec asked for a module map UI where decisions attach to modules by
   and coverage, given that S35 AI share needs commit history that is not built yet?
 choice: Membership is computed on each request from modules.yml, the decisions on
   disk and the labels, and nothing about it is stored. The map is a Map tab inside
-  reasonledger ui, served by two read-only endpoints in their own handler module,
+  whypart ui, served by two read-only endpoints in their own handler module,
   and the live tab is left out of the static export. A decision belongs to every module
   or bucket its anchors fall in; a cross-cutting one (over four modules) is listed
   once apart and under foundations only; unplaced and superseded decisions are shown,
@@ -65,7 +65,7 @@ The spec asked for a module map UI where decisions attach to modules by their co
 
 ## Choice
 
-Membership is computed on each request from modules.yml, the decisions on disk and the labels, and nothing about it is stored. The map is a Map tab inside reasonledger ui, served by two read-only endpoints in their own handler module, and the live tab is left out of the static export. A decision belongs to every module or bucket its anchors fall in; a cross-cutting one (over four modules) is listed once apart and under foundations only; unplaced and superseded decisions are shown, labelled, and left out of counts and coverage. Tile size follows file count, square-root scaled into five steps. Coverage is the share of a module's files that a live decision's locus names, whether as a file, a line range or a symbol. AI share is left out until S35 can read commit trailers, so no stand-in number is shown. This implements dec_gtll6j.
+Membership is computed on each request from modules.yml, the decisions on disk and the labels, and nothing about it is stored. The map is a Map tab inside whypart ui, served by two read-only endpoints in their own handler module, and the live tab is left out of the static export. A decision belongs to every module or bucket its anchors fall in; a cross-cutting one (over four modules) is listed once apart and under foundations only; unplaced and superseded decisions are shown, labelled, and left out of counts and coverage. Tile size follows file count, square-root scaled into five steps. Coverage is the share of a module's files that a live decision's locus names, whether as a file, a line range or a symbol. AI share is left out until S35 can read commit trailers, so no stand-in number is shown. This implements dec_gtll6j.
 
 ## Alternatives rejected
 

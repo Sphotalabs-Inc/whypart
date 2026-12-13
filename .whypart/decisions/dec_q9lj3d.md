@@ -12,11 +12,11 @@ anchor_hashes:
   packages/core/src/whypart_core/reasoning/embeddings.py:33-39: sha256:90bd46632cf91e46
 watchers: []
 context: The message shown when the local embedder is missing told users to run `pip
-  install 'reasonledger[embeddings]'`. While every release is a pre-release, pip skips
+  install 'whypart[embeddings]'`. While every release is a pre-release, pip skips
   them unless one is named, so the command found nothing. How should the hint name
   what to install?
-choice: 'Name the exact installed release: the hint is built from the reasonledger-core
-  version (the three packages are released together), so it reads `pip install ''reasonledger[embeddings]==<this
+choice: 'Name the exact installed release: the hint is built from the whypart-core
+  version (the three packages are released together), so it reads `pip install ''whypart[embeddings]==<this
   version>''`. A test checks it matches the installed version.'
 alternatives_rejected:
 - 'Add --pre to the command: once a stable release exists it would also admit pre-releases
@@ -25,17 +25,17 @@ alternatives_rejected:
   every alpha tester'
 - 'Point only at the install docs: one more step for a fix that fits on one line'
 assumptions:
-- reasonledger-core and reasonledger always share a version, as the release tag check
+- whypart-core and whypart always share a version, as the release tag check
   enforces
 ---
 
 ## Context
 
-The message shown when the local embedder is missing told users to run `pip install 'reasonledger[embeddings]'`. While every release is a pre-release, pip skips them unless one is named, so the command found nothing. How should the hint name what to install?
+The message shown when the local embedder is missing told users to run `pip install 'whypart[embeddings]'`. While every release is a pre-release, pip skips them unless one is named, so the command found nothing. How should the hint name what to install?
 
 ## Choice
 
-Name the exact installed release: the hint is built from the reasonledger-core version (the three packages are released together), so it reads `pip install 'reasonledger[embeddings]==<this version>'`. A test checks it matches the installed version.
+Name the exact installed release: the hint is built from the whypart-core version (the three packages are released together), so it reads `pip install 'whypart[embeddings]==<this version>'`. A test checks it matches the installed version.
 
 ## Alternatives rejected
 
@@ -45,4 +45,4 @@ Name the exact installed release: the hint is built from the reasonledger-core v
 
 ## Assumptions
 
-- reasonledger-core and reasonledger always share a version, as the release tag check enforces
+- whypart-core and whypart always share a version, as the release tag check enforces

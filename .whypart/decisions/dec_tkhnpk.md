@@ -20,11 +20,11 @@ context: init wrote two MCP configs and only printed the agent rule, so a repo w
   add more per-agent code paths. How should init install the rule and config for every
   agent?
 choice: 'One table of agent targets drives both the MCP config and the rule file.
-  Rules are written: the whole file where ReasonLedger owns it (.cursor/rules/reasonledger.mdc),
+  Rules are written: the whole file where whypart owns it (.cursor/rules/whypart.mdc),
   otherwise a block between begin/end markers appended or replaced in place, with
   raw bytes preserved. MCP configs are still only created when absent, and an existing
   file without our entry is left alone and the entry printed. The server command falls
-  back to uvx when reasonledger-mcp is not on PATH.'
+  back to uvx when whypart-mcp is not on PATH.'
 alternatives_rejected:
 - 'Keep printing the rule for the user to paste: measured to produce zero captures
   when nobody pastes it'
@@ -35,7 +35,7 @@ alternatives_rejected:
 assumptions:
 - VS Code still reads .vscode/mcp.json with a servers root key; its docs call it a
   compatibility location, so this may need revisiting
-- uvx is available to a user who ran uvx reasonledger init
+- uvx is available to a user who ran uvx whypart init
 ---
 
 ## Context
@@ -44,7 +44,7 @@ init wrote two MCP configs and only printed the agent rule, so a repo where nobo
 
 ## Choice
 
-One table of agent targets drives both the MCP config and the rule file. Rules are written: the whole file where ReasonLedger owns it (.cursor/rules/reasonledger.mdc), otherwise a block between begin/end markers appended or replaced in place, with raw bytes preserved. MCP configs are still only created when absent, and an existing file without our entry is left alone and the entry printed. The server command falls back to uvx when reasonledger-mcp is not on PATH.
+One table of agent targets drives both the MCP config and the rule file. Rules are written: the whole file where whypart owns it (.cursor/rules/whypart.mdc), otherwise a block between begin/end markers appended or replaced in place, with raw bytes preserved. MCP configs are still only created when absent, and an existing file without our entry is left alone and the entry printed. The server command falls back to uvx when whypart-mcp is not on PATH.
 
 ## Alternatives rejected
 
@@ -55,4 +55,4 @@ One table of agent targets drives both the MCP config and the rule file. Rules a
 ## Assumptions
 
 - VS Code still reads .vscode/mcp.json with a servers root key; its docs call it a compatibility location, so this may need revisiting
-- uvx is available to a user who ran uvx reasonledger init
+- uvx is available to a user who ran uvx whypart init

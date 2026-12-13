@@ -20,12 +20,12 @@ choice: 'Add a separate declared_names function that answers only whether a name
   at any depth: TS/JS reuse the masking and declaration patterns without the top-level
   filter, Python walks the AST for functions, classes and assignments. locus_problem
   tries the span extractor, then declared_names on the last name segment, and returns
-  None (not flagged) when declared_names is unsure. The span extractors that rl why
+  None (not flagged) when declared_names is unsure. The span extractors that whypart why
   uses are unchanged.'
 alternatives_rejected:
 - 'Keep the raw-text regex fallback: simple, but a commented-out or quoted definition
   counts as present and it re-implements what masking already solves'
-- 'Make the span extractor descend into wrappers: risks wrong spans in rl why, which
+- 'Make the span extractor descend into wrappers: risks wrong spans in whypart why, which
   is deliberately conservative'
 - 'Flag a locus as missing when the file cannot be parsed: unsure would read as gone
   and bring false orphans back'
@@ -42,12 +42,12 @@ The first fix for false missing_symbol orphans searched raw file text with a reg
 
 ## Choice
 
-Add a separate declared_names function that answers only whether a name exists at any depth: TS/JS reuse the masking and declaration patterns without the top-level filter, Python walks the AST for functions, classes and assignments. locus_problem tries the span extractor, then declared_names on the last name segment, and returns None (not flagged) when declared_names is unsure. The span extractors that rl why uses are unchanged.
+Add a separate declared_names function that answers only whether a name exists at any depth: TS/JS reuse the masking and declaration patterns without the top-level filter, Python walks the AST for functions, classes and assignments. locus_problem tries the span extractor, then declared_names on the last name segment, and returns None (not flagged) when declared_names is unsure. The span extractors that whypart why uses are unchanged.
 
 ## Alternatives rejected
 
 - Keep the raw-text regex fallback: simple, but a commented-out or quoted definition counts as present and it re-implements what masking already solves
-- Make the span extractor descend into wrappers: risks wrong spans in rl why, which is deliberately conservative
+- Make the span extractor descend into wrappers: risks wrong spans in whypart why, which is deliberately conservative
 - Flag a locus as missing when the file cannot be parsed: unsure would read as gone and bring false orphans back
 
 ## Assumptions

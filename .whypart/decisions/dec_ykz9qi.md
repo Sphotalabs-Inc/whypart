@@ -28,7 +28,7 @@ alternatives_rejected:
   ranks everything then caps by limit'
 - 'Emit warnings only when non-empty: the result shape would vary by call, and an
   agent could not tell no-warning from a client that predates the field'
-- 'Leave the embedder to the RL_EMBEDDING_PROVIDER env var in the MCP config: it must
+- 'Leave the embedder to the WHYPART_EMBEDDING_PROVIDER env var in the MCP config: it must
   be set in every editor-spawned process and disagrees with the conflict.yml that
   init writes, which is the original silent mismatch'
 - 'Fail the call when the configured embedder cannot start: breaks recall on a teammate''s
@@ -36,7 +36,7 @@ alternatives_rejected:
   visible warning is more useful'
 assumptions:
 - The first semantic call after a fresh clone embeds every decision and is slow; later
-  calls read vectors from the gitignored .reasonledger/cache/embeddings
+  calls read vectors from the gitignored .whypart/cache/embeddings
 - get_embedder reuses one loaded local model per process, so an MCP server resolving
   the embedder on every query does not reload it
 - Ranking every record before the limit cap is acceptable at current ledger sizes
@@ -55,11 +55,11 @@ Add core semantic_recall, which resolves the embedder exactly as status and judg
 
 - Keep top_k next to limit: two knobs for the same cap, and main's tool already ranks everything then caps by limit
 - Emit warnings only when non-empty: the result shape would vary by call, and an agent could not tell no-warning from a client that predates the field
-- Leave the embedder to the RL_EMBEDDING_PROVIDER env var in the MCP config: it must be set in every editor-spawned process and disagrees with the conflict.yml that init writes, which is the original silent mismatch
+- Leave the embedder to the WHYPART_EMBEDDING_PROVIDER env var in the MCP config: it must be set in every editor-spawned process and disagrees with the conflict.yml that init writes, which is the original silent mismatch
 - Fail the call when the configured embedder cannot start: breaks recall on a teammate's machine that never installed the extra, where answering on word matching with a visible warning is more useful
 
 ## Assumptions
 
-- The first semantic call after a fresh clone embeds every decision and is slow; later calls read vectors from the gitignored .reasonledger/cache/embeddings
+- The first semantic call after a fresh clone embeds every decision and is slow; later calls read vectors from the gitignored .whypart/cache/embeddings
 - get_embedder reuses one loaded local model per process, so an MCP server resolving the embedder on every query does not reload it
 - Ranking every record before the limit cap is acceptable at current ledger sizes (tens to low hundreds of decisions)

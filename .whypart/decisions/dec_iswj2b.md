@@ -13,7 +13,7 @@ justifies:
 - packages/mcp/src/whypart_mcp/tools.py::call_query_decisions
 watchers: []
 confidence: high
-context: '`rl why` and `query_decisions` matched decisions purely on code locus /
+context: '`whypart why` and `query_decisions` matched decisions purely on code locus /
   text, never reading `frontmatter.status` — so a decision retired via `confirm_proposed`
   to `status: superseded` surfaced identically to its active replacement, with no
   indication it no longer reflects current reasoning. The question was how to close
@@ -42,7 +42,7 @@ assumptions: []
 
 ## Context
 
-`rl why` and `query_decisions` matched decisions purely on code locus / text, never reading `frontmatter.status` — so a decision retired via `confirm_proposed` to `status: superseded` surfaced identically to its active replacement, with no indication it no longer reflects current reasoning. The question was how to close that gap: filter superseded records out of results, or keep them but mark them.
+`whypart why` and `query_decisions` matched decisions purely on code locus / text, never reading `frontmatter.status` — so a decision retired via `confirm_proposed` to `status: superseded` surfaced identically to its active replacement, with no indication it no longer reflects current reasoning. The question was how to close that gap: filter superseded records out of results, or keep them but mark them.
 
 ## Choice
 

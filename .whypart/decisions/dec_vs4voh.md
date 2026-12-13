@@ -14,12 +14,12 @@ context: The MCP server's initialize reply reported the mcp SDK's version (1.30.
   as serverInfo.version, because FastMCP accepts no version argument. Should the server
   report its own version, and how?
 choice: Set the underlying low-level server's version after constructing FastMCP (`mcp._mcp_server.version
-  = package_version("reasonledger-mcp")`), and assert serverInfo name and version
+  = package_version("whypart-mcp")`), and assert serverInfo name and version
   in the real stdio contract test so an SDK change that moves the attribute fails
   loudly.
 alternatives_rejected:
 - 'Leave the SDK version in serverInfo: misleads agents and bug reports about which
-  ReasonLedger is running'
+  whypart is running'
 - 'Build the server on mcp.server.lowlevel.Server directly: rewrites every tool registration
   for a one-field fix'
 - 'Subclass FastMCP to accept a version: same private attribute, more code'
@@ -34,11 +34,11 @@ The MCP server's initialize reply reported the mcp SDK's version (1.30.0) as ser
 
 ## Choice
 
-Set the underlying low-level server's version after constructing FastMCP (`mcp._mcp_server.version = package_version("reasonledger-mcp")`), and assert serverInfo name and version in the real stdio contract test so an SDK change that moves the attribute fails loudly.
+Set the underlying low-level server's version after constructing FastMCP (`mcp._mcp_server.version = package_version("whypart-mcp")`), and assert serverInfo name and version in the real stdio contract test so an SDK change that moves the attribute fails loudly.
 
 ## Alternatives rejected
 
-- Leave the SDK version in serverInfo: misleads agents and bug reports about which ReasonLedger is running
+- Leave the SDK version in serverInfo: misleads agents and bug reports about which whypart is running
 - Build the server on mcp.server.lowlevel.Server directly: rewrites every tool registration for a one-field fix
 - Subclass FastMCP to accept a version: same private attribute, more code
 

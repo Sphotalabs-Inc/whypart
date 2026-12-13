@@ -18,10 +18,10 @@ context: The Find-a-decision card grouped by the directory of each decision's co
   than the business function a reader wants. How should decisions be grouped by function,
   and where should that grouping live?
 choice: Add an optional topics list to decision frontmatter, which always wins. For
-  decisions without one, a new explicit reasonledger topics command has the configured
+  decisions without one, a new explicit whypart topics command has the configured
   model pick from a fixed list (specs/modules names with their title and purpose,
   plus a taxonomy list in topics.yml, plus topics already in use), capped at two,
-  and commits the answers to .reasonledger/topics.yml under a context-and-choice fingerprint.
+  and commits the answers to .whypart/topics.yml under a context-and-choice fingerprint.
   The view and UI only read that file and group by topic, falling back to folder for
   unfiled decisions; unlisted suggestions are reported, never stored.
 alternatives_rejected:
@@ -56,7 +56,7 @@ The Find-a-decision card grouped by the directory of each decision's code anchor
 
 ## Choice
 
-Add an optional topics list to decision frontmatter, which always wins. For decisions without one, a new explicit reasonledger topics command has the configured model pick from a fixed list (specs/modules names with their title and purpose, plus a taxonomy list in topics.yml, plus topics already in use), capped at two, and commits the answers to .reasonledger/topics.yml under a context-and-choice fingerprint. The view and UI only read that file and group by topic, falling back to folder for unfiled decisions; unlisted suggestions are reported, never stored.
+Add an optional topics list to decision frontmatter, which always wins. For decisions without one, a new explicit whypart topics command has the configured model pick from a fixed list (specs/modules names with their title and purpose, plus a taxonomy list in topics.yml, plus topics already in use), capped at two, and commits the answers to .whypart/topics.yml under a context-and-choice fingerprint. The view and UI only read that file and group by topic, falling back to folder for unfiled decisions; unlisted suggestions are reported, never stored.
 
 ## Alternatives rejected
 

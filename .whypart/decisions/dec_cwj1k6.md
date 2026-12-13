@@ -20,7 +20,7 @@ context: MCP record_decision accepted approved_by and oversight, so an agent cou
   should the tool treat a verdict supplied by the caller?
 choice: 'Keep both parameters in the tool signature for one release but ignore them:
   every MCP-written record is saved pending with no approver, and the result carries
-  a warning naming reasonledger approve. Confirm and modules confirm/place resolve
+  a warning naming whypart approve. Confirm and modules confirm/place resolve
   the acting person through one shared identity helper that defaults to git user.name.'
 alternatives_rejected:
 - 'Remove the parameters from the signature: breaks existing rule files that still
@@ -41,7 +41,7 @@ MCP record_decision accepted approved_by and oversight, so an agent could write 
 
 ## Choice
 
-Keep both parameters in the tool signature for one release but ignore them: every MCP-written record is saved pending with no approver, and the result carries a warning naming reasonledger approve. Confirm and modules confirm/place resolve the acting person through one shared identity helper that defaults to git user.name.
+Keep both parameters in the tool signature for one release but ignore them: every MCP-written record is saved pending with no approver, and the result carries a warning naming whypart approve. Confirm and modules confirm/place resolve the acting person through one shared identity helper that defaults to git user.name.
 
 ## Alternatives rejected
 

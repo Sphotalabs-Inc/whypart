@@ -11,13 +11,13 @@ justifies:
 - packages/cli/src/whypart_cli/agent_targets.py::_installed_command
 - packages/cli/src/whypart_cli/agent_targets.py::mcp_server_entry
 watchers: []
-context: init wrote a bare `reasonledger` when any non-ephemeral one was on PATH and
+context: init wrote a bare `whypart` when any non-ephemeral one was on PATH and
   `uvx` otherwise. A pip user who runs the venv's binary without activating it got
   `uvx` (absent on that machine, and fetching a different version), and an older global
   install earlier on PATH silently served the new install's repo. Which command should
   the MCP config name for a persistent install?
-choice: 'Use the launcher that ran init: the console script in sys.argv[0] (its `reasonledger`
-  sibling when run as `rl`), or `sys.executable -m reasonledger_cli` under `python
+choice: 'Use the launcher that ran init: the console script in sys.argv[0] (its `whypart`
+  sibling when run as `rl`), or `sys.executable -m whypart_cli` under `python
   -m`. Write the bare name only when shutil.which resolves to that same file; otherwise
   write the absolute launcher path. Write `uvx` only when the launcher itself is in
   a uv ephemeral environment. This narrows the uvx fallback in dec_tkhnpk; installed_cli()
@@ -38,11 +38,11 @@ assumptions:
 
 ## Context
 
-init wrote a bare `reasonledger` when any non-ephemeral one was on PATH and `uvx` otherwise. A pip user who runs the venv's binary without activating it got `uvx` (absent on that machine, and fetching a different version), and an older global install earlier on PATH silently served the new install's repo. Which command should the MCP config name for a persistent install?
+init wrote a bare `whypart` when any non-ephemeral one was on PATH and `uvx` otherwise. A pip user who runs the venv's binary without activating it got `uvx` (absent on that machine, and fetching a different version), and an older global install earlier on PATH silently served the new install's repo. Which command should the MCP config name for a persistent install?
 
 ## Choice
 
-Use the launcher that ran init: the console script in sys.argv[0] (its `reasonledger` sibling when run as `rl`), or `sys.executable -m reasonledger_cli` under `python -m`. Write the bare name only when shutil.which resolves to that same file; otherwise write the absolute launcher path. Write `uvx` only when the launcher itself is in a uv ephemeral environment. This narrows the uvx fallback in dec_tkhnpk; installed_cli() from dec_jmez0j still drives the embeddings tip.
+Use the launcher that ran init: the console script in sys.argv[0] (its `whypart` sibling when run as `rl`), or `sys.executable -m whypart_cli` under `python -m`. Write the bare name only when shutil.which resolves to that same file; otherwise write the absolute launcher path. Write `uvx` only when the launcher itself is in a uv ephemeral environment. This narrows the uvx fallback in dec_tkhnpk; installed_cli() from dec_jmez0j still drives the embeddings tip.
 
 ## Alternatives rejected
 

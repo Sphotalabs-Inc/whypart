@@ -12,12 +12,12 @@ justifies:
 anchor_hashes:
   packages/mcp/pyproject.toml:26-28: sha256:b76de914c055f5df
 watchers: []
-context: reasonledger-mcp depends on mcp, which requires pyjwt[crypto] and so cryptography.
+context: whypart-mcp depends on mcp, which requires pyjwt[crypto] and so cryptography.
   cryptography 49 and later ship no Intel macOS wheel, so on an Intel Mac pip and
   uv build it from source and the install fails unless Rust 1.83 or newer is present.
   How should the package make a plain install work there?
 choice: Declare `cryptography<49; sys_platform == 'darwin' and platform_machine ==
-  'x86_64'` in reasonledger-mcp, the package that brings mcp in. Only Intel Macs are
+  'x86_64'` in whypart-mcp, the package that brings mcp in. Only Intel Macs are
   held back, to 48.x which still ships the wheel; every other platform resolves the
   current release. A packaging test checks the marker applies on Intel macOS only
   and that the bound admits 48.0.1 and excludes 49.0.0.
@@ -37,11 +37,11 @@ assumptions:
 
 ## Context
 
-reasonledger-mcp depends on mcp, which requires pyjwt[crypto] and so cryptography. cryptography 49 and later ship no Intel macOS wheel, so on an Intel Mac pip and uv build it from source and the install fails unless Rust 1.83 or newer is present. How should the package make a plain install work there?
+whypart-mcp depends on mcp, which requires pyjwt[crypto] and so cryptography. cryptography 49 and later ship no Intel macOS wheel, so on an Intel Mac pip and uv build it from source and the install fails unless Rust 1.83 or newer is present. How should the package make a plain install work there?
 
 ## Choice
 
-Declare `cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'` in reasonledger-mcp, the package that brings mcp in. Only Intel Macs are held back, to 48.x which still ships the wheel; every other platform resolves the current release. A packaging test checks the marker applies on Intel macOS only and that the bound admits 48.0.1 and excludes 49.0.0.
+Declare `cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'` in whypart-mcp, the package that brings mcp in. Only Intel Macs are held back, to 48.x which still ships the wheel; every other platform resolves the current release. A packaging test checks the marker applies on Intel macOS only and that the bound admits 48.0.1 and excludes 49.0.0.
 
 ## Alternatives rejected
 
