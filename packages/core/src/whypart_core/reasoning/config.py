@@ -19,7 +19,7 @@ from __future__ import annotations
 EMBEDDING_DIM = 384
 # CI/test default — deterministic hash stub (offline, dependency-free).
 EMBEDDING_PROVIDER_DETERMINISTIC = "deterministic"
-DETERMINISTIC_MODEL_ID = "rl-deterministic-hash-v1"
+DETERMINISTIC_MODEL_ID = "wp-deterministic-hash-v1"
 # Local default for real use — fastembed + ONNX, optional extra.
 EMBEDDING_PROVIDER_LOCAL = "local"
 LOCAL_MODEL_ID = "BAAI/bge-small-en-v1.5"

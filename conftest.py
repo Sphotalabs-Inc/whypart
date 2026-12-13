@@ -7,13 +7,14 @@ import os
 from pathlib import Path
 
 import pytest
-from whypart_core.environment import LEGACY_PREFIX
+
+ENV_PREFIX = "WHYPART_"
 
 
 @pytest.fixture(autouse=True)
-def _no_legacy_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A developer's shell may still export the old ``RL_*`` names, which the code falls back to."""
-    for name in [name for name in os.environ if name.startswith(LEGACY_PREFIX)]:
+def _clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A developer's own ``WHYPART_*`` variables must not change what a test sees."""
+    for name in [name for name in os.environ if name.startswith(ENV_PREFIX)]:
         monkeypatch.delenv(name)
 
 

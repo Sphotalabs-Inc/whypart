@@ -5,7 +5,7 @@
  */
 (function (global) {
   const host = document.getElementById("settings-pane");
-  const bootEl = document.getElementById("rl-bootstrap");
+  const bootEl = document.getElementById("wp-bootstrap");
   if (!host || !bootEl) return;
   let boot;
   try {
@@ -15,12 +15,12 @@
   }
   if (boot.mode !== "live") return;
 
-  const esc = global.RLRender.escapeHtml;
-  const api = global.RLApi.request;
+  const esc = global.WpRender.escapeHtml;
+  const api = global.WpApi.request;
 
   const consentPanel = document.createElement("section");
   consentPanel.className = "settings";
-  consentPanel.id = "rl-consent";
+  consentPanel.id = "wp-consent";
   host.appendChild(consentPanel);
 
   function consentHtml(c) {

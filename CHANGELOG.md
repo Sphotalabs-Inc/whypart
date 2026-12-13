@@ -1,31 +1,8 @@
 # Changelog
 
-Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`. Releases up to
-`0.3.0a8` were published as `reasonledger-core`, `reasonledger` and `reasonledger-mcp`; entries
-below that name the old commands describe them as they were.
+Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
 ## 0.3.0a9 — pre-release
-
-The first release published as `whypart`, `whypart-core` and `whypart-mcp`.
-
-### Renamed
-
-- **ReasonLedger is now whypart.** The distributions are `whypart`, `whypart-core` and
-  `whypart-mcp`; the command is `whypart` (the `rl` alias is gone) and the MCP server is
-  registered as `whypart`. The Python packages are `whypart_core`, `whypart_cli` and
-  `whypart_mcp`. The old `reasonledger*` projects on PyPI get a last release that depends on the
-  new ones and says so, and are then archived.
-- A project's ledger moves from `.reasonledger/` to `.whypart/`. The first `whypart` command run
-  in a project moves the old directory (it is moved, never copied, and left alone when both
-  exist), carries the `.gitignore` rule for the cache across, and says it did. Your consent
-  settings move from `~/.config/reasonledger` to `~/.config/whypart` the same way. If your
-  ledger is committed, commit the move.
-- Environment variables are `WHYPART_*` (`WHYPART_CONSENT_DIR`, `WHYPART_METRICS`,
-  `WHYPART_MCP_REPO_ROOT`); the old `RL_*` names are still read for now and the new name wins.
-- `init` recognises the rule block an earlier release wrote into `CLAUDE.md`, `AGENTS.md` and
-  similar files and replaces it in place. It cannot edit your editor's MCP config, so it tells
-  you to replace the old `reasonledger` server entry, and to delete the old
-  `.cursor/rules/reasonledger.mdc`.
 
 ### Changed
 
@@ -67,16 +44,16 @@ The first release published as `whypart`, `whypart-core` and `whypart-mcp`.
 ### Fixed
 
 - `init` writes an MCP command that starts the install which ran it. A pip install run from its
-  venv without activating it used to get `uvx reasonledger mcp`, which fails where uv is absent and
-  otherwise fetches a different version; an older `reasonledger` earlier on `PATH` used to serve the
-  new install's repo. The bare `reasonledger` is still written when `PATH` finds this same install,
+  venv without activating it used to get `uvx whypart mcp`, which fails where uv is absent and
+  otherwise fetches a different version; an older `whypart` earlier on `PATH` used to serve the
+  new install's repo. The bare `whypart` is still written when `PATH` finds this same install,
   the absolute path of the launcher otherwise, and `uvx` only from a `uvx` run.
 - The three packages require each other at exactly the release version, the `[embeddings]` extra
-  included. A range let `pip install -U reasonledger` keep an older core or MCP server beside the
+  included. A range let `pip install -U whypart` keep an older core or MCP server beside the
   new CLI. The release tag check refuses a tag while any sibling pin differs from it.
 - The welcome, the `init` embeddings tip and the local-embedder hint link to the install docs on
   GitHub instead of `docs/install.md`, which is not in the wheels.
-- The MCP server's `initialize` reply reports the `reasonledger-mcp` version instead of the `mcp`
+- The MCP server's `initialize` reply reports the `whypart-mcp` version instead of the `mcp`
   SDK's.
 
 ## 0.3.0a7 — pre-release
@@ -92,12 +69,12 @@ The first release published as `whypart`, `whypart-core` and `whypart-mcp`.
   command's welcome, the README and the docs. The README and user manual show all three forms.
 - The PyPI READMEs carry CI and PyPI badges, a "Watch the demo" poster linking to the demo video, and
   absolute links only.
-- Bare `reasonledger` (and `rl`) now prints a short getting-started guide and exits 0 instead of
-  an argparse "arguments are required" error. In a folder that already has `.reasonledger/` it
-  leads with `reasonledger status`; otherwise with `reasonledger init`.
-- `reasonledger --help` lists the commands in groups (everyday, review, setup, advanced).
-- A mistyped command suggests the closest real one (`reasonledger intt` -> "Did you mean `init`?")
-  and points to `reasonledger --help`. It still exits 2, and other usage errors are unchanged.
+- Bare `whypart` now prints a short getting-started guide and exits 0 instead of
+  an argparse "arguments are required" error. In a folder that already has `.whypart/` it
+  leads with `whypart status`; otherwise with `whypart init`.
+- `whypart --help` lists the commands in groups (everyday, review, setup, advanced).
+- A mistyped command suggests the closest real one (`whypart intt` -> "Did you mean `init`?")
+  and points to `whypart --help`. It still exits 2, and other usage errors are unchanged.
 
 ## 0.3.0a6 — pre-release
 
@@ -113,11 +90,11 @@ can never be reused on an index.
   Slack, Stripe and Google keys, JWTs and PEM private-key headers. A phone number now needs
   separators or parentheses, so Unix timestamps and counts no longer read as one, and an SSH remote
   such as `git@host` is no longer taken for an email. A secret with no recognisable shape still passes.
-- `reasonledger ui` refuses any request whose `Host` is not the address it printed, which closes a
+- `whypart ui` refuses any request whose `Host` is not the address it printed, which closes a
   DNS-rebinding route to the session token. Open the UI at the `127.0.0.1` URL it prints, not `localhost`.
-- `reasonledger-core` no longer reads a `.env` file from the current directory, and the settings
-  nothing used (`RL_FIXTURES_ROOT`, `RL_BACKFILL_MONTHS`, `RL_CRITICAL_PATH_GLOBS`, the OIDC, GitHub App
-  and attestation keys, `RL_CONFLICT_ENDPOINT_URL`) are gone. `RL_EMBEDDING_PROVIDER` remains.
+- `whypart-core` no longer reads a `.env` file from the current directory, and the settings
+  nothing used (`WHYPART_FIXTURES_ROOT`, `WHYPART_BACKFILL_MONTHS`, `WHYPART_CRITICAL_PATH_GLOBS`, the OIDC, GitHub App
+  and attestation keys, `WHYPART_CONFLICT_ENDPOINT_URL`) are gone. `WHYPART_EMBEDDING_PROVIDER` remains.
 
 - Consent now matches what is sent: a model call that includes repository text says so, screens it
   for PII and secrets first, and `--preview` shows exactly what would be sent. Paths read from a
@@ -132,9 +109,9 @@ can never be reused on an index.
   temporary directory is removed (Windows could not delete a directory a live process was in), and
   re-reads the index on each retry instead of a cached miss.
 
-### Removed from `reasonledger-core`
+### Removed from `whypart-core`
 
-- The coverage rollups and the audit report (`reasonledger_core.coverage`, `reasonledger_core.audit`,
+- The coverage rollups and the audit report (`whypart_core.coverage`, `whypart_core.audit`,
   `CoverageMetrics`, `compute_coverage_metrics`) with their models, tests and goldens. They computed
   org-level figures that no command or MCP tool used.
 
@@ -152,7 +129,7 @@ can never be reused on an index.
 
 - The logo no longer carries an embedded content-credentials manifest, which shrinks it by 44%.
 - The core and MCP READMEs match what is published and what `init` writes (`pip install --pre`, the
-  `reasonledger mcp` command), the user manual and runbook describe `init`'s agent detection, and the
+  `whypart mcp` command), the user manual and runbook describe `init`'s agent detection, and the
   release checklist globs name the version.
 
 ### MCP
@@ -167,7 +144,7 @@ can never be reused on an index.
 
 ### CLI
 
-- `reasonledger judge --pair A B` judges one pair with the configured model (works with `--dry-run`).
+- `whypart judge --pair A B` judges one pair with the configured model (works with `--dry-run`).
 - The `judge` and `import` errors for a repo with no model now point to the agent route.
 - `init` tells Cursor users that Cursor reads `.cursor/mcp.json` only from the folder it has open.
 
@@ -184,10 +161,10 @@ can never be reused on an index.
 
 ### Open-core boundary
 
-- **Removed from `reasonledger-core`:** the attestation log, evidence packs and GRC connectors, with
+- **Removed from `whypart-core`:** the attestation log, evidence packs and GRC connectors, with
   their models and tests. They are the commercial tier and are no longer published. Nothing on the
-  developer path used them; `reasonledger check --policy` is unchanged.
-- `reasonledger_core` no longer exports `AttestationLog`, `verify_chain` or `verify_checkpoint`, and
+  developer path used them; `whypart check --policy` is unchanged.
+- `whypart_core` no longer exports `AttestationLog`, `verify_chain` or `verify_checkpoint`, and
   the `cryptography` dependency is gone.
 
 ## 0.3.0a3 — pre-release (TestPyPI only)
@@ -214,7 +191,7 @@ can never be reused.
 
 ### CLI
 
-- `reasonledger mcp` runs the MCP server, so `uv tool install reasonledger` is the whole install (S57).
+- `whypart mcp` runs the MCP server, so `uv tool install whypart` is the whole install (S57).
 - `init` sets up only the agents the repo uses (`--agents all` for every one), writes `policy.yml`
   only with `--policy`, and its own rule files no longer count as decision candidates (S58).
 - `why` prints the context, the choice, the rejected alternatives and who approved it; `--short`
@@ -225,14 +202,14 @@ can never be reused.
 ### Local UI
 
 - Check related decisions for conflicts from the Review tab or one pair at a time from Ask: the same
-  run as `reasonledger judge`, in the background, with progress and Stop. It starts only on a click.
+  run as `whypart judge`, in the background, with progress and Stop. It starts only on a click.
 
 ### Decision record format (additions only; a 0.2.0 file loads and round-trips unchanged)
 
 - `retired` status with `retired_by`, `retired_at`, `retired_reason` (S45).
 - `superseded_by`, `superseded_decided_by`, `superseded_at`, `superseded_reason`, written on a
   decision when a person chooses another existing decision to stand in its place
-  (`reasonledger supersede <id> --successor <id> --reason`, or Keep on a conflict in the UI).
+  (`whypart supersede <id> --successor <id> --reason`, or Keep on a conflict in the UI).
   The decision that stands is not rewritten.
 - `recorded_at` on every new record whatever its source, `approved_at` on `approve` and
   `confirm` (S45). Old files are not rewritten; views derive a missing `recorded_at` from git
@@ -257,12 +234,12 @@ can never be reused.
 
 ### Changed behaviour
 
-- `pip install reasonledger` now also installs `reasonledger-mcp`, so `reasonledger init` works without
+- `pip install whypart` now also installs `whypart-mcp`, so `whypart init` works without
   `uv` or a second install.
 - **MCP `record_decision` can no longer grant a verdict.** `approved_by` and `oversight` stay in
   the signature for one release so existing rule files keep working, but they are ignored and the
   result carries a warning: every record is saved `pending` and a person gives the verdict with
-  `reasonledger approve` or in `reasonledger ui` (S45).
+  `whypart approve` or in `whypart ui` (S45).
 - `confirm --confirmed-by` and `modules confirm|place --by` default to the checkout's git
   `user.name`, like `approve` and `retire` (S45).
 - `check --decisions --base <ref>` warns when a verdict's recorded name differs from the author of
@@ -272,16 +249,16 @@ can never be reused.
   `retired_reason` when retired), decisions in force first, plus `total` and `truncated`. Pass
   `full: true` for each record's `markdown`. The `top_k` parameter is replaced by `limit`.
 - **Strict policy parsing** (S49): an unknown key in `policy.yml` is an error naming the rule, the
-  key and the keys allowed there, and `reasonledger check` exits `2` instead of ignoring it. A
+  key and the keys allowed there, and `whypart check` exits `2` instead of ignoring it. A
   policy that used `ai_assisted: true` under `when` was silently matching more than intended.
 - `why` reports `moved` and `lost` anchors; `status` and the UI list them beside orphaned ones.
 
 ### Added
 
-- `reasonledger init` writes each agent's MCP config and rule — Claude Code, Cursor, VS Code
+- `whypart init` writes each agent's MCP config and rule — Claude Code, Cursor, VS Code
   (Copilot) and `AGENTS.md` readers — instead of printing the rule. `--agents` and `--no-rules`
   select; a second run changes nothing (S46).
 - MCP `decisions_for(paths, line)`: the decisions in force that cover a file, before editing it (S51).
 - TypeScript and JavaScript symbol anchors, with no new dependency (S52).
-- `reasonledger --version` and `reasonledger-mcp --version`.
+- `whypart --version` and `whypart-mcp --version`.
 - CI runs the full suite on macOS and Windows (S53).

@@ -223,7 +223,7 @@
       escapeHtml(d.choice || "") +
       "</p>" +
       reasoningDetails(d) +
-      global.RLProvenance.html(d) +
+      global.WpProvenance.html(d) +
       (actionsHtml || "") +
       "</article>"
     );
@@ -360,7 +360,7 @@
     var judged = c.relation === "conflict" || c.relation === "compatible" || !c.relation;
     if (!judged) return '<p class="item-meta">' + escapeHtml(c.explanation || "") + "</p>";
     var word = c.relation === "compatible" ? "Compatible" : "Conflict";
-    var when = global.RLProvenance ? global.RLProvenance.stamp(c.judged_at) : null;
+    var when = global.WpProvenance ? global.WpProvenance.stamp(c.judged_at) : null;
     var by = c.judged_by
       ? "Judged by " + escapeHtml(c.judged_by) + (when ? " on " + escapeHtml(when) : ", date not recorded")
       : "Who judged this, and when, was not recorded.";
@@ -421,7 +421,7 @@
     );
   }
 
-  global.RLRender = {
+  global.WpRender = {
     escapeHtml: escapeHtml,
     embedderNotice: embedderNotice,
     relatedNotices: relatedNotices,

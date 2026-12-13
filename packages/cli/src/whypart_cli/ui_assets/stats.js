@@ -5,7 +5,7 @@
  * the colour is never the only carrier.
  */
 (function (global) {
-  const R = global.RLRender;
+  const R = global.WpRender;
   const esc = R.escapeHtml;
   // Module bars are drawn in a 0-100 box stretched to the row; pies in a box of this radius.
   const BAR_UNITS = 100;
@@ -133,5 +133,5 @@
     }
   }
 
-  global.RLStats = { mount: mount };
+  global.WpStats = { mount: mount };
 })(window);

@@ -46,7 +46,7 @@ class ConflictConfig(BaseModel):
 
     Every field left unset falls back to a default: ``context_similarity_gate`` to
     the active embedder's floor (their similarity scales differ),
-    ``embedding_provider`` to ``Settings``/``RL_EMBEDDING_PROVIDER``, and
+    ``embedding_provider`` to ``Settings``/``WHYPART_EMBEDDING_PROVIDER``, and
     ``judge_model`` to the importer's configured model.
     """
 
@@ -148,7 +148,7 @@ def resolve_conflict_embedder_with_status(
     """Build the embedder this repo's config selects, degrading instead of raising.
 
     An explicit `embedding_provider` in conflict.yml wins; otherwise the env-backed
-    `RL_EMBEDDING_PROVIDER` decides, exactly as before. If an optional backend cannot
+    `WHYPART_EMBEDDING_PROVIDER` decides, exactly as before. If an optional backend cannot
     be built — extra not installed, model download blocked, endpoint misconfigured —
     detection falls back to the deterministic embedder and the status says why,
     so `status`/`ui`/`import` keep working on a teammate's machine.

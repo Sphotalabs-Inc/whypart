@@ -4,7 +4,7 @@
  * request, so the static export leaves this file out.
  */
 (function (global) {
-  const R = global.RLRender;
+  const R = global.WpRender;
   const esc = R.escapeHtml;
   const HUES = 8;
   const SIZE_STEPS = 5;
@@ -105,7 +105,7 @@
   }
 
   function groupHtml(title, hint, decisions, id) {
-    const body = decisions.map(function (d) { return global.RLMapPage.decisionCard(d, ""); }).join("");
+    const body = decisions.map(function (d) { return global.WpMapPage.decisionCard(d, ""); }).join("");
     return R.section(title, hint, body, "none", decisions.length, decisions.length > 0, id);
   }
 
@@ -125,8 +125,8 @@
   function render() {
     const view = state.view;
     if (view.empty) {
-      if (global.RLSetup) {
-        global.RLSetup.mountMapEmpty(state.pane, {
+      if (global.WpSetup) {
+        global.WpSetup.mountMapEmpty(state.pane, {
           onDone: function () { show(state.pane, state.request); },
         });
       } else {
@@ -135,7 +135,7 @@
       return;
     }
     const all = view.features.concat(view.foundations, view.buckets);
-    global.RLMapActions.setTargets(all);
+    global.WpMapActions.setTargets(all);
     const maxFiles = Math.max.apply(null, all.map(function (t) { return t.files; }));
     const capabilities = view.features.length + view.foundations.length;
     state.pane.innerHTML =
@@ -143,7 +143,7 @@
       '<p class="map-purpose">The map shows where your app has recorded reasoning and where it has none. ' +
       "Each tile is a part of your code; its bar shows how much of it a decision explains. " +
       "Open a tile to see the decisions behind it. Reading only: nothing here changes your code.</p>" +
-      noticeHtml() + global.RLMapActions.datalist() +
+      noticeHtml() + global.WpMapActions.datalist() +
       '<p class="map-headline"><strong>' + plural(capabilities, "module") + "</strong> · <strong>" +
       plural(view.files, "file") + "</strong> · <strong>" + plural(view.decisions, "decision") + "</strong></p>" +
       '<p class="map-note">Tiles do not add up to the decision total: a decision anchored in several ' +
@@ -176,7 +176,7 @@
     state.pane.innerHTML = '<p class="muted">Loading…</p>';
     try {
       const page = await state.request("/api/map/module?id=" + encodeURIComponent(id));
-      state.pane.innerHTML = global.RLMapPage.pageHtml(page);
+      state.pane.innerHTML = global.WpMapPage.pageHtml(page);
     } catch (err) {
       state.pane.innerHTML = '<p class="error">' + esc(err.message || String(err)) + "</p>";
     }
@@ -198,7 +198,7 @@
     if (pane.getAttribute("data-bound")) return;
     pane.setAttribute("data-bound", "1");
     pane.addEventListener("click", onClick);
-    global.RLMapActions.bind(pane, {
+    global.WpMapActions.bind(pane, {
       request: function (path, options) { return state.request(path, options); },
       review: function (id) { state.hooks.review(id, { reload: reload }); },
       // A placement moves decisions between modules, which the Overview strip counts too.
@@ -209,7 +209,7 @@
     });
     pane.addEventListener("input", function (ev) {
       if (ev.target.id === "map-search") applyFilters();
-      if (ev.target.id === "map-page-shared") global.RLMapPage.filterShared(pane, ev.target.checked);
+      if (ev.target.id === "map-page-shared") global.WpMapPage.filterShared(pane, ev.target.checked);
     });
     pane.addEventListener("change", function (ev) {
       if (ev.target.id === "map-shared") applyFilters();
@@ -244,6 +244,6 @@
     await load();
   }
 
-  global.RLMap = { show: show };
-  global.RLMapUi = { esc: esc, plural: plural, percent: percent, hueOf: hueOf, tierChip: tierChip, chip: chip };
+  global.WpMap = { show: show };
+  global.WpMapUi = { esc: esc, plural: plural, percent: percent, hueOf: hueOf, tierChip: tierChip, chip: chip };
 })(window);

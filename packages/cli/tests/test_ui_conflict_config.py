@@ -133,7 +133,7 @@ def test_static_export_has_no_conflict_settings_panel(tmp_path: Path) -> None:
         assert markup not in html, markup
 
     body = re.sub(r"<style>.*?</style>", "", html, flags=re.S)
-    for text in ("Conflict settings", "rl-conflict-settings"):
+    for text in ("Conflict settings", "wp-conflict-settings"):
         assert text not in body, text
 
 

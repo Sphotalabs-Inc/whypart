@@ -30,7 +30,7 @@ def test_show_prints_defaults_with_no_file(
     assert "context_similarity_gate: (unset — per embedder)" in out
     assert "shortlist_k: 5" in out
     assert "judge_model: (unset" in out
-    assert "RL_EMBEDDING_PROVIDER" in out
+    assert "WHYPART_EMBEDDING_PROVIDER" in out
     assert not (tmp_path / CONFLICT_CONFIG_PATH).exists()
 
 

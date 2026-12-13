@@ -146,7 +146,7 @@ def test_ui_asset_defines_every_helper_it_calls(name: str) -> None:
 def test_only_api_js_sends_the_session_token(name: str) -> None:
     """One authenticated request, shared: three private copies had drifted into the tree."""
     source = (assets_dir() / name).read_text("utf-8")
-    assert "X-RL-Token" not in source, f"{name} builds its own authenticated request"
+    assert "X-Whypart-Token" not in source, f"{name} builds its own authenticated request"
 
 
 @pytest.mark.phase_3

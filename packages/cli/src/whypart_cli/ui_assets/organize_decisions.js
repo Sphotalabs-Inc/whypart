@@ -6,8 +6,8 @@
  * without a click, and no model is involved. It binds its own events on its panel.
  */
 (function (global) {
-  const esc = global.RLRender.escapeHtml;
-  const U = global.RLMapUi;
+  const esc = global.WpRender.escapeHtml;
+  const U = global.WpMapUi;
   const DEAD_SHOWN = 3;
   const LABELS = { waiting: "no module", guessed: "module guessed from a dead anchor", hand: "placed by hand" };
 
@@ -130,5 +130,5 @@
     });
   }
 
-  global.RLOrganizeDecisions = { html: html, count: count, mount: mount };
+  global.WpOrganizeDecisions = { html: html, count: count, mount: mount };
 })(window);

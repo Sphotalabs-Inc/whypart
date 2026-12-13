@@ -6,7 +6,7 @@
  * so it is one write of modules.yml and Undo, under Edit map, takes it back.
  */
 (function (global) {
-  const U = global.RLMapUi;
+  const U = global.WpMapUi;
   const esc = U.esc;
   const TARGETS_ID = "map-targets";
   let targets = [];
@@ -115,5 +115,5 @@
     });
   }
 
-  global.RLMapActions = { html: html, bind: bind, setTargets: setTargets, datalist: datalist };
+  global.WpMapActions = { html: html, bind: bind, setTargets: setTargets, datalist: datalist };
 })(window);

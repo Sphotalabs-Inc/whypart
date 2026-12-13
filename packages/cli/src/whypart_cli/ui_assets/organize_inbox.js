@@ -41,7 +41,7 @@
 
   function html(inbox) {
     const items = open(inbox);
-    return global.RLOrganizeInboxUi.inboxHtml(inbox, items.slice(0, state.shown), Math.max(0, items.length - state.shown), highCount(inbox));
+    return global.WpOrganizeInboxUi.inboxHtml(inbox, items.slice(0, state.shown), Math.max(0, items.length - state.shown), highCount(inbox));
   }
 
   function find(ctx, key) {
@@ -95,5 +95,5 @@
     return ctx.act("inbox-accept", { key: form.getAttribute("data-key"), target: target });
   }
 
-  global.RLOrganizeInbox = { html: html, count: count, onClick: onClick, onSubmit: onSubmit, reset: function () { state.shown = PAGE; } };
+  global.WpOrganizeInbox = { html: html, count: count, onClick: onClick, onSubmit: onSubmit, reset: function () { state.shown = PAGE; } };
 })(window);

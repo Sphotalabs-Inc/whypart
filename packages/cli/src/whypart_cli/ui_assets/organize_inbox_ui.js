@@ -3,8 +3,8 @@
  * Live mode only. A card says what is suggested, why (the evidence), and what a person can do.
  */
 (function (global) {
-  const esc = global.RLRender.escapeHtml;
-  const U = global.RLMapUi;
+  const esc = global.WpRender.escapeHtml;
+  const U = global.WpMapUi;
   const FILES_LISTED = 12;
 
   function badge(confidence) {
@@ -114,5 +114,5 @@
     );
   }
 
-  global.RLOrganizeInboxUi = { inboxHtml: inboxHtml };
+  global.WpOrganizeInboxUi = { inboxHtml: inboxHtml };
 })(window);

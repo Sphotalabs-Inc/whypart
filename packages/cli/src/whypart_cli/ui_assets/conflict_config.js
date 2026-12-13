@@ -7,7 +7,7 @@
  * different things.
  */
 (function () {
-  const bootEl = document.getElementById("rl-bootstrap");
+  const bootEl = document.getElementById("wp-bootstrap");
   if (!bootEl) return;
 
   let boot;
@@ -18,7 +18,7 @@
   }
   if (boot.mode !== "live") return;
 
-  const R = window.RLRender;
+  const R = window.WpRender;
   const escapeHtml = R.escapeHtml;
 
   const host = document.getElementById("settings-pane");
@@ -29,11 +29,11 @@
   fold.className = "settings";
   fold.innerHTML = '<summary class="settings-fold">Advanced: related-decision tuning</summary>';
   const panel = document.createElement("section");
-  panel.id = "rl-conflict-settings";
+  panel.id = "wp-conflict-settings";
   fold.appendChild(panel);
   host.appendChild(fold);
 
-  const api = window.RLApi.request;
+  const api = window.WpApi.request;
 
   function field(id, label, value, attrs) {
     return (
@@ -52,7 +52,7 @@
   }
 
   function providerOptions(cfg) {
-    const unsetLabel = "(default — follows RL_EMBEDDING_PROVIDER)";
+    const unsetLabel = "(default — follows WHYPART_EMBEDDING_PROVIDER)";
     let options =
       '<option value=""' +
       (cfg.embedding_provider ? "" : " selected") +

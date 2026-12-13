@@ -7,7 +7,7 @@
  * are built here too, and bound by app.js through their data-action.
  */
 (function (global) {
-  const R = global.RLRender;
+  const R = global.WpRender;
   const esc = R.escapeHtml;
   const MODES = {
     approve: {
@@ -58,7 +58,7 @@
 
   /** Only a pending record is waiting on a person; any other verdict is already evidence. */
   function reviewAction(d) {
-    if (!global.RLNeeds.isPending(d)) return "";
+    if (!global.WpNeeds.isPending(d)) return "";
     return decisionButton(d, "approve", "Review", "primary");
   }
 
@@ -79,7 +79,7 @@
   /** Review or retire from a search hit; browse.js handles the click, as its results are redrawn per key. */
   function findAction(d) {
     if (d.status === "retired" || d.status === "superseded") return "";
-    const review = global.RLNeeds.isPending(d) ? findButton(d, "approve", "Review", "primary") : "";
+    const review = global.WpNeeds.isPending(d) ? findButton(d, "approve", "Review", "primary") : "";
     return '<div class="actions">' + review + findButton(d, "retire", "No longer applies", "secondary") + "</div>";
   }
 
@@ -250,5 +250,5 @@
     dialog.showModal();
   }
 
-  global.RLReview = { open: open, actions: actions, button: reviewAction, findAction: findAction };
+  global.WpReview = { open: open, actions: actions, button: reviewAction, findAction: findAction };
 })(window);

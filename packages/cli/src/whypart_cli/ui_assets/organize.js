@@ -5,15 +5,15 @@
  * belongs: a person selects, previews what a move would change, and moves.
  */
 (function (global) {
-  const UI = global.RLOrganizeUi;
-  const U = global.RLMapUi;
+  const UI = global.WpOrganizeUi;
+  const U = global.WpMapUi;
   const esc = U.esc;
   const UNPLACED = UI.UNPLACED;
   const INBOX = UI.INBOX;
   const DECISIONS = UI.DECISIONS;
-  const A = global.RLOrganizeActions;
-  const Inbox = global.RLOrganizeInbox;
-  const Decisions = global.RLOrganizeDecisions;
+  const A = global.WpOrganizeActions;
+  const Inbox = global.WpOrganizeInbox;
+  const Decisions = global.WpOrganizeDecisions;
   const PREVIEW_DELAY_MS = 250;
   const state = {
     pane: null,
@@ -370,8 +370,8 @@
       state.map = loaded[0];
       state.status = { message: "", error: "", canUndo: loaded[1].can_undo, last: loaded[1].last || "" };
       if (state.map.empty) {
-        if (global.RLSetup) {
-          global.RLSetup.mountMapEmpty(pane, { onDone: function () { show(pane, request); } });
+        if (global.WpSetup) {
+          global.WpSetup.mountMapEmpty(pane, { onDone: function () { show(pane, request); } });
         } else {
           pane.innerHTML = '<p class="map-note">No module map yet. Run <code>whypart map</code> first.</p>';
         }
@@ -387,5 +387,5 @@
     }
   }
 
-  global.RLOrganize = { show: show };
+  global.WpOrganize = { show: show };
 })(window);

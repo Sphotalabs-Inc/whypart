@@ -6,8 +6,8 @@
  * Why, which asks the server because it resolves a line to a symbol.
  */
 (function (global) {
-  const R = global.RLRender;
-  const Refs = global.RLRefs;
+  const R = global.WpRender;
+  const Refs = global.WpRefs;
   const esc = R.escapeHtml;
 
   /** Directory levels that make up an area: deep enough to separate services from routes. */
@@ -201,8 +201,8 @@
       R.proposerBadge(d) +
       R.pendingBadge(d) +
       "</p>" +
-      global.RLProvenance.html(d) +
-      global.RLReview.findAction(d) +
+      global.WpProvenance.html(d) +
+      global.WpReview.findAction(d) +
       "</article>"
     );
   }
@@ -489,7 +489,7 @@
     });
   }
 
-  global.RLBrowse = {
+  global.WpBrowse = {
     mount: mount,
     ask: askWhy,
     setQuery: function (text) {

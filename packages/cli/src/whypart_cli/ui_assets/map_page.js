@@ -4,7 +4,7 @@
  * split edge, a Shared badge and a named chip per module, so colour is never the only channel.
  */
 (function (global) {
-  const U = global.RLMapUi;
+  const U = global.WpMapUi;
   const esc = U.esc;
   const plural = U.plural;
 
@@ -57,7 +57,7 @@
       '<article class="' + classes + '" id="decision-' + esc(d.id) + '"><header><code>' + esc(d.id) + "</code>" +
       badges(d) + "</header>" +
       "<p>" + esc(d.context || "") + "</p><p><strong>Chose:</strong> " + esc(d.choice || "") + "</p>" +
-      anchors + sharedWith + outside + global.RLMapActions.html(d) + "</article>"
+      anchors + sharedWith + outside + global.WpMapActions.html(d) + "</article>"
     );
   }
 
@@ -157,5 +157,5 @@
     });
   }
 
-  global.RLMapPage = { pageHtml: pageHtml, decisionCard: decisionCard, filterShared: filterShared };
+  global.WpMapPage = { pageHtml: pageHtml, decisionCard: decisionCard, filterShared: filterShared };
 })(window);

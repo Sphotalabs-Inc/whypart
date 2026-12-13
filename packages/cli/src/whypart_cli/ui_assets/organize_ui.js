@@ -3,8 +3,8 @@
  * Live mode only (loaded after map.js, before organize.js).
  */
 (function (global) {
-  const esc = global.RLRender.escapeHtml;
-  const U = global.RLMapUi;
+  const esc = global.WpRender.escapeHtml;
+  const U = global.WpMapUi;
   const UNPLACED = "_unplaced";
   const INBOX = "_inbox";
   const DECISIONS = "_decisions";
@@ -172,7 +172,7 @@
     return '<div class="org-status" role="status">' + text + undo + "</div>";
   }
 
-  global.RLOrganizeUi = {
+  global.WpOrganizeUi = {
     UNPLACED: UNPLACED,
     INBOX: INBOX,
     DECISIONS: DECISIONS,

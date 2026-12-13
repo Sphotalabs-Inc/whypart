@@ -4,9 +4,9 @@
  * button are the ones the first-run checklist uses (setup.js), so the wording lives once.
  */
 (function (global) {
-  const S = global.RLSetup;
+  const S = global.WpSetup;
   const host = document.getElementById("settings-pane");
-  const after = document.getElementById("rl-settings");
+  const after = document.getElementById("wp-settings");
   if (!S || !host || !after) return;
 
   const ABILITIES = [
@@ -18,7 +18,7 @@
 
   const panel = document.createElement("section");
   panel.className = "settings";
-  panel.id = "rl-agent-settings";
+  panel.id = "wp-agent-settings";
   panel.innerHTML =
     "<h2>Use your coding agent</h2>" +
     '<p class="hint">Claude Code and Cursor can do part of this with their own model, so there is no key ' +

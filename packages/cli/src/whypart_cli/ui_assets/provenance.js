@@ -10,7 +10,7 @@
   const VERDICTS = { reviewed: "Approved", modified: "Approved with changes", rejected: "Rejected" };
 
   function esc(value) {
-    return global.RLRender.escapeHtml(value);
+    return global.WpRender.escapeHtml(value);
   }
 
   /** ISO timestamp → "2026-11-09 14:03 UTC", or null when absent or unreadable. */
@@ -43,7 +43,7 @@
     if (d.retired_by) {
       out.push(event("Retired", d.retired_by, d.retired_at, d.retired_reason ? " — " + esc(d.retired_reason) : ""));
     }
-    const successor = d.superseded_by ? global.RLRender.decisionLink(d.superseded_by) : "";
+    const successor = d.superseded_by ? global.WpRender.decisionLink(d.superseded_by) : "";
     if (d.superseded_decided_by) {
       const why = d.superseded_reason ? " — " + esc(d.superseded_reason) : "";
       out.push(event("Superseded", d.superseded_decided_by, d.superseded_at, ", in favour of " + successor + why));
@@ -61,5 +61,5 @@
       .join("");
   }
 
-  global.RLProvenance = { html: html, lines: lines, stamp: stamp };
+  global.WpProvenance = { html: html, lines: lines, stamp: stamp };
 })(window);
