@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_cli.ui_html import assets_dir
-from reasonledger_core.views import LedgerStats
 from test_ui_map import ui as ui  # noqa: F401  (the two-module repo with one shared decision)
 from test_ui_server import _UiServer
+from whypart_cli.main import EXIT_PASS, main
+from whypart_cli.ui_html import assets_dir
+from whypart_core.views import LedgerStats
 
 
 def _root(server: _UiServer) -> Path:

@@ -8,18 +8,18 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from reasonledger_cli.main import main
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
-from reasonledger_core.models.decision import (
+from test_ui_server import _UiServer
+from whypart_cli.main import main
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
 )
-from reasonledger_core.modules import Manifest, Module, ModuleStatus, load_manifest, write_manifest
-from reasonledger_core.modules.buckets import new_bucket
-from reasonledger_core.modules.manifest import membership
-from test_ui_server import _UiServer
+from whypart_core.modules import Manifest, Module, ModuleStatus, load_manifest, write_manifest
+from whypart_core.modules.buckets import new_bucket
+from whypart_core.modules.manifest import membership
 
 
 def _decision(root: Path, decision_id: str, *loci: str) -> None:
@@ -98,7 +98,7 @@ def test_the_file_list_filters_pages_and_refuses_bad_requests(ui: _UiServer) -> 
 @pytest.mark.phase_5
 def test_a_preview_names_what_a_move_would_do_and_writes_nothing(ui: _UiServer, repo: Path) -> None:
     root = repo
-    before = (root / ".reasonledger" / "modules.yml").read_bytes()
+    before = (root / ".whypart" / "modules.yml").read_bytes()
     status, impact = _post(
         ui, "preview", {"selection": {"paths": ["app/common/f0.py"]}, "target": "pages"}
     )
@@ -111,7 +111,7 @@ def test_a_preview_names_what_a_move_would_do_and_writes_nothing(ui: _UiServer, 
         _post(ui, "preview", {"selection": {"paths": ["app/common/f0.py"]}, "target": "no"})[0]
         == 400
     )
-    assert (root / ".reasonledger" / "modules.yml").read_bytes() == before
+    assert (root / ".whypart" / "modules.yml").read_bytes() == before
 
 
 @pytest.mark.phase_5
@@ -119,7 +119,7 @@ def test_a_move_is_written_as_a_label_and_undo_puts_everything_back(
     ui: _UiServer, repo: Path
 ) -> None:
     root = repo
-    original = (root / ".reasonledger" / "modules.yml").read_bytes()
+    original = (root / ".whypart" / "modules.yml").read_bytes()
     assert _get(ui, "/api/organize/state")[1] == {"can_undo": False, "last": None}
     status, reply = _post(
         ui,
@@ -135,7 +135,7 @@ def test_a_move_is_written_as_a_label_and_undo_puts_everything_back(
     ] == "app/common/f0.py"
     status, reply = _post(ui, "undo", {})
     assert status == 200 and reply["message"].startswith("Undid: Moved 2") and not reply["can_undo"]
-    assert (root / ".reasonledger" / "modules.yml").read_bytes() == original
+    assert (root / ".whypart" / "modules.yml").read_bytes() == original
     assert _post(ui, "undo", {})[0] == 400  # nothing left to undo
 
 
@@ -400,7 +400,7 @@ def test_accept_all_leaves_out_what_the_person_skipped(
 def test_with_no_git_identity_nothing_is_signed(
     ui: _UiServer, repo: Path, no_git_identity: None
 ) -> None:
-    before = (repo / ".reasonledger" / "modules.yml").read_bytes()
+    before = (repo / ".whypart" / "modules.yml").read_bytes()
     status, reply = _post(ui, "confirm", {"ids": ["pages"], "by": "typed-name"})
     assert status == 400 and "git config user.name" in reply["error"]
-    assert (repo / ".reasonledger" / "modules.yml").read_bytes() == before
+    assert (repo / ".whypart" / "modules.yml").read_bytes() == before

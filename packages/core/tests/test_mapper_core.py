@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 from modules_helpers import tree, write_files
-from reasonledger_core.importer.config import ExtractorConfig, ExtractorProvider
-from reasonledger_core.importer.endpoint import is_loopback
-from reasonledger_core.modules.config import ASSIGN_BATCH_FILES, BROAD_MODULE_SHARE
-from reasonledger_core.modules.digest import build_digest, extract_routes
-from reasonledger_core.modules.drift import candidate_groups
-from reasonledger_core.modules.llm_mapper import NAME_SYSTEM, SINGLE_SYSTEM, LlmMapper
-from reasonledger_core.modules.mapper_check import validate_map
+from whypart_core.importer.config import ExtractorConfig, ExtractorProvider
+from whypart_core.importer.endpoint import is_loopback
+from whypart_core.modules.config import ASSIGN_BATCH_FILES, BROAD_MODULE_SHARE
+from whypart_core.modules.digest import build_digest, extract_routes
+from whypart_core.modules.drift import candidate_groups
+from whypart_core.modules.llm_mapper import NAME_SYSTEM, SINGLE_SYSTEM, LlmMapper
+from whypart_core.modules.mapper_check import validate_map
 
 SECRET = "TOP_SECRET_BODY_MARKER"
 

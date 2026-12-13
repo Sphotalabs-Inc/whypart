@@ -8,7 +8,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.agent_targets import CLI_EXECUTABLE, MCP_SUBCOMMAND
+from whypart_cli.agent_targets import CLI_EXECUTABLE, MCP_SUBCOMMAND
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PACKAGE_READMES = sorted((REPO_ROOT / "packages").glob("*/README.md"))
@@ -35,10 +35,10 @@ def test_pip_install_lines_select_a_pre_release(readme: Path) -> None:
 
 @pytest.mark.phase_3
 def test_mcp_readme_config_is_what_init_writes() -> None:
-    """`uv tool install reasonledger` has no `reasonledger-mcp` on PATH; `init` writes `mcp`."""
+    """`uv tool install whypart` has no `whypart-mcp` on PATH; `init` writes `mcp`."""
     text = (REPO_ROOT / "packages" / "mcp" / "README.md").read_text("utf-8")
     fence = JSON_FENCE.search(text)
     assert fence is not None, "the MCP README shows no config"
-    entry = json.loads(fence["body"])["mcpServers"]["reasonledger"]
+    entry = json.loads(fence["body"])["mcpServers"]["whypart"]
     assert entry["command"] == CLI_EXECUTABLE
     assert entry["args"][0] == MCP_SUBCOMMAND

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
-from reasonledger_core.policy.parse import parse_policy_yaml
+from whypart_core.policy.parse import parse_policy_yaml
 
 DOCS = Path(__file__).resolve().parents[3] / "docs"
 _HEADING = re.compile(r"^#{1,6} .*policy", re.IGNORECASE)

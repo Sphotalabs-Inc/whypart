@@ -1,7 +1,7 @@
 """Data minimization enforcement tests."""
 
 import pytest
-from reasonledger_core.privacy.data_minimization import assert_metadata_only
+from whypart_core.privacy.data_minimization import assert_metadata_only
 
 
 @pytest.mark.phase_1

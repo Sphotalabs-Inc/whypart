@@ -1,4 +1,4 @@
-"""`reasonledger ui` — the first-run checklist facts, consent, and the model-free quick map."""
+"""`whypart ui` — the first-run checklist facts, consent, and the model-free quick map."""
 
 from __future__ import annotations
 
@@ -7,13 +7,13 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from reasonledger_core.importer.config import (
+from test_ui_server import _UiServer
+from whypart_core.importer.config import (
     ExtractorConfig,
     ExtractorProvider,
     write_extractor_config,
 )
-from reasonledger_mcp.tools import call_record_decision
-from test_ui_server import _UiServer
+from whypart_mcp.tools import call_record_decision
 
 CLOUD = ExtractorConfig(provider=ExtractorProvider.ANTHROPIC, model="claude-sonnet-5")
 LOCAL = ExtractorConfig(
@@ -54,7 +54,7 @@ def test_setup_facts_on_a_brand_new_repo(tmp_path: Path, ui: _UiServer) -> None:
 
 @pytest.mark.phase_5
 def test_setup_facts_follow_the_repo_as_it_fills_in(tmp_path: Path, ui: _UiServer) -> None:
-    (tmp_path / ".reasonledger").mkdir()
+    (tmp_path / ".whypart").mkdir()
     (tmp_path / ".mcp.json").write_text("{}", encoding="utf-8")
     call_record_decision(
         tmp_path, context="Which store?", choice="sqlite", ai_tool="claude", model="m"

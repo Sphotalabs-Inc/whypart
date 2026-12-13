@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
-from reasonledger_core.models.decision import (
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
@@ -14,11 +14,11 @@ from reasonledger_core.models.decision import (
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.modules import Manifest, Module, write_manifest
-from reasonledger_core.modules.buckets import new_bucket
-from reasonledger_core.modules.config import SHARED_BUCKET_ID
-from reasonledger_core.views import build_ledger_view, build_stats
-from reasonledger_core.views.map_view import load_map, overview
+from whypart_core.modules import Manifest, Module, write_manifest
+from whypart_core.modules.buckets import new_bucket
+from whypart_core.modules.config import SHARED_BUCKET_ID
+from whypart_core.views import build_ledger_view, build_stats
+from whypart_core.views.map_view import load_map, overview
 
 
 def _decision(

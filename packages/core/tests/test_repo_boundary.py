@@ -5,19 +5,19 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions.fingerprint import read_lines
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
-from reasonledger_core.decisions.service import record_decision_to_path
-from reasonledger_core.importer.scan import count_scannable_docs, scan_docs
-from reasonledger_core.models.decision import (
+from whypart_core.decisions.fingerprint import read_lines
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
+from whypart_core.decisions.service import record_decision_to_path
+from whypart_core.importer.scan import count_scannable_docs, scan_docs
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
     RecordDecisionInput,
 )
-from reasonledger_core.reasoning.anchors import MISSING_FILE, locus_problem
-from reasonledger_core.repo_files import RepoBoundaryError
+from whypart_core.reasoning.anchors import MISSING_FILE, locus_problem
+from whypart_core.repo_files import RepoBoundaryError
 
 OUTSIDE_TEXT = "PRIVATE TEXT THAT LIVES OUTSIDE THE REPO"
 
@@ -101,7 +101,7 @@ def test_a_ledger_directory_that_links_outside_takes_no_new_record(
     layout: tuple[Path, Path],
 ) -> None:
     repo, outside = layout
-    (repo / ".reasonledger").mkdir()
+    (repo / ".whypart").mkdir()
     (repo / DECISIONS_DIR).symlink_to(outside, target_is_directory=True)
     inp = RecordDecisionInput(
         context="Which queue backs the jobs?",

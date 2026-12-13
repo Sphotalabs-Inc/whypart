@@ -6,18 +6,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
-from reasonledger_core.models.decision import (
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.reasoning import DeterministicEmbedder
-from reasonledger_core.reasoning.agent_judge import judging_task, submit_verdicts
-from reasonledger_core.reasoning.judge import pending_pairs
-from reasonledger_core.reasoning.verdicts import load_verdicts
+from whypart_core.reasoning import DeterministicEmbedder
+from whypart_core.reasoning.agent_judge import judging_task, submit_verdicts
+from whypart_core.reasoning.judge import pending_pairs
+from whypart_core.reasoning.verdicts import load_verdicts
 
 WHEN = datetime(2026, 10, 31, 12, 0, 0, tzinfo=UTC)
 CONFLICT = {
@@ -187,7 +187,7 @@ def test_a_batch_task_tells_the_agent_to_continue_unless_the_user_limited_it(
 
 @pytest.mark.phase_5
 def test_a_verdict_in_the_view_says_who_judged_it_and_when(tmp_path: Path) -> None:
-    from reasonledger_core.views import build_ledger_view
+    from whypart_core.views import build_ledger_view
 
     _seed(tmp_path)
     embedder = DeterministicEmbedder()

@@ -5,14 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, EXIT_USAGE, main
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
-from reasonledger_core.importer.config import (
+from whypart_cli.main import EXIT_PASS, EXIT_USAGE, main
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
+from whypart_core.importer.config import (
     ExtractorConfig,
     ExtractorProvider,
     write_extractor_config,
 )
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
@@ -53,7 +53,7 @@ def test_judge_refuses_to_send_to_a_cloud_model_until_allowed(
 
     captured = capsys.readouterr()
     assert "decision_text" in captured.err and "api.anthropic.com" in captured.err
-    assert "reasonledger consent grant decision_text" in captured.err
+    assert "whypart consent grant decision_text" in captured.err
 
 
 @pytest.mark.phase_5
@@ -125,7 +125,7 @@ def test_map_scan_needs_no_model_and_no_consent(
 
     out = capsys.readouterr().out
     assert "No model was used; nothing was sent" in out
-    assert (tmp_path / ".reasonledger" / "modules.yml").is_file()
+    assert (tmp_path / ".whypart" / "modules.yml").is_file()
 
 
 @pytest.mark.phase_5

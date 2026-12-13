@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_core.ingest.classify import classify_merged_pr
-from reasonledger_core.ingest.github_types import GitHubPullRequestFixture
-from reasonledger_core.models.oversight import OversightClassification
-from reasonledger_core.models.provenance import ProvenanceStatus
+from whypart_core.ingest.classify import classify_merged_pr
+from whypart_core.ingest.github_types import GitHubPullRequestFixture
+from whypart_core.models.oversight import OversightClassification
+from whypart_core.models.provenance import ProvenanceStatus
 
 FIXTURE_ROOT = Path(__file__).resolve().parents[3] / "fixtures" / "github" / "orgs" / "acme"
 GLOBS = ["payments/**", "auth/**"]

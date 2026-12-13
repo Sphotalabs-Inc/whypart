@@ -24,7 +24,7 @@ ORG_ROLLUP_MODELS = ("models/coverage.py",)
 def core_wheel(tmp_path_factory: pytest.TempPathFactory) -> zipfile.ZipFile:
     out_dir = tmp_path_factory.mktemp("core-dist")
     subprocess.run(
-        ["uv", "build", "--package", "reasonledger-core", "--wheel", "--offline"]
+        ["uv", "build", "--package", "whypart-core", "--wheel", "--offline"]
         + ["--out-dir", str(out_dir)],
         cwd=REPO_ROOT,
         check=True,
@@ -41,7 +41,7 @@ def test_core_wheel_has_no_commercial_modules(core_wheel: zipfile.ZipFile) -> No
     leaked = [
         name
         for name in names
-        if any(f"reasonledger_core/{module}/" in name for module in COMMERCIAL_MODULES)
+        if any(f"whypart_core/{module}/" in name for module in COMMERCIAL_MODULES)
         or any(name.endswith(model) for model in COMMERCIAL_MODELS)
     ]
     assert leaked == []
@@ -52,7 +52,7 @@ def test_core_wheel_has_no_org_rollup_modules(core_wheel: zipfile.ZipFile) -> No
     leaked = [
         name
         for name in core_wheel.namelist()
-        if any(f"reasonledger_core/{module}/" in name for module in ORG_ROLLUP_MODULES)
+        if any(f"whypart_core/{module}/" in name for module in ORG_ROLLUP_MODULES)
         or any(name.endswith(model) for model in ORG_ROLLUP_MODELS)
     ]
     assert leaked == []

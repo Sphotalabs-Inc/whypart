@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from modules_helpers import git, make_repo, tree, write_files
-from reasonledger_core.modules import (
+from whypart_core.modules import (
     Confidence,
     Manifest,
     ManifestError,
@@ -20,11 +20,11 @@ from reasonledger_core.modules import (
     scan_repo,
     write_manifest,
 )
-from reasonledger_core.modules.config import FOUNDATION_DEPENDENTS, MANIFEST_PATH
-from reasonledger_core.modules.manifest import paths_fingerprint
-from reasonledger_core.modules.models import Candidate, SignalKind
-from reasonledger_core.modules.resolve import resolve_modules, slug
-from reasonledger_core.sync.repo import CommitChange, recent_commit_changes
+from whypart_core.modules.config import FOUNDATION_DEPENDENTS, MANIFEST_PATH
+from whypart_core.modules.manifest import paths_fingerprint
+from whypart_core.modules.models import Candidate, SignalKind
+from whypart_core.modules.resolve import resolve_modules, slug
+from whypart_core.sync.repo import CommitChange, recent_commit_changes
 
 
 def _cand(name: str, signal: SignalKind, files: list[str], **kw: str) -> Candidate:
@@ -336,7 +336,7 @@ def test_tooling_folds_into_platform_or_stands_alone_as_a_foundation() -> None:
 @pytest.mark.phase_5
 def test_a_directory_with_its_own_license_that_only_layout_noticed_is_vendored() -> None:
     files = [*_files("vendor_lib", 4), "vendor_lib/LICENSE", *_files("app", 4)]
-    from reasonledger_core.modules.signals.layout import layout_candidates
+    from whypart_core.modules.signals.layout import layout_candidates
 
     found = {c.name: c for c in layout_candidates(sorted(files))}
     assert found["vendor_lib"].vendored and not found["app"].vendored

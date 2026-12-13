@@ -1,25 +1,25 @@
-"""Phase 4 — `reasonledger dismiss` and its effect on the CI conflict gate."""
+"""Phase 4 — `whypart dismiss` and its effect on the CI conflict gate."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import main
-from reasonledger_core.decisions.format import (
+from verdict_helpers import commit_verdict
+from whypart_cli.main import main
+from whypart_core.decisions.format import (
     DECISIONS_DIR,
     decision_filename,
     write_decision_file,
 )
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.reasoning.dismissals import DISMISSED_PATH, dismissed_keys
-from verdict_helpers import commit_verdict
+from whypart_core.reasoning.dismissals import DISMISSED_PATH, dismissed_keys
 
 EXIT_PASS = 0
 EXIT_FAIL = 1
@@ -66,7 +66,7 @@ def test_dismiss_writes_committable_file(
     assert code == EXIT_PASS
     assert (tmp_path / DISMISSED_PATH).is_file()
     assert dismissed_keys(tmp_path) == {"dec_mongo::dec_pgsql"}
-    assert "commit .reasonledger/dismissed.yml" in capsys.readouterr().out
+    assert "commit .whypart/dismissed.yml" in capsys.readouterr().out
 
 
 @pytest.mark.phase_4

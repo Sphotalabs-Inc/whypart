@@ -8,9 +8,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_core.decisions import record_decision_to_path
-from reasonledger_core.models.decision import AiTool, DecisionOversight, RecordDecisionInput
+from whypart_cli.main import EXIT_PASS, main
+from whypart_core.decisions import record_decision_to_path
+from whypart_core.models.decision import AiTool, DecisionOversight, RecordDecisionInput
 
 GIT_AVAILABLE = shutil.which("git") is not None
 pytestmark = pytest.mark.skipif(not GIT_AVAILABLE, reason="git executable is required")
@@ -72,7 +72,7 @@ def test_status_since_reports_supersedes(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     _repo(tmp_path)
-    path = tmp_path / ".reasonledger/decisions/dec_base001.md"
+    path = tmp_path / ".whypart/decisions/dec_base001.md"
     raw = path.read_text("utf-8").replace("status: active", "status: superseded")
     path.write_text(raw, encoding="utf-8")
     _commit(tmp_path, "supersede decision")

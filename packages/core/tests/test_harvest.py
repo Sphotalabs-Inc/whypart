@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions import (
+from whypart_core.decisions import (
     load_decisions_from_dir,
     parse_decision_markdown,
     render_decision_markdown,
 )
-from reasonledger_core.decisions.ids import harvest_decision_id
-from reasonledger_core.harvest import (
+from whypart_core.decisions.ids import harvest_decision_id
+from whypart_core.harvest import (
     PrHarvestInput,
     harvest_decision_from_pr,
     harvest_from_fixture,
@@ -59,7 +59,7 @@ def test_harvest_batch_idempotent(tmp_path: Path) -> None:
     assert first.skipped_unchanged == 0
     assert first.skipped_pii == []
 
-    decisions_dir = tmp_path / ".reasonledger" / "decisions"
+    decisions_dir = tmp_path / ".whypart" / "decisions"
     paths = sorted(decisions_dir.glob("dec_*.md"))
     after_first = sorted(path.read_text("utf-8") for path in paths)
 
@@ -101,7 +101,7 @@ def test_harvest_updates_on_change(tmp_path: Path) -> None:
     first = harvest_pull_requests([pr], root=tmp_path)
     assert first.created == 1
     decision_id = harvest_decision_id(source_key)
-    path = tmp_path / ".reasonledger" / "decisions" / f"{decision_id}.md"
+    path = tmp_path / ".whypart" / "decisions" / f"{decision_id}.md"
     assert path.is_file()
 
     updated_pr = PrHarvestInput(
@@ -137,7 +137,7 @@ def test_harvest_pii_skipped(tmp_path: Path) -> None:
     assert result.updated == 0
     assert result.skipped_unchanged == 0
 
-    decisions_dir = tmp_path / ".reasonledger" / "decisions"
+    decisions_dir = tmp_path / ".whypart" / "decisions"
     assert len(list(decisions_dir.glob("dec_*.md"))) == 1
     assert not (decisions_dir / f"{harvest_decision_id('acme/payments#201')}.md").exists()
 
@@ -158,7 +158,7 @@ def test_harvest_populates_justifies(tmp_path: Path) -> None:
     assert result.created == 1
 
     decision_id = harvest_decision_id("acme/api#55")
-    path = tmp_path / ".reasonledger" / "decisions" / f"{decision_id}.md"
+    path = tmp_path / ".whypart" / "decisions" / f"{decision_id}.md"
     record = parse_decision_markdown(path.read_text("utf-8"))
     assert sorted(record.frontmatter.justifies) == ["api/helpers.py", "api/pagination.py"]
 

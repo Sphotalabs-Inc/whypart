@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.consent import (
+from whypart_core.consent import (
     ConsentError,
     DataClass,
     consent_dir,
@@ -18,7 +18,7 @@ from reasonledger_core.consent import (
     repo_key,
     revoke,
 )
-from reasonledger_core.importer.config import ExtractorConfig, ExtractorProvider
+from whypart_core.importer.config import ExtractorConfig, ExtractorProvider
 
 WHEN = datetime(2026, 10, 31, 12, 0, tzinfo=UTC)
 LOCAL = ExtractorConfig(

@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 from modules_helpers import git, make_repo, tree, write_files
-from reasonledger_core.modules import Manifest, Module
-from reasonledger_core.modules.decision_suggest import suggest_homes
-from reasonledger_core.modules.digest import source_files
-from reasonledger_core.modules.suggest import build_cochange_index
-from reasonledger_core.views.organize_files import load_records
 from test_map_view import _decision
+from whypart_core.modules import Manifest, Module
+from whypart_core.modules.decision_suggest import suggest_homes
+from whypart_core.modules.digest import source_files
+from whypart_core.modules.suggest import build_cochange_index
+from whypart_core.views.organize_files import load_records
 
 MANIFEST = Manifest(
     modules=[

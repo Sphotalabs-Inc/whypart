@@ -6,14 +6,14 @@ import hashlib
 from pathlib import Path
 
 import pytest
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
 )
-from reasonledger_core.reasoning.cache import CACHE_DIR, CachingEmbedder, _key
-from reasonledger_core.reasoning.conflicts import StubConflictClassifier, detect_conflicts_among
+from whypart_core.reasoning.cache import CACHE_DIR, CachingEmbedder, _key
+from whypart_core.reasoning.conflicts import StubConflictClassifier, detect_conflicts_among
 
 
 class CountingEmbedder:

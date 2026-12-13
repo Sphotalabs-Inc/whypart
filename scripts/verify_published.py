@@ -7,7 +7,7 @@ was just published to.
     python scripts/verify_published.py --index testpypi [--version 0.3.0a1]
 
 Steps, each of which must pass:
-  1. `uvx reasonledger==<version> --version`            (retried: an index lags an upload)
+  1. `uvx whypart==<version> --version`            (retried: an index lags an upload)
      with core and the MCP server pinned to the same version, so an older release of either
      cannot satisfy the install and let a broken new upload pass
   2. `init` in a brand-new git repository
@@ -35,11 +35,11 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CLI_PYPROJECT = REPO_ROOT / "packages" / "cli" / "pyproject.toml"
-CLI_DIST = "reasonledger"
-CORE_DIST = "reasonledger-core"
-MCP_DIST = "reasonledger-mcp"
+CLI_DIST = "whypart"
+CORE_DIST = "whypart-core"
+MCP_DIST = "whypart-mcp"
 MCP_CONFIG = ".mcp.json"
-MCP_SERVER_KEY = "reasonledger"
+MCP_SERVER_KEY = "whypart"
 REQUIRED_TOOLS = frozenset({"record_decision", "query_decisions", "decisions_for"})
 MCP_PROTOCOL_VERSION = "2024-11-05"
 TESTPYPI_ENV = {

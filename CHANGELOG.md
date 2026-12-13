@@ -1,6 +1,55 @@
 # Changelog
 
-Versions move in lockstep across `reasonledger-core`, `reasonledger` and `reasonledger-mcp`.
+Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`. Releases up to
+`0.3.0a8` were published as `reasonledger-core`, `reasonledger` and `reasonledger-mcp`; entries
+below that name the old commands describe them as they were.
+
+## Unreleased
+
+### Renamed
+
+- **ReasonLedger is now whypart.** The distributions are `whypart`, `whypart-core` and
+  `whypart-mcp`; the command is `whypart` (the `rl` alias is gone) and the MCP server is
+  registered as `whypart`. The Python packages are `whypart_core`, `whypart_cli` and
+  `whypart_mcp`. The old `reasonledger*` projects on PyPI get a last release that depends on the
+  new ones and says so, and are then archived.
+- A project's ledger moves from `.reasonledger/` to `.whypart/`. The first `whypart` command run
+  in a project moves the old directory (it is moved, never copied, and left alone when both
+  exist), carries the `.gitignore` rule for the cache across, and says it did. Your consent
+  settings move from `~/.config/reasonledger` to `~/.config/whypart` the same way. If your
+  ledger is committed, commit the move.
+- Environment variables are `WHYPART_*` (`WHYPART_CONSENT_DIR`, `WHYPART_METRICS`,
+  `WHYPART_MCP_REPO_ROOT`); the old `RL_*` names are still read for now and the new name wins.
+- `init` recognises the rule block an earlier release wrote into `CLAUDE.md`, `AGENTS.md` and
+  similar files and replaces it in place. It cannot edit your editor's MCP config, so it tells
+  you to replace the old `reasonledger` server entry, and to delete the old
+  `.cursor/rules/reasonledger.mdc`.
+
+### Changed
+
+- The review UI now says what approving and retiring do: they update the decision record and never
+  change, merge or revert your code. The **Retire** button reads **No longer applies**, the approve
+  button reads **Approve reasoning**, and the dialogs, the state legend and the Conflicts and
+  Orphaned lists say the same. The CLI commands (`approve`, `retire`) and the stored statuses are
+  unchanged.
+- The Map tab opens with a short line on what the map is for.
+- A little more room between lines and cards in the UI.
+
+### Added
+
+- Marking a decision as no longer applying now shows what it leaves behind. The dialog lists the
+  places it explained that no other decision in force explains, and `reasonledger retire` prints
+  the same list. Nothing in your code changes. New `GET /api/impact?id=<decision>` for the UI.
+
+### Fixed
+
+- **Edit map**: **Merge into…** and **Rename** now stay open. The page redrew itself on every
+  button click, which closed the merge form and the rename box the moment they opened, so a
+  module could not be merged or renamed from the UI (`reasonledger modules merge` and `rename`
+  were unaffected).
+- The UI no longer goes stale. It checks every few seconds (and when you return to the tab) whether
+  a decision, proposal, verdict or the module map changed on disk, and redraws if so. It waits while
+  a dialog is open, you are typing, or you are editing the map.
 
 ## 0.3.0a9 — pre-release
 

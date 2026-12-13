@@ -3,9 +3,18 @@ and a test that acts as a person says which git identity it acts as."""
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
+from whypart_core.environment import LEGACY_PREFIX
+
+
+@pytest.fixture(autouse=True)
+def _no_legacy_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A developer's shell may still export the old ``RL_*`` names, which the code falls back to."""
+    for name in [name for name in os.environ if name.startswith(LEGACY_PREFIX)]:
+        monkeypatch.delenv(name)
 
 
 @pytest.fixture(autouse=True)
@@ -13,7 +22,7 @@ def _isolated_consent_dir(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
 ) -> Path:
     directory = tmp_path_factory.mktemp("consent")
-    monkeypatch.setenv("RL_CONSENT_DIR", str(directory))
+    monkeypatch.setenv("WHYPART_CONSENT_DIR", str(directory))
     return directory
 
 

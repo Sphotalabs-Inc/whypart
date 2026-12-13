@@ -6,16 +6,16 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions import load_decisions_from_dir
-from reasonledger_core.decisions.format import DECISIONS_DIR
-from reasonledger_core.importer.extractor import DecisionCandidate
-from reasonledger_core.importer.propose import (
+from whypart_core.decisions import load_decisions_from_dir
+from whypart_core.decisions.format import DECISIONS_DIR
+from whypart_core.importer.extractor import DecisionCandidate
+from whypart_core.importer.propose import (
     PROPOSED_DIR,
     ImportConfirmError,
     confirm_proposed,
     propose_decisions,
 )
-from reasonledger_core.models.decision import DecisionSource, DecisionStatus
+from whypart_core.models.decision import DecisionSource, DecisionStatus
 
 EXTRACTED_AT = datetime(2026, 7, 21, 12, 0, 0, tzinfo=UTC)
 

@@ -6,9 +6,9 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from reasonledger_core.modules import load_manifest
 from test_ui_organize import _decision, _get, _post, repo, ui  # noqa: F401
 from test_ui_server import _UiServer
+from whypart_core.modules import load_manifest
 
 
 @pytest.fixture
@@ -78,7 +78,7 @@ def test_a_placement_can_be_taken_back(server: _UiServer, loose: Path) -> None:
 def test_a_placement_the_rules_forbid_is_refused_and_writes_nothing(
     server: _UiServer, loose: Path
 ) -> None:
-    before = (loose / ".reasonledger" / "modules.yml").read_bytes()
+    before = (loose / ".whypart" / "modules.yml").read_bytes()
     refusals = (
         ({"decision": "dec_both", "modules": ["billing"], "by": "me"}, "placed by that anchor"),
         ({"decision": "dec_loose", "modules": ["ghost"], "by": "me"}, "no such module or bucket"),
@@ -88,7 +88,7 @@ def test_a_placement_the_rules_forbid_is_refused_and_writes_nothing(
     for body, message in refusals:
         status, reply = _post(server, "place-decision", body)
         assert status == 400 and message in reply["error"], (body, reply)
-    assert (loose / ".reasonledger" / "modules.yml").read_bytes() == before
+    assert (loose / ".whypart" / "modules.yml").read_bytes() == before
 
 
 @pytest.fixture

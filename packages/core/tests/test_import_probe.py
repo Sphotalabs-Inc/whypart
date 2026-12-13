@@ -5,9 +5,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 import pytest
-from reasonledger_core.importer.adapters import ExtractorError
-from reasonledger_core.importer.config import ExtractorConfig, ExtractorProvider
-from reasonledger_core.importer.probe import probe_connection
+from whypart_core.importer.adapters import ExtractorError
+from whypart_core.importer.config import ExtractorConfig, ExtractorProvider
+from whypart_core.importer.probe import probe_connection
 
 EMPTY_OPENAI_RESPONSE: dict[str, object] = {
     "choices": [{"message": {"role": "assistant", "content": '{"decisions":[]}'}}]

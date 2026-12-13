@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 from modules_helpers import make_repo, tree
-from reasonledger_core.modules import Confidence, Manifest, scan_repo
-from reasonledger_core.modules.models import Candidate, SignalKind, Tier
-from reasonledger_core.modules.resolve import resolve_modules
-from reasonledger_core.modules.tier_split import drop_tier_containers, split_by_tier
-from reasonledger_core.modules.tiers import Tiers
+from whypart_core.modules import Confidence, Manifest, scan_repo
+from whypart_core.modules.models import Candidate, SignalKind, Tier
+from whypart_core.modules.resolve import resolve_modules
+from whypart_core.modules.tier_split import drop_tier_containers, split_by_tier
+from whypart_core.modules.tiers import Tiers
 
 
 def _cand(name: str, signal: SignalKind, files: list[str], **kw: str) -> Candidate:

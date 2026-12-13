@@ -8,9 +8,10 @@ from pathlib import Path
 import pytest
 import yaml
 from modules_helpers import tree, write_files
-from reasonledger_core.modules import Manifest, Module, load_manifest, write_manifest
-from reasonledger_core.modules.config import MANIFEST_PATH
-from reasonledger_core.modules.hand_placement import (
+from test_map_view import _decision
+from whypart_core.modules import Manifest, Module, load_manifest, write_manifest
+from whypart_core.modules.config import MANIFEST_PATH
+from whypart_core.modules.hand_placement import (
     AnchorState,
     PlacementError,
     anchor_state,
@@ -18,9 +19,8 @@ from reasonledger_core.modules.hand_placement import (
     place_by_hand,
     stale_placements,
 )
-from reasonledger_core.modules.placement import place_decisions
-from reasonledger_core.views.organize_files import load_records
-from test_map_view import _decision
+from whypart_core.modules.placement import place_decisions
+from whypart_core.views.organize_files import load_records
 
 AT = datetime(2026, 10, 31, 9, 0, tzinfo=UTC)
 

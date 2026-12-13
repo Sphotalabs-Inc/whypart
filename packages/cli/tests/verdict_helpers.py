@@ -1,16 +1,16 @@
-"""Test helper: commit a verdict the way `reasonledger judge` writes one."""
+"""Test helper: commit a verdict the way `whypart judge` writes one."""
 
 from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
 
-from reasonledger_core.decisions import load_decisions_from_dir
-from reasonledger_core.decisions.format import DECISIONS_DIR
-from reasonledger_core.importer.propose import PROPOSED_DIR
-from reasonledger_core.models.reasoning import Severity
-from reasonledger_core.reasoning.dismissals import pair_fingerprint, pair_key
-from reasonledger_core.reasoning.verdicts import StoredVerdict, load_verdicts, write_verdicts
+from whypart_core.decisions import load_decisions_from_dir
+from whypart_core.decisions.format import DECISIONS_DIR
+from whypart_core.importer.propose import PROPOSED_DIR
+from whypart_core.models.reasoning import Severity
+from whypart_core.reasoning.dismissals import pair_fingerprint, pair_key
+from whypart_core.reasoning.verdicts import StoredVerdict, load_verdicts, write_verdicts
 
 JUDGED_AT = datetime(2026, 10, 4, 12, 0, 0, tzinfo=UTC)
 

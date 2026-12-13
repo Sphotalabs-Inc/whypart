@@ -1,7 +1,7 @@
 """Install-anywhere contract: cwd is the ledger root, and `init` emits a runnable MCP command.
 
-These guard the tool-install path (`uv tool install … reasonledger`), where the CLI is
-invoked from an application repo with no `--root` and no ReasonLedger checkout in sight.
+These guard the tool-install path (`uv tool install … whypart`), where the CLI is
+invoked from an application repo with no `--root` and no whypart checkout in sight.
 """
 
 from __future__ import annotations
@@ -12,12 +12,12 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.init_cmd import run_init
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_cli.parser import build_parser
+from whypart_cli.init_cmd import run_init
+from whypart_cli.main import EXIT_PASS, main
+from whypart_cli.parser import build_parser
 
-REASONLEDGER_ROOT = Path(__file__).resolve().parents[3]
-FIXTURE = REASONLEDGER_ROOT / "fixtures" / "golden" / "import" / "extractor_replay.json"
+WHYPART_ROOT = Path(__file__).resolve().parents[3]
+FIXTURE = WHYPART_ROOT / "fixtures" / "golden" / "import" / "extractor_replay.json"
 
 # The replay fixture is keyed by source document, so the app repo has to hold the doc
 # the recorded extraction came from — otherwise the scan finds nothing to replay against.
@@ -59,7 +59,7 @@ def test_full_loop_from_cwd_without_root_flag(
 
     assert main(["init"]) == EXIT_PASS
     capsys.readouterr()
-    assert (app / ".reasonledger" / "decisions").is_dir()
+    assert (app / ".whypart" / "decisions").is_dir()
 
     assert (
         main(["import", "--extracted-by", "fixture/test", "--fixture", str(FIXTURE)]) == EXIT_PASS
@@ -106,21 +106,21 @@ def test_cwd_root_never_reads_a_sibling_repo(
 def test_init_mcp_snippet_runs_the_installed_executable(
     tmp_path: Path, launch_as: Callable[[Path, Path | None], None]
 ) -> None:
-    installed = tmp_path / "bin" / "reasonledger"
+    installed = tmp_path / "bin" / "whypart"
     launch_as(installed, installed)
     app = tmp_path / "app"
     run_init(root=app, scan=False)
-    entry = json.loads((app / ".mcp.json").read_text("utf-8"))["mcpServers"]["reasonledger"]
-    assert entry["command"] == "reasonledger"
+    entry = json.loads((app / ".mcp.json").read_text("utf-8"))["mcpServers"]["whypart"]
+    assert entry["command"] == "whypart"
     assert entry["args"] == ["mcp", "--repo-root", str(app.resolve())]
 
 
 @pytest.mark.phase_3
 def test_init_mcp_snippet_uses_project_not_directory(tmp_path: Path) -> None:
     """`--directory` moves cwd to the checkout; `--project` leaves it where the user is."""
-    run_init(root=tmp_path, reasonledger_root=REASONLEDGER_ROOT, scan=False)
-    entry = json.loads((tmp_path / ".mcp.json").read_text("utf-8"))["mcpServers"]["reasonledger"]
+    run_init(root=tmp_path, whypart_root=WHYPART_ROOT, scan=False)
+    entry = json.loads((tmp_path / ".mcp.json").read_text("utf-8"))["mcpServers"]["whypart"]
     assert entry["command"] == "uv"
     assert "--directory" not in entry["args"]
-    assert entry["args"][:3] == ["run", "--project", str(REASONLEDGER_ROOT.resolve())]
+    assert entry["args"][:3] == ["run", "--project", str(WHYPART_ROOT.resolve())]
     assert entry["args"][-2:] == ["--repo-root", str(tmp_path.resolve())]

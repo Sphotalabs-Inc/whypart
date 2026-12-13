@@ -8,27 +8,27 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
-from reasonledger_core.importer.config import ExtractorConfig, ExtractorProvider
-from reasonledger_core.importer.llm import InvalidResponse, LlmError
-from reasonledger_core.models.decision import (
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
+from whypart_core.importer.config import ExtractorConfig, ExtractorProvider
+from whypart_core.importer.llm import InvalidResponse, LlmError
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.models.reasoning import Relation, Severity
-from reasonledger_core.reasoning import DeterministicEmbedder
-from reasonledger_core.reasoning.dismissals import add_dismissal, pair_fingerprint, pair_key
-from reasonledger_core.reasoning.judge import (
+from whypart_core.models.reasoning import Relation, Severity
+from whypart_core.reasoning import DeterministicEmbedder
+from whypart_core.reasoning.dismissals import add_dismissal, pair_fingerprint, pair_key
+from whypart_core.reasoning.judge import (
     JUDGE_TASK,
     build_judge_prompt,
     build_model_judge,
     judge_pending,
     pending_pairs,
 )
-from reasonledger_core.reasoning.verdicts import VERDICTS_PATH, load_verdicts
+from whypart_core.reasoning.verdicts import VERDICTS_PATH, load_verdicts
 
 WHEN = datetime(2026, 10, 4, 12, 0, 0, tzinfo=UTC)
 CONFLICT = {

@@ -10,10 +10,10 @@ from pathlib import Path
 from urllib.parse import quote
 
 import pytest
-from reasonledger_cli.ui_html import assets_dir
-from reasonledger_core.models.decision import DecisionStatus
 from test_ui_server import _UiServer
 from why_helpers import HUNTER, HUNTER_LOCUS, decide, write_source
+from whypart_cli.ui_html import assets_dir
+from whypart_core.models.decision import DecisionStatus
 
 NODE = shutil.which("node")
 HARNESS = """
@@ -72,7 +72,7 @@ def test_ui_why_near_miss_lists_anchors(server: _UiServer) -> None:
     html = _render(_ask(server, f"{HUNTER}:1"), ledger_size=2)
     assert "No decision covers" in html and "line 1" in html
     assert "dec_hunt01" in html and "15-19" in html
-    assert f"reasonledger why {HUNTER}:15" in html
+    assert f"whypart why {HUNTER}:15" in html
     assert "dec_gone01" not in html and "1 retired" in html
     assert "No decision is recorded for this file" not in html
 

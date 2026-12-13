@@ -6,9 +6,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions.lifecycle import retire_decision
-from reasonledger_mcp.server import create_mcp_server
-from reasonledger_mcp.tools import call_decisions_for, call_record_decision
+from whypart_core.decisions.lifecycle import retire_decision
+from whypart_mcp.server import create_mcp_server
+from whypart_mcp.tools import call_decisions_for, call_record_decision
 
 
 def _record(root: Path, decision_id: str, justifies: list[str]) -> None:

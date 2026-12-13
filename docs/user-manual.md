@@ -1,4 +1,4 @@
-# ReasonLedger — User Manual
+# whypart — User Manual
 
 **Never lose the why behind a line, function, or file of AI-written code.** Your coding agent records each real
 design choice as a small markdown file in your repo. You review it. Months later you point at
@@ -14,32 +14,36 @@ This manual gets you from nothing to a working loop in about ten minutes. Deeper
 
 - **Records decisions.** While coding, your agent writes down what was being decided, what it
   chose, what it rejected, and which code the choice explains.
-- **Keeps them in git.** One markdown file per decision in `.reasonledger/decisions/`. No
+- **Keeps them in git.** One markdown file per decision in `.whypart/decisions/`. No
   database, no server, no account. `cat` and `git log` work.
 - **Waits for you.** A decision an agent records is `pending` until a person approves it.
-- **Answers "why".** `reasonledger why path/to/file.py:42` returns the decision behind that line, and `why` also
+- **Answers "why".** `whypart why path/to/file.py:42` returns the decision behind that line, and `why` also
   takes a function (`file.py::name`) or a whole file.
 - **Flags contradictions.** Two decisions that answer the same question differently can be
   surfaced as a conflict (optional, §5.2).
 
 Nothing runs in the background and nothing leaves your machine unless you configure a model
-and allow it (§7). Your application code is never modified.
+and allow it (§7).
+
+**whypart records reasoning; it never touches your code.** Approving, retiring or
+superseding a decision updates that decision's file and nothing else. It does not change, merge,
+revert or block any source file. Think `git blame`, not `git revert` (§4.3 spells out each verdict).
 
 ---
 
 ## 2. Install (once per machine)
 
 You need Python 3.12+, [uv](https://docs.astral.sh/uv/) and git. There is nothing to install
-first: `uvx` fetches ReasonLedger from PyPI the first time you run it (§3). To keep it on your
+first: `uvx` fetches whypart from PyPI the first time you run it (§3). To keep it on your
 `PATH` instead:
 
 ```bash
-uv tool install reasonledger
+uv tool install whypart
 ```
 
-This puts `reasonledger` and `rl` (a shorter alias) on your `PATH`; the MCP server is `reasonledger mcp`. Check
-with `reasonledger --version`. If the command is not found, run `uv tool update-shell` and open
-a new terminal. Working on ReasonLedger itself, or installing from a checkout? See the
+This puts `whypart` on your `PATH`; the MCP server is `whypart mcp`. Check
+with `whypart --version`. If the command is not found, run `uv tool update-shell` and open
+a new terminal. Working on whypart itself, or installing from a checkout? See the
 contributors section of [`install.md`](install.md). It runs on macOS, Linux and Windows.
 
 ---
@@ -48,24 +52,24 @@ contributors section of [`install.md`](install.md). It runs on macOS, Linux and 
 
 ```bash
 cd /path/to/your-app
-uvx reasonledger init        # or just `reasonledger init` if you installed it
+uvx whypart init        # or just `whypart init` if you installed it
 ```
 
-`init` creates `.reasonledger/` and, for each agent, writes the MCP config **and** the rule
+`init` creates `.whypart/` and, for each agent, writes the MCP config **and** the rule
 that tells the agent to use it. There is nothing to paste:
 
 | Agent | MCP config | Rule |
 |---|---|---|
 | Claude Code | `.mcp.json` | `CLAUDE.md` |
-| Cursor | `.cursor/mcp.json` | `.cursor/rules/reasonledger.mdc` |
+| Cursor | `.cursor/mcp.json` | `.cursor/rules/whypart.mdc` |
 | VS Code (Copilot agent mode) | `.vscode/mcp.json` | `.github/copilot-instructions.md` |
 | Any agent that reads it | — | `AGENTS.md` |
 
 The MCP configs hold a path specific to your machine, so they are git-ignored and never
 overwritten if you already have one (`init` prints the entry to merge instead). The rule files
 are meant to be committed. In a file you share (`CLAUDE.md`, `AGENTS.md`,
-`copilot-instructions.md`) the rule sits between `<!-- reasonledger:begin -->` and
-`<!-- reasonledger:end -->`; `init` replaces that block in place and never touches a line
+`copilot-instructions.md`) the rule sits between `<!-- whypart:begin -->` and
+`<!-- whypart:end -->`; `init` replaces that block in place and never touches a line
 outside it. Running `init` again changes nothing.
 
 `--agents claude-code,cursor,vscode` names the agents (default: the ones `init` finds in the repo or
@@ -75,6 +79,41 @@ are not written to; `init` prints where theirs goes.
 
 Then **restart your agent** so it picks up the MCP server. Claude Code asks you to approve the
 project server the first time.
+
+### 3.1 Your first ten minutes
+
+The quickest way to see the whole loop is to make one real decision and follow it through.
+
+1. **Give your agent a small task that involves a real choice.** Naming whypart in the
+   prompt makes the first run certain; the rule `init` wrote already asks the agent to record
+   real choices on its own.
+
+   ```text
+   Add retry handling to the webhook sender in src/payments. Choose a backoff strategy and
+   record the decision with whypart.
+   ```
+
+2. **See what it recorded.**
+
+   ```bash
+   whypart status      # one decision should be waiting for you
+   ```
+
+3. **Review it.** Run `whypart ui`, open the **Review** tab and press **Review** on the
+   decision. You see the whole record: the question, the choice, the alternatives it rejected,
+   and the code it explains. Press **Approve reasoning** if you agree. This writes your name and
+   the time into the decision file under `.whypart/decisions/`. Your code is not touched.
+4. **Ask why.** Pick a line the agent wrote:
+
+   ```bash
+   whypart why src/payments/retry.ts:4
+   ```
+
+5. **Commit the decision file with the code it explains,** in the same pull request.
+
+If `status` shows nothing, the agent did not record. Check that you restarted it and approved
+the project server (§3), then ask it directly to record the decision it just made. An agent that
+records nothing is worth reporting: that is the most useful thing to learn from a trial (§10).
 
 ---
 
@@ -102,7 +141,7 @@ record_decision(
 )
 ```
 
-That writes `.reasonledger/decisions/dec_dhzm4x.md` (the id is generated):
+That writes `.whypart/decisions/dec_dhzm4x.md` (the id is generated):
 
 ```markdown
 ---
@@ -133,34 +172,67 @@ Three fields are worth knowing:
 ### 4.2 You review it
 
 ```bash
-reasonledger status                          # lists what is waiting for a verdict
-reasonledger approve dec_dhzm4x              # add --as modified or --as rejected if that is the honest verdict
+whypart status                          # lists what is waiting for a verdict
+whypart approve dec_dhzm4x              # add --as modified or --as rejected if that is the honest verdict
 ```
 
-Or run `reasonledger ui`, press **Review** on the decision and approve from the dialog, which
-shows the whole record first (§6). Commit the decision file in the same PR as the code it explains.
+Or run `whypart ui`, press **Review** on the decision and choose **Approve reasoning** in
+the dialog, which shows the whole record first (§6). Commit the decision file in the same PR as the code it explains.
 
 **Who you are.** Nothing asks for your name. An approval is recorded under the `user.name` git
 has for this checkout, the same name your commit of the decision file carries, along with the
 time. The browser cannot send a different name; with no `user.name` set the UI refuses and tells
 you to run `git config user.name "Your Name"`. On the command line `--by <name>` overrides it.
 
-### 4.3 When a decision stops applying
+### 4.3 What your verdicts do, and when a decision stops applying
+
+Every verdict is about the *reasoning*, not the code. This is what each one writes, and what it
+leaves alone:
+
+| You do this | The decision file gets | Your source code |
+|---|---|---|
+| **Approve** (`whypart approve`, or **Approve reasoning** in the UI) | `oversight: reviewed`, your name and the time. `--as modified` or `--as rejected` records the other honest verdicts. | Unchanged |
+| **Retire** (`whypart retire`, or **No longer applies** in the UI) | `status: retired`, who, when and your reason | Unchanged |
+| **Supersede** (agent records a replacement, or `whypart supersede`) | `status: superseded`, pointing at the decision that stands | Unchanged |
+
+**Why bother, if nothing changes in the code?** Because the record is what `why` reads, and what
+the next person or agent trusts. Until you approve, a decision is the agent's claim and is
+labelled pending; once you approve, `why` shows who vouched for it and when. When code is removed
+or a choice is reversed, retiring or superseding the decision stops anyone following reasoning
+that no longer holds: the decision stays as history, but drops out of conflicts, coverage and
+the waiting list, and `why` labels it.
+
+**What retiring leaves behind.** Before you confirm **No longer applies**, the dialog lists the
+places the decision explained that would have no other decision in force behind them, and the
+places other decisions still explain. `whypart retire` prints the same list afterwards:
+
+```text
+dec_dhzm4x: retired by sam (The cache layer was removed)
+Your code was not changed. These places now have no decision in force explaining them:
+  src/payments/retry.ts:1-6
+```
+
+Use that list as your to-do: record a replacement decision, or leave the code as it is. A place
+whose file no longer exists is not listed; there is nothing left to explain.
+
+**If retiring a decision means the code should change too,** change the code yourself (or ask
+your agent to) and commit both together. whypart will not do it for you, by design: it is
+the record of why, so it can still tell you why after the code has moved on.
 
 An approved decision is not approved forever. Two ways take one out of force, and both keep the
 record and its original approval as history:
 
 ```bash
-reasonledger retire dec_dhzm4x --reason "The cache layer was removed"   # nothing replaces it
+whypart retire dec_dhzm4x --reason "The cache layer was removed"   # nothing replaces it
 ```
 
-- **Retire** (the command above, or **Retire** on the card in the UI): status becomes `retired`,
+- **Retire** (the command above, or **No longer applies** on the card in the UI): status becomes `retired`,
   with who, when and the reason you must give.
 - **Supersede**: have the agent record the replacement with `supersedes: dec_dhzm4x`. The old
   record becomes `superseded` and points at its successor.
 - **Choose between two that clash**: when both decisions already exist, run
-  `reasonledger supersede dec_dhzm4x --successor dec_9k2m1p --reason "Covers both cases"`, or
-  click **Keep** on the one that stands in the conflict on the Review tab. The other becomes
+  `whypart supersede dec_dhzm4x --successor dec_9k2m1p --reason "Covers both cases"`, or
+  click **Keep** on the one that stands in the conflict on the Conflicts tab. The other becomes
   `superseded` with who chose, when and the reason; the one that stands is not changed.
 
 Retired and superseded decisions stay visible, labelled, and drop out of conflicts, coverage and
@@ -171,9 +243,9 @@ the waiting list.
 `why` works on a file, a line, or a function:
 
 ```bash
-reasonledger why src/payments/retry.ts             # the whole file
-reasonledger why src/payments/retry.ts:4           # one line
-reasonledger why src/payments/retry.ts::withRetry  # one function
+whypart why src/payments/retry.ts             # the whole file
+whypart why src/payments/retry.ts:4           # one line
+whypart why src/payments/retry.ts::withRetry  # one function
 ```
 
 ```text
@@ -185,11 +257,11 @@ dec_dhzm4x
 Add `--json` for scripting. If nothing explains the line yet, `why` says so and exits `0`, so
 it is safe to run speculatively.
 
-**Anchors survive edits.** When a decision is recorded, ReasonLedger stores a short hash of the
+**Anchors survive edits.** When a decision is recorded, whypart stores a short hash of the
 lines it pointed at (never the code itself). Insert 20 lines above them and `why` on the new
 line still finds the decision, labelled *anchor moved*. If the code was rewritten, or two
 identical copies exist, the decision still matches the file and is labelled *anchor lost*.
-`reasonledger status` and the UI list moved and lost anchors beside orphaned ones. Reading
+`whypart status` and the UI list moved and lost anchors beside orphaned ones. Reading
 never rewrites a decision file. Symbols (`path::name`) work for Python, TypeScript and
 JavaScript; other languages use fingerprinted line ranges.
 
@@ -206,14 +278,14 @@ reads them with a model you choose and stages **proposals**; nothing reaches the
 you confirm.
 
 ```bash
-reasonledger config --provider anthropic --model claude-sonnet-5 --api-key-env ANTHROPIC_API_KEY
-reasonledger import --extracted-by anthropic/claude-sonnet-5
-reasonledger status
-reasonledger confirm --all --confirmed-by sam
+whypart config --provider anthropic --model claude-sonnet-5 --api-key-env ANTHROPIC_API_KEY
+whypart import --extracted-by anthropic/claude-sonnet-5
+whypart status
+whypart confirm --all --confirmed-by sam
 ```
 
 Only the *name* of the environment variable is stored, never the key. A local model (Ollama or
-similar) works too and keeps everything on your machine. Later, `reasonledger catchup` imports
+similar) works too and keeps everything on your machine. Later, `whypart catchup` imports
 only what changed since the last run (`--dry-run` shows the delta without calling a model).
 
 ### 5.2 Check for contradictions
@@ -226,8 +298,8 @@ Similar wording is not a contradiction, so this takes two steps:
    answers that cannot both hold. Only those are called **conflicts**.
 
 ```bash
-reasonledger judge --dry-run     # how many pairs would be judged; no model call
-reasonledger judge               # verdicts land in .reasonledger/verdicts.yml
+whypart judge --dry-run     # how many pairs would be judged; no model call
+whypart judge               # verdicts land in .whypart/verdicts.yml
 ```
 
 No model configured? Ask your coding agent to call the MCP tool `get_judging_task` and answer
@@ -237,40 +309,92 @@ and CI reuse it.
 If a flagged pair is a false alarm, dismiss it once for the whole team:
 
 ```bash
-reasonledger dismiss dec_abc123 dec_def456 --reason "different subsystems, coincidental wording"
+whypart dismiss dec_abc123 dec_def456 --reason "different subsystems, coincidental wording"
 ```
 
 Editing either decision re-opens the pair, so a dismissal cannot hide a contradiction that
 appears later. To fail a pull request on a judged conflict, add
-`reasonledger check --decisions --base origin/main` to CI.
+`whypart check --decisions --base origin/main` to CI.
 
 ### 5.3 Map decisions to modules
 
 ```bash
-reasonledger map --scan          # no model, nothing sent
+whypart map --scan          # no model, nothing sent
 ```
 
-This proposes a module map from the structure of your repo into `.reasonledger/modules.yml`. Once you
+This proposes a module map from the structure of your repo into `.whypart/modules.yml`. Once you
 confirm modules, the UI shows which decisions cover each module and which modules have none.
+
+**What the map is for.** `why` starts from a line and finds its decision. The map answers the
+opposite question: *which parts of my app have recorded reasoning, and which have none?*
+
+- Each **tile** is a module, a part of your code. Its **bar** shows how many of its files a
+  decision explains.
+- **Open a tile** to see the decisions behind that module. A decision that touches several
+  modules is listed in each tile, and counted once in the total.
+- A tile with an empty bar is code nobody has explained yet: a good place to look before a
+  refactor, or to check that an agent's new work was recorded.
+- **Edit map** moves files between modules and places decisions. It edits
+  `.whypart/modules.yml` only, never your code.
 Your agent can build a better map with the MCP tools `get_mapping_task` and
 `submit_module_map`.
+
+### 5.4 Fix the map when the first guess is wrong
+
+`map --scan` reads folders, file names and git history, so it guesses. It may give one feature
+two modules because it lives in two folders, or leave a file in the wrong one. Nothing counts
+until you confirm it, and you can change anything. In the UI, open **Map**, then **Edit map**:
+
+1. **Confirm or reject proposals.** The **Inbox** lists each proposed module, most trusted first.
+   **Confirm** accepts it. **Reject** drops it, and it stays dropped when the map is rebuilt.
+   **Skip for now** leaves it for later.
+2. **Merge two modules that are really one.** Open the one to fold away (say `billing`), choose
+   **Merge into…**, type the module that stays (`payments`) and press **Merge**. Its files and
+   decisions move with it.
+3. **Rename** a module from the same screen.
+4. **Move files.** Open the module they are in, tick the files, type the module to move them to
+   and press **Move**. Before you do, it tells you how many files move and which decisions change
+   module. **New module from selection** starts a module from the ticked files.
+5. Every change shows an **Undo** link until you do something else.
+
+All of this edits `.whypart/modules.yml` and nothing else: your code is never touched.
+Files you place by hand stay where you put them when you run `map --scan` again. Commit
+`modules.yml` so your team shares one map.
+
+The same from a terminal:
+
+```bash
+whypart modules                                  # confirmed, proposed, buckets
+whypart modules confirm api payments reports     # accept proposals
+whypart modules merge payments billing           # keep payments, fold billing into it
+whypart modules label src/api/webhookRoutes.ts payments   # move a file
+whypart modules rename payments "Payments and billing"
+whypart modules reject reports --reason "not a feature"
+whypart modules place dec_abc123 payments        # file a decision whose code anchor is gone
+```
 
 ---
 
 ## 6. The review UI
 
 ```bash
-reasonledger ui      # serves on 127.0.0.1 until you press Ctrl+C
+whypart ui      # serves on 127.0.0.1 until you press Ctrl+C
 ```
 
 | Tab | Shows | Fills in when |
 |---|---|---|
+| **Overview** | How many decisions are judged and pending, whose idea each was, coverage by module, and a box to ask why about a file or line | Any time |
 | **Review** | A getting-started checklist, then proposals and decisions waiting for you | Your agent records a decision, or you `import` |
-| **Map** | Your modules and the decisions that cover them | A map exists (§5.3) |
-| **Organize** | A workbench to move files between modules and place decisions | A map exists (§5.3) |
+| **Conflicts** | Pairs of decisions that may disagree, and your verdicts on them | Related decisions exist (§5.2) |
+| **Ask** | Search for a decision, or browse them by folder; the place to choose **No longer applies** | Any time |
+| **Map** | Your modules and the decisions that cover them. **Edit map** switches this tab to a workbench: confirm, merge and rename modules, move files, place decisions (§5.4) | A map exists (§5.3) |
 | **Settings** | The model for `import` and `judge`, and what may be sent to it | Any time; the default is no model |
 
 An empty tab means nothing has been recorded yet, not that something is broken.
+
+The page checks every few seconds whether your agent, git or the command line changed the
+ledger, and redraws when it did. It waits while a dialog is open, you are typing, or you are
+editing the map. **↻ Refresh** forces a redraw.
 
 ---
 
@@ -287,8 +411,8 @@ data, per repo:
 | `repo_text` | `import`, `catchup` | Your docs, and your commit messages with their bodies; never diffs or authors |
 
 The first time a command needs a kind you have not allowed, it shows what it would send and
-asks. In CI it refuses instead. Manage this with `reasonledger consent` or in **Settings**. The
-choice is stored in your user config, not in the repo. `reasonledger consent --preview repo_text`
+asks. In CI it refuses instead. Manage this with `whypart consent` or in **Settings**. The
+choice is stored in your user config, not in the repo. `whypart consent --preview repo_text`
 prints how many docs and commit messages would go, which are held back, and one message exactly
 as it is sent.
 
@@ -302,7 +426,7 @@ your API key only ever goes to the address you configured.
 Embeddings are always computed on your machine; decision text is never sent anywhere to embed it.
 
 **What is and is not checked.** Decision text is free text that people and agents write, and
-`repo_text` is your docs and commit messages as they are. ReasonLedger checks both for common
+`repo_text` is your docs and commit messages as they are. whypart checks both for common
 patterns only (email addresses, phone numbers, US SSNs, card-like numbers, private-key headers
 and a few API key shapes such as `sk-`, `AKIA` and `ghp_`). A decision record that matches is
 refused. A doc or commit message that matches is held back whole before anything goes to a model
@@ -313,7 +437,7 @@ out of decision text and out of the docs you import, and treat what you allow in
 as including whatever those fields contain. A doc that is a symlink to a file outside the repo is
 never read.
 
-If your coding agent does the judging or mapping over MCP, ReasonLedger itself sends nothing;
+If your coding agent does the judging or mapping over MCP, whypart itself sends nothing;
 the agent sees only what it can already see in your repo.
 
 ---
@@ -322,31 +446,124 @@ the agent sees only what it can already see in your repo.
 
 | Command | Does |
 |---|---|
-| `reasonledger init` | Set up `.reasonledger/` and the MCP config in a repo |
-| `reasonledger ui` | Review in the browser |
-| `reasonledger status` | What is waiting, stale, related or in conflict |
-| `reasonledger approve <id>` | Give a pending decision a verdict, as your git identity |
-| `reasonledger retire <id> --reason <why>` | Take a decision that no longer applies out of force |
-| `reasonledger supersede <id> --successor <id> --reason <why>` | Settle two decisions that clash: the first is kept as history and points at the one that stands |
-| `reasonledger why <path[:line\|::function]>` | Which decision explains this line, function, or file |
-| `reasonledger import` / `catchup` | Propose decisions from docs and commits |
-| `reasonledger confirm` / `reject` | Accept or drop a proposal |
-| `reasonledger judge` / `dismiss` | Judge related pairs; mark a false alarm |
-| `reasonledger map --scan` | Propose the module map without a model |
-| `reasonledger consent` | Show or change what may be sent to a model |
+| `whypart init` | Set up `.whypart/` and the MCP config in a repo |
+| `whypart ui` | Review in the browser |
+| `whypart status` | What is waiting, stale, related or in conflict |
+| `whypart approve <id>` | Give a pending decision a verdict, as your git identity |
+| `whypart retire <id> --reason <why>` | Take a decision that no longer applies out of force |
+| `whypart supersede <id> --successor <id> --reason <why>` | Settle two decisions that clash: the first is kept as history and points at the one that stands |
+| `whypart why <path[:line\|::function]>` | Which decision explains this line, function, or file |
+| `whypart import` / `catchup` | Propose decisions from docs and commits |
+| `whypart confirm` / `reject` | Accept or drop a proposal |
+| `whypart judge` / `dismiss` | Judge related pairs; mark a false alarm |
+| `whypart map --scan` | Propose the module map without a model |
+| `whypart modules` | Confirm, rename, merge or reject modules and move files between them (§5.4) |
+| `whypart consent` | Show or change what may be sent to a model |
 
-`reasonledger <command> --help` lists every flag. The policy gate (`check --policy`), the
+`whypart <command> --help` lists every flag. The policy gate (`check --policy`), the
 HTML snapshot and the rest are in [`product-guide.md`](product-guide.md).
 
 ---
 
-## 9. If you are trying this for someone
+## 9. Use cases
+
+### 9.1 "Why is this here?" before you change it
+
+You are about to simplify `withRetry`. Ask first:
+
+```bash
+whypart why src/payments/retry.ts::withRetry
+```
+
+You get the choice, the alternatives that were rejected and why, and who approved it. If the
+reason still holds, you have saved yourself from re-trying a rejected idea. If it no longer
+holds, you know exactly what changed.
+
+### 9.2 Reviewing an agent's pull request
+
+The agent's pull request carries decision files next to the code. As reviewer you read the
+reasoning before the diff:
+
+```bash
+whypart status        # what is waiting for a verdict
+whypart ui            # Review tab: read each record, then Approve reasoning
+```
+
+Your approval is written into the decision file, so it ships with the code in the same PR.
+
+### 9.3 Keeping an agent from re-deciding settled questions
+
+Before it chooses, the agent asks `query_decisions` whether the question was already decided,
+and `decisions_for` for the file it is about to edit (§4.1). If a decision covers it, the agent
+follows it, or records a new decision that supersedes the old one with a reason. Either way the
+change of mind is on the record instead of silently drifting.
+
+### 9.4 A feature is removed
+
+The code is gone, but its decisions are still in the ledger. `status` and the UI list them as
+orphaned. Close them out with the reason:
+
+```bash
+whypart status
+whypart retire dec_dhzm4x --reason "The cache layer was removed"
+```
+
+The record stays as history, so `why` can still explain what the old code was for.
+
+### 9.5 Two decisions disagree
+
+Run the judge (it needs a configured model, or your coding agent over MCP, §5.2), then settle
+each conflict it finds:
+
+```bash
+whypart judge
+whypart supersede dec_dhzm4x --successor dec_9k2m1p --reason "Covers both cases"
+```
+
+Or press **Keep** on the one that stands, in the Conflicts tab. To fail a pull request on a
+judged conflict, add `whypart check --decisions --base origin/main` to CI (§5.2).
+
+### 9.6 Finding the parts of your app nobody has explained
+
+```bash
+whypart map --scan
+whypart ui            # Map tab: tiles with an empty bar have no recorded reasoning
+```
+
+Use it before a refactor, or after an agent session, to see where reasoning is thin (§5.3).
+
+If the tiles look wrong, fix the map first (§9.8).
+
+### 9.7 Backfilling a repo that already has history
+
+Your decisions may already be written down in `CLAUDE.md`, `docs/` or commit messages. Stage
+them as proposals and confirm what is right (§5.1). Nothing reaches the ledger until you do.
+
+### 9.8 The first map is not quite right
+
+The scan proposed `payments` and `billing` as two modules, but they are one feature, and a
+webhook route under `api/` really belongs with payments. Confirm what is right, then fix the rest:
+
+```bash
+whypart map --scan
+whypart modules confirm api payments reports
+whypart modules merge payments billing
+whypart modules label src/api/webhookRoutes.ts payments
+whypart ui            # Map: the tiles now show where the reasoning actually is
+```
+
+The same steps are in **Map → Edit map** (§5.4). Your code is not touched: only
+`.whypart/modules.yml` changes, so commit it and your team shares the corrected map.
+
+---
+
+## 10. If you are trying this for someone
 
 For your own trial:
 
 The most useful test is on your own repo, during real work:
 
-1. Do §2 and §3, then work with your agent for a session or two.
+1. Do §2 and §3 (the first ten minutes in §3.1 are the fastest start), then work with your agent for a session or two.
 2. Review what it recorded (§4.2).
 3. A few days later, run `why` on a line, function or file the agent wrote.
 

@@ -1,4 +1,4 @@
-"""`reasonledger ui` approves a pending decision — the UI door onto `reasonledger approve`."""
+"""`whypart ui` approves a pending decision — the UI door onto `whypart approve`."""
 
 from __future__ import annotations
 
@@ -7,16 +7,16 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, read_decision_file
-from reasonledger_core.models.decision import (
+from test_ui_server import _UiServer
+from whypart_cli.main import EXIT_PASS, main
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, read_decision_file
+from whypart_core.models.decision import (
     DecisionFrontmatter,
     DecisionOversight,
     DecisionStatus,
 )
-from reasonledger_core.views import LedgerView
-from reasonledger_mcp.tools import call_record_decision
-from test_ui_server import _UiServer
+from whypart_core.views import LedgerView
+from whypart_mcp.tools import call_record_decision
 
 
 @pytest.fixture

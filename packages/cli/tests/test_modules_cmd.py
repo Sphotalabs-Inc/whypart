@@ -1,20 +1,20 @@
-"""Phase 5 — `reasonledger modules`: list, confirm, rename, merge, reject and label."""
+"""Phase 5 — `whypart modules`: list, confirm, rename, merge, reject and label."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import main
-from reasonledger_core.modules import (
+from test_ui_organize import _decision
+from whypart_cli.main import main
+from whypart_core.modules import (
     Manifest,
     Module,
     ModuleStatus,
     load_manifest,
     write_manifest,
 )
-from reasonledger_core.modules.models import Confidence
-from test_ui_organize import _decision
+from whypart_core.modules.models import Confidence
 
 
 def _repo(root: Path) -> Path:

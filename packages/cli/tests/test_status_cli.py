@@ -1,4 +1,4 @@
-"""S13: `reasonledger status` and `reject` CLI."""
+"""S13: `whypart status` and `reject` CLI."""
 
 from __future__ import annotations
 
@@ -6,11 +6,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, EXIT_USAGE, main
-from reasonledger_core.decisions.format import DECISIONS_DIR
-from reasonledger_core.importer.extractor import DecisionCandidate
-from reasonledger_core.importer.propose import PROPOSED_DIR, confirm_proposed, propose_decisions
-from reasonledger_core.views import LedgerView
+from whypart_cli.main import EXIT_PASS, EXIT_USAGE, main
+from whypart_core.decisions.format import DECISIONS_DIR
+from whypart_core.importer.extractor import DecisionCandidate
+from whypart_core.importer.propose import PROPOSED_DIR, confirm_proposed, propose_decisions
+from whypart_core.views import LedgerView
 
 EXTRACTED_AT = datetime(2026, 7, 22, 12, 0, 0, tzinfo=UTC)
 
@@ -85,7 +85,7 @@ def test_cli_reject_deletes_only_proposal(
 def test_cli_status_warns_when_embedder_falls_back(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from reasonledger_core.reasoning.conflict_config import ConflictConfig, write_conflict_config
+    from whypart_core.reasoning.conflict_config import ConflictConfig, write_conflict_config
 
     _stage(tmp_path, "docs/a.md#tz", "Timestamp storage timezone policy", "UTC")
     _stage(tmp_path, "docs/b.md#tz", "Timestamp storage timezone policy", "server-local")
@@ -94,7 +94,7 @@ def test_cli_status_warns_when_embedder_falls_back(
     def _missing(**_: object) -> object:
         raise ImportError("No module named 'fastembed'")
 
-    monkeypatch.setattr("reasonledger_core.reasoning.conflict_config.get_embedder", _missing)
+    monkeypatch.setattr("whypart_core.reasoning.conflict_config.get_embedder", _missing)
     assert main(["status", "--root", str(tmp_path)]) == EXIT_PASS
     out = capsys.readouterr().out
     assert "warning: related-decision hints use basic word matching" in out

@@ -9,17 +9,17 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_cli.ui_html import assets_dir
-from reasonledger_core.reasoning.conflict_config import (
+from test_ui_server import _UiServer
+from whypart_cli.main import EXIT_PASS, main
+from whypart_cli.ui_html import assets_dir
+from whypart_core.reasoning.conflict_config import (
     CONFLICT_CONFIG_PATH,
     ConflictConfig,
     load_conflict_config,
     write_conflict_config,
 )
-from test_ui_server import _UiServer
 
-_LOCAL_AVAILABLE = "reasonledger_core.reasoning.conflict_config.local_embedder_available"
+_LOCAL_AVAILABLE = "whypart_core.reasoning.conflict_config.local_embedder_available"
 
 
 @pytest.fixture

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-from reasonledger_mcp.tools import call_get_mapping_task, call_get_modules, call_submit_module_map
+from whypart_mcp.tools import call_get_mapping_task, call_get_modules, call_submit_module_map
 
 
 def _app(root: Path) -> Path:
@@ -64,8 +64,8 @@ async def test_the_server_offers_the_three_mapping_tools(tmp_path: Path) -> None
     root = _app(tmp_path)
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "reasonledger_mcp.server", "--repo-root", str(root)],
-        env={"RL_MCP_REPO_ROOT": str(root)},
+        args=["-m", "whypart_mcp.server", "--repo-root", str(root)],
+        env={"WHYPART_MCP_REPO_ROOT": str(root)},
     )
     async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
         await session.initialize()

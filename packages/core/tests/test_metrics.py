@@ -6,13 +6,13 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_core.decisions.format import (
+from whypart_cli.main import EXIT_PASS, main
+from whypart_core.decisions.format import (
     DECISIONS_DIR,
     decision_filename,
     write_decision_file,
 )
-from reasonledger_core.metrics import (
+from whypart_core.metrics import (
     METRICS_CONFIG_PATH,
     METRICS_PATH,
     MetricEvent,
@@ -22,21 +22,21 @@ from reasonledger_core.metrics import (
     load_metrics,
     metrics_enabled,
 )
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
     DecisionStatus,
 )
-from reasonledger_core.privacy.pii_linter import lint_text
-from reasonledger_core.reasoning.embeddings import DeterministicEmbedder
-from reasonledger_core.views import build_ledger_view
+from whypart_core.privacy.pii_linter import lint_text
+from whypart_core.reasoning.embeddings import DeterministicEmbedder
+from whypart_core.views import build_ledger_view
 
 
 @pytest.mark.phase_3
 def test_metrics_opt_in(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("RL_METRICS", raising=False)
+    monkeypatch.delenv("WHYPART_METRICS", raising=False)
 
     emit(tmp_path, MetricEvent.WHY_INVOKED, match="symbol")
 
@@ -59,7 +59,7 @@ def test_repo_flag_enables_metrics_without_the_env_var(
     nothing there — which reads as "the agent never captures" rather than "the meter
     is off".
     """
-    monkeypatch.delenv("RL_METRICS", raising=False)
+    monkeypatch.delenv("WHYPART_METRICS", raising=False)
     _write_config(tmp_path, "metrics: true\nextractor:\n  provider: disabled\n")
 
     assert metrics_enabled(tmp_path) is True
@@ -71,7 +71,7 @@ def test_repo_flag_enables_metrics_without_the_env_var(
 def test_metrics_stay_off_without_an_explicit_opt_in(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("RL_METRICS", raising=False)
+    monkeypatch.delenv("WHYPART_METRICS", raising=False)
     _write_config(tmp_path, "extractor:\n  provider: disabled\n")
     assert metrics_enabled(tmp_path) is False
 
@@ -90,7 +90,7 @@ def test_status_metrics_says_disabled_rather_than_printing_zeros(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Zeros from a disabled meter are not data, and must not read like data."""
-    monkeypatch.delenv("RL_METRICS", raising=False)
+    monkeypatch.delenv("WHYPART_METRICS", raising=False)
 
     assert main(["status", "--root", str(tmp_path), "--metrics"]) == EXIT_PASS
 
@@ -101,7 +101,7 @@ def test_status_metrics_says_disabled_rather_than_printing_zeros(
 
 @pytest.mark.phase_3
 def test_metrics_log_is_pii_free(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("RL_METRICS", "1")
+    monkeypatch.setenv("WHYPART_METRICS", "1")
     emit(tmp_path, MetricEvent.WHY_INVOKED, match="symbol", email="person@example.com")
 
     line = (tmp_path / METRICS_PATH).read_text("utf-8")
@@ -111,7 +111,7 @@ def test_metrics_log_is_pii_free(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 
 @pytest.mark.phase_3
 def test_metrics_never_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("RL_METRICS", "1")
+    monkeypatch.setenv("WHYPART_METRICS", "1")
     blocked = tmp_path / "blocked"
     blocked.write_text("not a directory", encoding="utf-8")
 
@@ -122,7 +122,7 @@ def test_metrics_never_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
 def test_status_metrics_summarises(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("RL_METRICS", "1")
+    monkeypatch.setenv("WHYPART_METRICS", "1")
     for source in ("harvested", "harvested", "recorded"):
         emit(tmp_path, MetricEvent.DECISION_RECORDED, source=source)
     emit(tmp_path, MetricEvent.WHY_INVOKED, match="symbol")
@@ -155,7 +155,7 @@ def test_surfaced_counts_pairs_not_view_rebuilds(
     conflicts viewed 20 times logged 100 surfacings, a detector dismissed 60% of
     the time would report 3% and pass the noise gate it exists to fail.
     """
-    monkeypatch.setenv("RL_METRICS", "1")
+    monkeypatch.setenv("WHYPART_METRICS", "1")
     for _ in range(20):
         emit_once(
             tmp_path,
@@ -193,7 +193,7 @@ def _write_timezone_decisions(root: Path, choices: Sequence[str]) -> None:
 
 @pytest.mark.phase_4
 def test_malformed_pair_is_dropped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("RL_METRICS", "1")
+    monkeypatch.setenv("WHYPART_METRICS", "1")
     emit(tmp_path, MetricEvent.CONFLICT_DISMISSED, pair="not-a-pair; rm -rf /")
     assert "pair" not in load_metrics(tmp_path)[0]
 
@@ -209,7 +209,7 @@ def test_reading_metrics_does_not_write_metrics(
     changing the thing observed, in the one command whose entire job is to report it
     faithfully.
     """
-    monkeypatch.setenv("RL_METRICS", "1")
+    monkeypatch.setenv("WHYPART_METRICS", "1")
     # Two decisions that genuinely conflict, so a view build would have something to
     # surface — without them this test would pass against the bug it guards.
     _write_timezone_decisions(tmp_path, ["UTC", "server-local"])
@@ -255,7 +255,7 @@ def test_emit_once_many_reads_the_log_once_however_many_pairs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Scanning per pair made a view build quadratic: 500 decisions took 13s, not 2s."""
-    monkeypatch.setenv("RL_METRICS", "1")
+    monkeypatch.setenv("WHYPART_METRICS", "1")
     reads = _count_metrics_reads(monkeypatch)
 
     emit_once_many(tmp_path, MetricEvent.CONFLICT_SURFACED, _pairs(50))
@@ -269,7 +269,7 @@ def test_emit_once_many_writes_what_repeated_emit_once_writes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Batching must not change the log: same lines, same order, nothing re-emitted."""
-    monkeypatch.setenv("RL_METRICS", "1")
+    monkeypatch.setenv("WHYPART_METRICS", "1")
     sequential, batched = tmp_path / "sequential", tmp_path / "batched"
     # One pair already on file, one repeated inside the batch, one for another event.
     entries = [*_pairs(3), _pairs(3)[0], ("dec_ccc0::dec_ddd0", {"severity": "low"})]
@@ -290,9 +290,9 @@ def test_emit_once_many_writes_what_repeated_emit_once_writes(
 def test_emit_once_many_does_nothing_when_disabled_or_empty(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("RL_METRICS", raising=False)
+    monkeypatch.delenv("WHYPART_METRICS", raising=False)
     emit_once_many(tmp_path, MetricEvent.CONFLICT_SURFACED, _pairs(3))
-    monkeypatch.setenv("RL_METRICS", "1")
+    monkeypatch.setenv("WHYPART_METRICS", "1")
     reads = _count_metrics_reads(monkeypatch)
     emit_once_many(tmp_path, MetricEvent.CONFLICT_SURFACED, [])
 
@@ -304,7 +304,7 @@ def test_emit_once_many_does_nothing_when_disabled_or_empty(
 def test_view_build_reads_the_metrics_log_once_for_many_surfaced_pairs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("RL_METRICS", "1")
+    monkeypatch.setenv("WHYPART_METRICS", "1")
     _write_timezone_decisions(tmp_path, ["UTC", "server-local", "Pacific time", "Tokyo time"])
     reads = _count_metrics_reads(monkeypatch)
 

@@ -1,4 +1,4 @@
-"""Phase 5 — `reasonledger map`: drift, refusals, dry run and a stubbed end-to-end proposal."""
+"""Phase 5 — `whypart map`: drift, refusals, dry run and a stubbed end-to-end proposal."""
 
 from __future__ import annotations
 
@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 import yaml
-from reasonledger_cli import map_cmd
-from reasonledger_cli.main import main
-from reasonledger_core.importer.config import ExtractorConfig
-from reasonledger_core.modules import Manifest, Module, ModuleStatus, load_manifest, write_manifest
-from reasonledger_core.modules.llm_mapper import LlmMapper
+from whypart_cli import map_cmd
+from whypart_cli.main import main
+from whypart_core.importer.config import ExtractorConfig
+from whypart_core.modules import Manifest, Module, ModuleStatus, load_manifest, write_manifest
+from whypart_core.modules.llm_mapper import LlmMapper
 
 MARKER = "NEVER_SENT_FILE_BODY"
 
@@ -26,7 +26,7 @@ def _app(root: Path) -> Path:
 
 
 def _configure(root: Path, provider: str, url: str | None) -> None:
-    settings = root / ".reasonledger" / "config.yml"
+    settings = root / ".whypart" / "config.yml"
     settings.parent.mkdir(parents=True, exist_ok=True)
     extractor = {"provider": provider, "model": "m", **({"base_url": url} if url else {})}
     settings.write_text(yaml.safe_dump({"extractor": extractor}), encoding="utf-8")
@@ -69,7 +69,7 @@ def test_a_cloud_provider_needs_an_explicit_flag_and_dry_run_sends_nothing(
     assert main(["map", "--root", str(root), "--allow-cloud", "--dry-run"]) == 0
     out = capsys.readouterr().out
     assert "12 file paths" in out and "never file contents" in out and MARKER not in out
-    assert not (root / ".reasonledger" / "modules.yml").exists()
+    assert not (root / ".whypart" / "modules.yml").exists()
 
 
 @pytest.mark.phase_5

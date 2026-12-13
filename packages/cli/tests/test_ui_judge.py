@@ -1,4 +1,4 @@
-"""`reasonledger ui` — "Check for conflicts", with a stand-in judge: no model, no network."""
+"""`whypart ui` — "Check for conflicts", with a stand-in judge: no model, no network."""
 
 from __future__ import annotations
 
@@ -8,14 +8,14 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from reasonledger_cli import ui_judge
-from reasonledger_cli.ui_judge import JudgeSession
-from reasonledger_core.importer.config import ExtractorConfig, ExtractorProvider
-from reasonledger_core.importer.llm import LlmError
-from reasonledger_core.models.decision import DecisionRecord
-from reasonledger_core.models.reasoning import Severity
-from reasonledger_core.reasoning.verdicts import JudgeAnswer, load_verdicts
 from test_ui_server import _UiServer, _write_confirmed
+from whypart_cli import ui_judge
+from whypart_cli.ui_judge import JudgeSession
+from whypart_core.importer.config import ExtractorConfig, ExtractorProvider
+from whypart_core.importer.llm import LlmError
+from whypart_core.models.decision import DecisionRecord
+from whypart_core.models.reasoning import Severity
+from whypart_core.reasoning.verdicts import JudgeAnswer, load_verdicts
 
 ON_MACHINE = ExtractorConfig(
     provider=ExtractorProvider.OPENAI_COMPATIBLE, base_url="http://localhost:11434/v1", model="m"

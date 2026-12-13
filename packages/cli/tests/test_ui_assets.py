@@ -8,10 +8,12 @@ off-box, and an asset that no longer runs.
 from __future__ import annotations
 
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.ui_html import _STATIC_APP_JS, STATIC_NAMES, assets_dir, write_status_html
+from whypart_cli.ui_html import _STATIC_APP_JS, STATIC_NAMES, assets_dir, write_status_html
 
 _SCRIPTS = [
     "agent_card.js",
@@ -219,3 +221,36 @@ def test_review_groups_decisions_by_folder_and_points_at_the_map_tab() -> None:
     source = (assets_dir() / "browse.js").read_text("utf-8")
     assert 'data-open-tab="map"' in source
     assert "topic" not in source.lower()
+
+
+@pytest.mark.phase_3
+def test_every_ui_script_parses() -> None:
+    """A syntax error in any asset blanks the whole page, and no Python test runs the JavaScript.
+
+    An unescaped quote in a copy change did exactly that once. Uses Node when it is installed
+    (the UI itself needs none), and says so when it is not.
+    """
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed; the UI scripts were not syntax-checked")
+    for path in sorted(assets_dir().glob("*.js")):
+        result = subprocess.run(  # noqa: S603 - fixed argv, repo files
+            [node, "--check", str(path)], capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, f"{path.name} does not parse:\n{result.stderr}"
+
+
+@pytest.mark.phase_3
+def test_the_page_handler_leaves_edit_map_buttons_to_the_workbench() -> None:
+    """app.js redraws the whole page after any data-action click it does not know.
+
+    The Edit map workbench has its own data-action buttons (Merge into..., Rename, Move). If
+    the page handler also sees them it redraws, and the merge form or rename box the button
+    just opened disappears. No Python test runs the DOM, so guard the exclusion itself.
+    """
+    page = (assets_dir() / "index.html").read_text("utf-8")
+    app = (assets_dir() / "app.js").read_text("utf-8")
+    assert 'id="organize-pane"' in page
+    assert 'btn.closest("#organize-pane")' in app
+    workbench = (assets_dir() / "organize_ui.js").read_text("utf-8")
+    assert 'data-action="' in workbench

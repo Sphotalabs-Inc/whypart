@@ -9,14 +9,14 @@ from pathlib import Path
 import pytest
 from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
-from reasonledger_core.decisions import (
+from whypart_core.decisions import (
     parse_decision_markdown,
     read_decision_file,
     write_decision_file,
 )
-from reasonledger_core.models.decision import DecisionStatus
-from reasonledger_mcp.server import DIST_NAME, SERVER_NAME, create_mcp_server, main
-from reasonledger_mcp.tools import call_query_decisions, call_record_decision
+from whypart_core.models.decision import DecisionStatus
+from whypart_mcp.server import DIST_NAME, SERVER_NAME, create_mcp_server, main
+from whypart_mcp.tools import call_query_decisions, call_record_decision
 
 CLIENTS = ("claude-code", "cursor", "copilot")
 
@@ -258,8 +258,8 @@ async def test_mcp_stdio_list_and_call_tools(tmp_path: Path) -> None:
 
     server = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "reasonledger_mcp.server", "--repo-root", str(tmp_path)],
-        env={"RL_MCP_REPO_ROOT": str(tmp_path)},
+        args=["-m", "whypart_mcp.server", "--repo-root", str(tmp_path)],
+        env={"WHYPART_MCP_REPO_ROOT": str(tmp_path)},
     )
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         init = await session.initialize()
@@ -291,7 +291,7 @@ async def test_mcp_stdio_list_and_call_tools(tmp_path: Path) -> None:
         text = call.content[0].text  # type: ignore[union-attr]
         payload = json.loads(text)
         assert payload["ok"] is True
-        assert (tmp_path / ".reasonledger" / "decisions" / "dec_stdio1.md").is_file()
+        assert (tmp_path / ".whypart" / "decisions" / "dec_stdio1.md").is_file()
 
         found = await session.call_tool("query_decisions", {"query": "Adopt MCP"})
         queried = json.loads(found.content[0].text)  # type: ignore[union-attr]

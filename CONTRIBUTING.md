@@ -31,7 +31,7 @@ be asked to add the sign-off.
 - Run the checks that CI runs: `ruff`, `mypy` and the phase suites (`./scripts/release_gate.sh`
   runs all of them).
 - If you chose between real alternatives, record the decision (AGENTS.md section 10). This project
-  uses ReasonLedger on itself.
+  uses whypart on itself.
 
 ## Reporting a security problem
 

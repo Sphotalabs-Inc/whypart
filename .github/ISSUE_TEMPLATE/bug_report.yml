@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing ReasonLedger. Please do not paste source code, secrets, API keys or
+        Thanks for testing whypart. Please do not paste source code, secrets, API keys or
         anyone's personal details into this issue; describe the shape of the problem instead.
   - type: textarea
     id: what
@@ -19,13 +19,13 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. uvx reasonledger init
+        1. uvx whypart init
         2. ...
   - type: input
     id: version
     attributes:
       label: Version
-      description: Output of `reasonledger --version` (or `uvx reasonledger --version`).
+      description: Output of `whypart --version` (or `uvx whypart --version`).
     validations:
       required: true
   - type: dropdown

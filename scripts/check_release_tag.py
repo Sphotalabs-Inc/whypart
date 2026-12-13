@@ -70,7 +70,7 @@ def sibling_pins(root: Path = REPO_ROOT) -> list[SiblingPin]:
 def check_pins(version: str, pins: Iterable[SiblingPin]) -> None:
     """Raise TagError unless every sibling requirement is exactly ``==version``.
 
-    A range lets `pip install -U reasonledger` keep an older core or MCP release beside the new
+    A range lets `pip install -U whypart` keep an older core or MCP release beside the new
     CLI, a pairing no release was tested as.
     """
     wanted = f"=={version}"

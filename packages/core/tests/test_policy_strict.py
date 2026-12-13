@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from reasonledger_core.policy.parse import PolicyParseError, parse_policy_yaml
+from whypart_core.policy.parse import PolicyParseError, parse_policy_yaml
 
 CASES = [
     ("top", 'version: "1"\nrules: []\nstrict: true\n', "unknown key 'strict' in the policy"),
@@ -36,6 +36,6 @@ def test_policy_unknown_key_rejected(name: str, raw: str, message: str) -> None:
 
 @pytest.mark.phase_2
 def test_policy_init_stub_loads() -> None:
-    from reasonledger_cli.init_cmd import POLICY_STUB
+    from whypart_cli.init_cmd import POLICY_STUB
 
     assert len(parse_policy_yaml(POLICY_STUB).rules) == 2

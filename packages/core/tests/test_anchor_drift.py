@@ -5,14 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions import load_decisions_from_dir, record_decision_to_path
-from reasonledger_core.decisions.fingerprint import Drift, fingerprint_range, resolve_anchor
-from reasonledger_core.decisions.format import DECISIONS_DIR, write_decision_file
-from reasonledger_core.models.decision import AiTool, RecordDecisionInput
-from reasonledger_core.reasoning import MatchKind, resolve_why
-from reasonledger_core.reasoning.ts_symbols import extract_ts_symbols
-from reasonledger_core.reasoning.why import WhyTarget
-from reasonledger_core.views import build_ledger_view
+from whypart_core.decisions import load_decisions_from_dir, record_decision_to_path
+from whypart_core.decisions.fingerprint import Drift, fingerprint_range, resolve_anchor
+from whypart_core.decisions.format import DECISIONS_DIR, write_decision_file
+from whypart_core.models.decision import AiTool, RecordDecisionInput
+from whypart_core.reasoning import MatchKind, resolve_why
+from whypart_core.reasoning.ts_symbols import extract_ts_symbols
+from whypart_core.reasoning.why import WhyTarget
+from whypart_core.views import build_ledger_view
 
 TS = """import { db } from "./db";
 
@@ -118,8 +118,8 @@ def test_legacy_locus_without_hash_unchanged(tmp_path: Path) -> None:
 
 @pytest.mark.phase_4
 def test_why_never_writes(tmp_path: Path) -> None:
-    from reasonledger_cli.main import main
-    from reasonledger_mcp.tools import call_decisions_for
+    from whypart_cli.main import main
+    from whypart_mcp.tools import call_decisions_for
 
     (tmp_path / "store.ts").write_text(TS, encoding="utf-8")
     _record(tmp_path, "store.ts:3-7")

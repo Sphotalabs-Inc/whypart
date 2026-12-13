@@ -1,4 +1,4 @@
-"""Phase 4 — `reasonledger judge`: configuration errors, dry run, and a judged run."""
+"""Phase 4 — `whypart judge`: configuration errors, dry run, and a judged run."""
 
 from __future__ import annotations
 
@@ -7,23 +7,23 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, EXIT_USAGE, main
-from reasonledger_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
-from reasonledger_core.importer.config import (
+from whypart_cli.main import EXIT_PASS, EXIT_USAGE, main
+from whypart_core.decisions.format import DECISIONS_DIR, decision_filename, write_decision_file
+from whypart_core.importer.config import (
     ExtractorConfig,
     ExtractorProvider,
     write_extractor_config,
 )
-from reasonledger_core.models.decision import (
+from whypart_core.models.decision import (
     AiTool,
     DecisionFrontmatter,
     DecisionOversight,
     DecisionRecord,
 )
-from reasonledger_core.reasoning.dismissals import add_dismissal
-from reasonledger_core.reasoning.judge import ModelJudge, build_model_judge
-from reasonledger_core.reasoning.verdicts import VERDICTS_PATH, load_verdicts
-from reasonledger_core.views import build_ledger_view
+from whypart_core.reasoning.dismissals import add_dismissal
+from whypart_core.reasoning.judge import ModelJudge, build_model_judge
+from whypart_core.reasoning.verdicts import VERDICTS_PATH, load_verdicts
+from whypart_core.views import build_ledger_view
 
 CONFLICT = {
     "same_question": True,
@@ -66,7 +66,7 @@ def test_judge_without_a_model_says_how_to_configure(
 ) -> None:
     _seed(tmp_path)
     assert main(["judge", "--root", str(tmp_path)]) == EXIT_USAGE
-    assert "reasonledger config" in capsys.readouterr().err
+    assert "whypart config" in capsys.readouterr().err
 
 
 @pytest.mark.phase_4
@@ -108,7 +108,7 @@ def test_judged_conflict_reaches_status_and_the_gate(
     def fake_build(config: ExtractorConfig, *, model: str | None = None) -> ModelJudge:
         return build_model_judge(config, model=model, http_post=post)
 
-    monkeypatch.setattr("reasonledger_cli.judge_cmd.build_model_judge", fake_build)
+    monkeypatch.setattr("whypart_cli.judge_cmd.build_model_judge", fake_build)
     # The configured model is off this machine, so nothing is sent until it is allowed.
     assert main(["judge", "--root", str(tmp_path)]) == EXIT_USAGE
     assert main(["consent", "grant", "decision_text", "--root", str(tmp_path)]) == EXIT_PASS

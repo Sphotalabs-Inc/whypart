@@ -1,4 +1,4 @@
-"""P0-3 — `reasonledger init` onboarding and `rl why` hero path."""
+"""P0-3 — `whypart init` onboarding and `whypart why` hero path."""
 
 from __future__ import annotations
 
@@ -6,12 +6,12 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.init_cmd import POLICY_STUB, scaffold_repo
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_core.decisions import record_decision_to_path
-from reasonledger_core.models.decision import AiTool, DecisionOversight, RecordDecisionInput
+from whypart_cli.init_cmd import POLICY_STUB, scaffold_repo
+from whypart_cli.main import EXIT_PASS, main
+from whypart_core.decisions import record_decision_to_path
+from whypart_core.models.decision import AiTool, DecisionOversight, RecordDecisionInput
 
-REASONLEDGER_ROOT = Path(__file__).resolve().parents[3]
+WHYPART_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _seed(root: Path) -> None:
@@ -37,18 +37,18 @@ def test_cli_init_scaffold(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
             "--policy",
             "--root",
             str(tmp_path),
-            "--reasonledger-root",
-            str(REASONLEDGER_ROOT),
+            "--whypart-root",
+            str(WHYPART_ROOT),
         ]
     )
     assert code == EXIT_PASS
     out = capsys.readouterr().out
-    assert (tmp_path / ".reasonledger" / "decisions" / ".gitkeep").is_file()
-    assert (tmp_path / ".reasonledger" / "policy.yml").read_text("utf-8") == POLICY_STUB
+    assert (tmp_path / ".whypart" / "decisions" / ".gitkeep").is_file()
+    assert (tmp_path / ".whypart" / "policy.yml").read_text("utf-8") == POLICY_STUB
     assert "Decision records" in out
     assert (tmp_path / ".mcp.json").is_file() and "Restart" in out
 
-    policy_path = tmp_path / ".reasonledger" / "policy.yml"
+    policy_path = tmp_path / ".whypart" / "policy.yml"
     policy_path.write_text('version: "1"\ncustomized: true\n', encoding="utf-8")
 
     code = main(
@@ -56,15 +56,15 @@ def test_cli_init_scaffold(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
             "init",
             "--root",
             str(tmp_path),
-            "--reasonledger-root",
-            str(REASONLEDGER_ROOT),
+            "--whypart-root",
+            str(WHYPART_ROOT),
         ]
     )
     assert code == EXIT_PASS
     assert policy_path.read_text("utf-8") == 'version: "1"\ncustomized: true\n'
 
     _seed(tmp_path)
-    decision_path = tmp_path / ".reasonledger" / "decisions" / "dec_why001.md"
+    decision_path = tmp_path / ".whypart" / "decisions" / "dec_why001.md"
     assert decision_path.is_file()
     decision_path.write_text(
         decision_path.read_text("utf-8") + "\n<!-- preserved -->\n",
@@ -76,8 +76,8 @@ def test_cli_init_scaffold(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
             "init",
             "--root",
             str(tmp_path),
-            "--reasonledger-root",
-            str(REASONLEDGER_ROOT),
+            "--whypart-root",
+            str(WHYPART_ROOT),
         ]
     )
     assert code == EXIT_PASS
@@ -88,7 +88,7 @@ def test_cli_init_scaffold(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
 def test_cli_init_scaffold_unit(tmp_path: Path) -> None:
     actions = scaffold_repo(root=tmp_path, policy=True)
     assert actions
-    assert (tmp_path / ".reasonledger" / "policy.yml").is_file()
+    assert (tmp_path / ".whypart" / "policy.yml").is_file()
     assert scaffold_repo(root=tmp_path, policy=True) == []
 
 

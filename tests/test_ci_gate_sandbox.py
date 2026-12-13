@@ -12,7 +12,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SANDBOX = REPO_ROOT / "fixtures" / "sandbox" / "pr-workflows"
-ACTION = REPO_ROOT / ".github" / "actions" / "reasonledger-check" / "action.yml"
+ACTION = REPO_ROOT / ".github" / "actions" / "whypart-check" / "action.yml"
 WORKFLOW = SANDBOX / "example-workflow.yml"
 
 
@@ -21,7 +21,7 @@ def _run_check(change_name: str) -> subprocess.CompletedProcess[str]:
         [
             sys.executable,
             "-m",
-            "reasonledger_cli",
+            "whypart_cli",
             "check",
             "--policy",
             str(SANDBOX / "policy.yml"),
@@ -40,10 +40,10 @@ def _run_check(change_name: str) -> subprocess.CompletedProcess[str]:
 def test_action_and_workflow_yaml_are_valid() -> None:
     action = yaml.safe_load(ACTION.read_text("utf-8"))
     workflow = yaml.safe_load(WORKFLOW.read_text("utf-8"))
-    assert action["name"] == "ReasonLedger Check"
-    assert "reasonledger check" in ACTION.read_text("utf-8")
+    assert action["name"] == "whypart Check"
+    assert "whypart check" in ACTION.read_text("utf-8")
     assert "pull_request" in workflow["on"]
-    assert "reasonledger-check" in workflow["jobs"]
+    assert "whypart-check" in workflow["jobs"]
 
 
 @pytest.mark.phase_2

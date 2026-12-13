@@ -6,10 +6,10 @@ import json
 from pathlib import Path
 
 import pytest
-from reasonledger_cli.main import EXIT_PASS, main
-from reasonledger_core.metrics import load_metrics
-from reasonledger_core.models.decision import DecisionStatus
 from why_helpers import HUNTER, HUNTER_LOCUS, decide, write_source
+from whypart_cli.main import EXIT_PASS, main
+from whypart_core.metrics import load_metrics
+from whypart_core.models.decision import DecisionStatus
 
 NEARBY_CAP = 5
 
@@ -30,7 +30,7 @@ def test_why_line_miss_lists_other_anchors_in_file(
     assert "No decision covers line 1" in out
     assert "dec_hunt01" in out and "15-19" in out
     assert "Cache hunter lookups for sixty seconds" in out
-    assert f"reasonledger why {HUNTER}:15" in out
+    assert f"whypart why {HUNTER}:15" in out
     assert "no decision is recorded for this file" not in out.lower()
     assert "no decision justifies this line yet" not in out
 
@@ -46,7 +46,7 @@ def test_why_line_miss_lists_symbol_anchors(
     out = _run(capsys, tmp_path, "src/cache.py:1")
     assert "No decision covers line 1" in out
     assert "dec_sym001" in out and "src/cache.py::lookup" in out
-    assert "reasonledger why src/cache.py::lookup" in out
+    assert "whypart why src/cache.py::lookup" in out
 
 
 @pytest.mark.phase_4
@@ -117,7 +117,7 @@ def test_why_json_nearby_is_additive(tmp_path: Path, capsys: pytest.CaptureFixtu
     entry = miss["nearby"][0]
     assert entry["id"] == "dec_hunt01" and entry["locus"] == HUNTER_LOCUS
     assert entry["status"] == "active" and entry["choice"].startswith("Cache hunter")
-    assert entry["command"] == f"reasonledger why {HUNTER}:15"
+    assert entry["command"] == f"whypart why {HUNTER}:15"
 
     hit = json.loads(_run(capsys, tmp_path, f"{HUNTER}:16", "--json"))
     assert hit["nearby"] == [] and hit["count"] == 1
@@ -146,7 +146,7 @@ def test_why_missing_file_is_an_error_not_a_miss(
 def test_why_near_miss_is_a_separate_metric(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("RL_METRICS", "1")
+    monkeypatch.setenv("WHYPART_METRICS", "1")
     write_source(tmp_path, HUNTER)
     decide(tmp_path, "dec_hunt01", [HUNTER_LOCUS])
     _run(capsys, tmp_path, f"{HUNTER}:1")  # near

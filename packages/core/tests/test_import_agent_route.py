@@ -7,10 +7,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from reasonledger_core.decisions.format import read_decision_file
-from reasonledger_core.importer.agent_route import import_task, submit_candidates
-from reasonledger_core.importer.propose import PROPOSED_DIR
-from reasonledger_core.models.decision import DecisionStatus
+from whypart_core.decisions.format import read_decision_file
+from whypart_core.importer.agent_route import import_task, submit_candidates
+from whypart_core.importer.propose import PROPOSED_DIR
+from whypart_core.models.decision import DecisionStatus
 
 WHEN = datetime(2026, 11, 15, 12, 0, tzinfo=UTC)
 DOC = "docs/adr.md"
@@ -132,4 +132,4 @@ def test_the_last_batch_points_the_user_at_the_review_screen(tmp_path: Path) -> 
     result = submit_candidates(tmp_path, [_candidate()], "cursor/test", extracted_at=WHEN)
 
     assert "1 proposal(s) staged" in result["summary"]
-    assert "reasonledger ui" in result["summary"]
+    assert "whypart ui" in result["summary"]

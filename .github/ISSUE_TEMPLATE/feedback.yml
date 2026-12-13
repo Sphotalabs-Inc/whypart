@@ -17,7 +17,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: Output of `reasonledger --version`.
+      description: Output of `whypart --version`.
   - type: dropdown
     id: agent
     attributes:
