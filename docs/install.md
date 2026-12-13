@@ -3,7 +3,7 @@
 **Audience:** anyone installing whypart for the first time.
 **Companion:** [`product-guide.md`](product-guide.md) (day-to-day use) · [`integration.md`](integration.md) (wiring it into an app repo).
 
-`0.3.0a9` is an alpha. The `uvx` / `uv tool install` lines fetch it from PyPI; every other command on this page was run against a clean clone before it was written down.
+`0.3.0a10` is an alpha. The `uvx` / `uv tool install` lines fetch it from PyPI; every other command on this page was run against a clean clone before it was written down.
 
 ---
 
@@ -70,7 +70,7 @@ whypart --version
 
 Prefer pip? `pip install whypart` works too, ideally inside a virtual environment or with `pipx`; it brings `whypart-core` and `whypart-mcp` with it. Update a tool install with `uv tool upgrade whypart`.
 
-The command is `whypart`; there is no short alias. Every published version is still a pre-release (`0.3.0a9`), and `uvx`, `uv tool install` and `pip install` all pick it up without a flag because no stable release exists to prefer. If one of them skips it anyway (an index or config that excludes pre-releases), add `--prerelease allow` (uv) or `--pre` (pip). whypart runs on macOS, Linux and Windows.
+The command is `whypart`; there is no short alias. Every published version is still a pre-release (`0.3.0a10`), and `uvx`, `uv tool install` and `pip install` all pick it up without a flag because no stable release exists to prefer. If one of them skips it anyway (an index or config that excludes pre-releases), add `--prerelease allow` (uv) or `--pre` (pip). whypart runs on macOS, Linux and Windows.
 
 ## Contributors: install from a checkout
 
