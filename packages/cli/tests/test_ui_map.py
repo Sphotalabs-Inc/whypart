@@ -114,7 +114,7 @@ def test_the_static_export_leaves_the_live_map_out(tmp_path: Path) -> None:
         "map.js",
         "map_page.js",
         "map.css",
-        "RLMap",
+        "WpMap",
         'data-tab="map"',
         "organize",
         "Organize",

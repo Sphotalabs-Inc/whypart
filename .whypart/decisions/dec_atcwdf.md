@@ -14,11 +14,11 @@ justifies:
 - packages/cli/src/whypart_cli/ui_assets/overview.js:37-54
 - packages/cli/src/whypart_cli/ui_assets/app.js:174-177
 anchor_hashes:
-  packages/cli/src/whypart_cli/ui_assets/conflicts.js:50-67: sha256:6b88e30bd77c0f9c
+  packages/cli/src/whypart_cli/ui_assets/conflicts.js:50-67: sha256:cda4d24964bf3474
   packages/cli/src/whypart_cli/ui_assets/conflicts.js:86-95: sha256:220bb1b130a16821
-  packages/cli/src/whypart_cli/ui_assets/conflicts.js:122-180: sha256:febaed2507168d4b
+  packages/cli/src/whypart_cli/ui_assets/conflicts.js:122-180: sha256:fde0a4772f0d55e1
   packages/cli/src/whypart_cli/ui_assets/judge.js:118-126: sha256:629206d4fcd30b58
-  packages/cli/src/whypart_cli/ui_assets/overview.js:37-54: sha256:ae41a8342a51339f
+  packages/cli/src/whypart_cli/ui_assets/overview.js:37-54: sha256:444446755a52f9e9
   packages/cli/src/whypart_cli/ui_assets/app.js:174-177: sha256:0882ec415412e020
 watchers: []
 context: After the five-tab layout (dec_28c3xi), judged conflicts sat at the foot

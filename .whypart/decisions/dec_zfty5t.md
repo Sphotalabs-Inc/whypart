@@ -22,8 +22,8 @@ context: 'Embedding similarity measures shared topic, not contradiction: on a 40
   and where may a model run?'
 choice: Similarity only shortlists each decision's k nearest neighbours by context;
   a model judge on the importer's provider decides same-question-and-incompatible
-  per pair, but only inside the explicit `reasonledger judge` command. Verdicts are
-  committed to .reasonledger/verdicts.yml under the dismissal fingerprint; status,
+  per pair, but only inside the explicit `whypart judge` command. Verdicts are
+  committed to .whypart/verdicts.yml under the dismissal fingerprint; status,
   ui and check --decisions only read them, and the CI gate fails only on judged conflicts
   while unjudged pairs warn. The choice_divergence_ceiling setting is removed.
 alternatives_rejected:
@@ -49,7 +49,7 @@ Embedding similarity measures shared topic, not contradiction: on a 40-decision 
 
 ## Choice
 
-Similarity only shortlists each decision's k nearest neighbours by context; a model judge on the importer's provider decides same-question-and-incompatible per pair, but only inside the explicit `reasonledger judge` command. Verdicts are committed to .reasonledger/verdicts.yml under the dismissal fingerprint; status, ui and check --decisions only read them, and the CI gate fails only on judged conflicts while unjudged pairs warn. The choice_divergence_ceiling setting is removed.
+Similarity only shortlists each decision's k nearest neighbours by context; a model judge on the importer's provider decides same-question-and-incompatible per pair, but only inside the explicit `whypart judge` command. Verdicts are committed to .whypart/verdicts.yml under the dismissal fingerprint; status, ui and check --decisions only read them, and the CI gate fails only on judged conflicts while unjudged pairs warn. The choice_divergence_ceiling setting is removed.
 
 ## Alternatives rejected
 

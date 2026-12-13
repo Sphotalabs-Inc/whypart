@@ -14,53 +14,41 @@ anchor_hashes:
   packages/cli/pyproject.toml:6: sha256:37d293aa21e85b49
   packages/cli/pyproject.toml:40-41: sha256:360f88974137db9a
 watchers: []
-context: The product, its three distributions and its import packages are being renamed.
-  What should the new public names be, which command name should users type, and what
-  happens to the already-published projects under the old name?
+context: What should the product's public names be, covering its three distributions, its
+  import packages and the command users type?
 choice: Distributions whypart, whypart-core and whypart-mcp, importing as whypart_cli,
   whypart_core and whypart_mcp, started at 0.3.0a9. One command, whypart, with no
-  short alias. The old reasonledger, reasonledger-core and reasonledger-mcp projects
-  get a final shim release (0.3.0a10) that depends on the new distributions and says
-  the project was renamed, then are archived rather than deleted. No re-export modules
-  are kept under the old import names.
+  short alias.
 alternatives_rejected:
-- Keep the old distribution names and rebrand only the repository and docs, which
+- Keep the previous distribution names and rebrand only the repository and docs, which
   leaves the product with two names
 - A short alias such as wp, which collides with the WordPress command-line tool
 - An alias named why, which makes the existing why subcommand read why why and is
   a generic name to put on PATH
-- Keep rl as the alias, whose letters no longer mean anything
-- Re-export modules under the old import names, which add a compatibility surface
-  for a tool used only locally
-- Delete the old PyPI projects, which would free the names for someone else to take
-  over
+- A two-letter alias, whose letters would not mean anything
 assumptions:
 - whypart, whypart-core and whypart-mcp are unclaimed on PyPI and TestPyPI at the
   time of the rename
 - The packages are used as command-line tools and an MCP server, not imported by other
   projects
-- Archiving a PyPI project leaves existing releases installable
 ---
 
 ## Context
 
-The product, its three distributions and its import packages are being renamed. What should the new public names be, which command name should users type, and what happens to the already-published projects under the old name?
+What should the product's public names be, covering its three distributions, its import packages and the command users type?
 
 ## Choice
 
-Distributions whypart, whypart-core and whypart-mcp, importing as whypart_cli, whypart_core and whypart_mcp, started at 0.3.0a9. One command, whypart, with no short alias. The old reasonledger, reasonledger-core and reasonledger-mcp projects get a final shim release (0.3.0a10) that depends on the new distributions and says the project was renamed, then are archived rather than deleted. No re-export modules are kept under the old import names.
+Distributions whypart, whypart-core and whypart-mcp, importing as whypart_cli, whypart_core and whypart_mcp, started at 0.3.0a9. One command, whypart, with no short alias.
 
 ## Alternatives rejected
 
-- Keep the old distribution names and rebrand only the repository and docs, which leaves the product with two names
+- Keep the previous distribution names and rebrand only the repository and docs, which leaves the product with two names
 - A short alias such as wp, which collides with the WordPress command-line tool
 - An alias named why, which makes the existing why subcommand read why why and is a generic name to put on PATH
-- Keep rl as the alias, whose letters no longer mean anything
-- Re-export modules under the old import names, which add a compatibility surface for a tool used only locally
-- Delete the old PyPI projects, which would free the names for someone else to take over
+- A two-letter alias, whose letters would not mean anything
 
 ## Assumptions
 
 - whypart, whypart-core and whypart-mcp are unclaimed on PyPI and TestPyPI at the time of the rename
 - The packages are used as command-line tools and an MCP server, not imported by other projects
-- Archiving a PyPI project leaves existing releases installable

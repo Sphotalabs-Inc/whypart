@@ -6,7 +6,7 @@
  * it. Every card also lists what it refers to and what refers to it, each a link to that search.
  */
 (function (global) {
-  const esc = global.RLRender.escapeHtml;
+  const esc = global.WpRender.escapeHtml;
   const ID = /\bdec_[a-z0-9]+\b/g;
   let refersTo = {};
   let referredBy = {};
@@ -76,5 +76,5 @@
     return badge("mentions " + askedIds.join(", "), "mention");
   }
 
-  global.RLRefs = { index: index, asked: asked, html: html, hitBadge: hitBadge };
+  global.WpRefs = { index: index, asked: asked, html: html, hitBadge: hitBadge };
 })(window);

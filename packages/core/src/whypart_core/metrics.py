@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections import Counter
 from collections.abc import Iterable, Mapping
@@ -11,7 +12,6 @@ from pathlib import Path
 
 import yaml
 
-from whypart_core.environment import env_value
 from whypart_core.layout import LEDGER_DIR
 
 METRICS_PATH = LEDGER_DIR / "metrics.jsonl"
@@ -63,7 +63,7 @@ def metrics_enabled(root: Path | None = None) -> bool:
     Metrics stay opt-in either way: absent config and unset env means off, and nothing
     written here ever leaves the machine.
     """
-    if env_value(METRICS_ENV_VAR) == "1":
+    if os.environ.get(METRICS_ENV_VAR) == "1":
         return True
     return root is not None and metrics_enabled_in_repo(root)
 

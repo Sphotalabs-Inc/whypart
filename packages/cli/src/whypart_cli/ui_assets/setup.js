@@ -5,7 +5,7 @@
  * nothing anywhere.
  */
 (function (global) {
-  const bootEl = document.getElementById("rl-bootstrap");
+  const bootEl = document.getElementById("wp-bootstrap");
   if (!bootEl) return;
   let boot;
   try {
@@ -15,9 +15,9 @@
   }
   if (boot.mode !== "live") return;
 
-  const R = global.RLRender;
+  const R = global.WpRender;
   const esc = R.escapeHtml;
-  const api = global.RLApi.request;
+  const api = global.WpApi.request;
 
   const PROMPT_RECORD =
     "When you make a design choice, record it with the whypart MCP tool record_decision.";
@@ -312,7 +312,7 @@
     });
   }
 
-  global.RLSetup = {
+  global.WpSetup = {
     mountChecklist: mountChecklist,
     mountMapEmpty: mountMapEmpty,
     cmd: cmd,

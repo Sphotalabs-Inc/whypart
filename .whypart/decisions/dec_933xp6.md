@@ -15,7 +15,7 @@ context: init's own rule files (CLAUDE.md, AGENTS.md, copilot instructions) are 
   so the doc scan counted and extracted them as decision candidates, showing 3 candidates
   in an empty repo. How does a scan tell rule-only files from real prose without opening
   every markdown file?
-choice: The reasonledger:begin/end block is stripped from text before extraction (scan_docs),
+choice: The whypart:begin/end block is stripped from text before extraction (scan_docs),
   and a file with nothing left is dropped. count_scannable_docs opens only files at
   or under RULE_ONLY_MAX_BYTES (4096); larger files cannot be rule-only and are counted
   by name. A test pins the rule under that size.
@@ -35,7 +35,7 @@ init's own rule files (CLAUDE.md, AGENTS.md, copilot instructions) are markdown,
 
 ## Choice
 
-The reasonledger:begin/end block is stripped from text before extraction (scan_docs), and a file with nothing left is dropped. count_scannable_docs opens only files at or under RULE_ONLY_MAX_BYTES (4096); larger files cannot be rule-only and are counted by name. A test pins the rule under that size.
+The whypart:begin/end block is stripped from text before extraction (scan_docs), and a file with nothing left is dropped. count_scannable_docs opens only files at or under RULE_ONLY_MAX_BYTES (4096); larger files cannot be rule-only and are counted by name. A test pins the rule under that size.
 
 ## Alternatives rejected
 

@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-import argparse
 import sys
 from pathlib import Path
-
-from whypart_core.legacy import bring_forward
 
 from whypart_cli.approve_cmd import run_approve_cmd
 from whypart_cli.catchup_cmd import run_catchup_cmd
@@ -47,20 +44,10 @@ def _use_utf8_output() -> None:
             reconfigure(encoding=OUTPUT_ENCODING, errors="replace")
 
 
-def _bring_forward(args: argparse.Namespace) -> None:
-    """Move a project, and the user's settings, off the names of an earlier release."""
-    root = getattr(args, "root", None) or getattr(args, "repo_root", None)
-    if root is None and args.command is None:
-        root = Path.cwd()
-    for notice in bring_forward(root):
-        print(f"whypart: {notice}", file=sys.stderr)
-
-
 def main(argv: list[str] | None = None) -> int:
     _use_utf8_output()
     parser = build_parser()
     args = parser.parse_args(argv)
-    _bring_forward(args)
     if args.command is None:
         return run_welcome(Path.cwd())
     if args.command == "init":

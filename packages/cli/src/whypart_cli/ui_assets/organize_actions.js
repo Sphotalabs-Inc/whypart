@@ -4,7 +4,7 @@
  * `spec` (the current selection) and `tileOf` (a module's summary).
  */
 (function (global) {
-  const esc = global.RLMapUi.esc;
+  const esc = global.WpMapUi.esc;
 
   function startRename(ctx) {
     const title = document.getElementById("org-title");
@@ -39,7 +39,7 @@
     await ctx.act("reject", { id: id, reason: reason });
   }
 
-  global.RLOrganizeActions = {
+  global.WpOrganizeActions = {
     startRename: startRename,
     finishRename: finishRename,
     newModule: newModule,

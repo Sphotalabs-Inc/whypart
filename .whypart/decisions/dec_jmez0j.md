@@ -10,13 +10,13 @@ justifies:
 - packages/cli/src/whypart_cli/agent_targets.py::installed_cli
 - packages/cli/src/whypart_cli/agent_targets.py::_is_ephemeral
 watchers: []
-context: init must write an MCP command the agent can start later. Under `uvx reasonledger
-  init`, PATH holds a throwaway environment's bin, so `which reasonledger` succeeds
-  for an executable the agent will not have. How does init decide that reasonledger
+context: init must write an MCP command the agent can start later. Under `uvx whypart
+  init`, PATH holds a throwaway environment's bin, so `which whypart` succeeds
+  for an executable the agent will not have. How does init decide that whypart
   is installed?
 choice: installed_cli() accepts the PATH hit only when its path has no uv ephemeral-environment
   segment (environments-vN or archive-vN) and is not inside UV_CACHE_DIR; otherwise
-  init writes `uvx reasonledger mcp`.
+  init writes `uvx whypart mcp`.
 alternatives_rejected:
 - 'Spawn a fresh login shell and run command -v: slow, shell-specific and not portable
   to Windows'
@@ -31,11 +31,11 @@ assumptions:
 
 ## Context
 
-init must write an MCP command the agent can start later. Under `uvx reasonledger init`, PATH holds a throwaway environment's bin, so `which reasonledger` succeeds for an executable the agent will not have. How does init decide that reasonledger is installed?
+init must write an MCP command the agent can start later. Under `uvx whypart init`, PATH holds a throwaway environment's bin, so `which whypart` succeeds for an executable the agent will not have. How does init decide that whypart is installed?
 
 ## Choice
 
-installed_cli() accepts the PATH hit only when its path has no uv ephemeral-environment segment (environments-vN or archive-vN) and is not inside UV_CACHE_DIR; otherwise init writes `uvx reasonledger mcp`.
+installed_cli() accepts the PATH hit only when its path has no uv ephemeral-environment segment (environments-vN or archive-vN) and is not inside UV_CACHE_DIR; otherwise init writes `uvx whypart mcp`.
 
 ## Alternatives rejected
 

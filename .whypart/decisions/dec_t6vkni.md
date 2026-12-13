@@ -18,7 +18,7 @@ anchor_hashes:
   packages/cli/src/whypart_cli/ui_assets/judge.js:11-22: sha256:09b175c770c95b98
 watchers: []
 context: 'The UI showed conflicts and unjudged related pairs but had no way to run
-  the judge: that took the reasonledger judge command or a coding agent, and with
+  the judge: that took the whypart judge command or a coding agent, and with
   zero conflicts nothing on the page said so. The owner asked for a button. dec_zfty5t
   limited the model judge to the explicit CLI command, with status, ui and check only
   reading verdicts, and judging can take half an hour on a local model and sends decision
@@ -72,7 +72,7 @@ assumptions:
 
 ## Context
 
-The UI showed conflicts and unjudged related pairs but had no way to run the judge: that took the reasonledger judge command or a coding agent, and with zero conflicts nothing on the page said so. The owner asked for a button. dec_zfty5t limited the model judge to the explicit CLI command, with status, ui and check only reading verdicts, and judging can take half an hour on a local model and sends decision text to whatever model is configured. Should the UI be able to start the judge, and if so how does a long model run fit a stdlib request-per-thread server, and what guards it?
+The UI showed conflicts and unjudged related pairs but had no way to run the judge: that took the whypart judge command or a coding agent, and with zero conflicts nothing on the page said so. The owner asked for a button. dec_zfty5t limited the model judge to the explicit CLI command, with status, ui and check only reading verdicts, and judging can take half an hour on a local model and sends decision text to whatever model is configured. Should the UI be able to start the judge, and if so how does a long model run fit a stdlib request-per-thread server, and what guards it?
 
 ## Choice
 

@@ -40,7 +40,7 @@
     });
   }
 
-  global.RLNeeds = {
+  global.WpNeeds = {
     isPending: isPending,
     clip: clip,
     waitingDays: waitingDays,

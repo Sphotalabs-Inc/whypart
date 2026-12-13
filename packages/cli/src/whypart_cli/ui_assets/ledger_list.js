@@ -6,7 +6,7 @@
  * app.js handles wherever they are drawn.
  */
 (function (global) {
-  const R = global.RLRender;
+  const R = global.WpRender;
   const esc = R.escapeHtml;
 
   function proposalActions(p) {
@@ -25,7 +25,7 @@
   }
 
   function waitingBadge(d) {
-    const label = global.RLNeeds.waitingLabel(d);
+    const label = global.WpNeeds.waitingLabel(d);
     return label ? ' <span class="badge waiting">' + esc(label) + "</span>" : "";
   }
 
@@ -38,13 +38,13 @@
       R.proposerBadge(d) +
       waitingBadge(d) +
       ' <span class="item-row-what">' +
-      esc(global.RLNeeds.clip(d.context)) +
+      esc(global.WpNeeds.clip(d.context)) +
       "</span>" +
-      global.RLReview.button(d) +
+      global.WpReview.button(d) +
       '<span class="item-row-meta">' +
-      (global.RLProvenance.lines(d)[0] || "") +
+      (global.WpProvenance.lines(d)[0] || "") +
       "</span></summary>" +
-      R.decisionItem(d, global.RLReview.actions(d)) +
+      R.decisionItem(d, global.WpReview.actions(d)) +
       "</details>"
     );
   }
@@ -56,7 +56,7 @@
 
   /** How many approvals wait on a person: the number on the Review tab. */
   function waitingCount(view) {
-    return (view.decisions || []).filter(global.RLNeeds.isPending).length + (view.proposals || []).length;
+    return (view.decisions || []).filter(global.WpNeeds.isPending).length + (view.proposals || []).length;
   }
 
   function isInForce(d) {
@@ -70,9 +70,9 @@
 
   /** The Review tab: every pending decision and proposal, and nothing else. */
   function queueHtml(view) {
-    const waiting = global.RLNeeds.oldestFirst((view.decisions || []).filter(global.RLNeeds.isPending));
+    const waiting = global.WpNeeds.oldestFirst((view.decisions || []).filter(global.WpNeeds.isPending));
     const proposals = view.proposals || [];
-    const peersById = global.RLConflicts.peerMap(view);
+    const peersById = global.WpConflicts.peerMap(view);
     if (isEmpty(view)) {
       return (
         '<section class="setup-card needs-card"><h2>Nothing to review yet</h2>' +
@@ -119,7 +119,7 @@
     return (view.orphaned || [])
       .map(function (o) {
         const d = byId[o.decision_id];
-        return R.orphanItem(o, byId, d ? global.RLReview.actions(d) : "");
+        return R.orphanItem(o, byId, d ? global.WpReview.actions(d) : "");
       })
       .join("");
   }
@@ -168,7 +168,7 @@
     return '<p class="hint">' + esc(list.hint) + "</p>" + list.html(view);
   }
 
-  global.RLLedger = {
+  global.WpLedger = {
     isEmpty: isEmpty,
     isInForce: isInForce,
     waitingCount: waitingCount,

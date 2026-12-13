@@ -39,7 +39,7 @@ from whypart_core.models.decision import (
 from whypart_core.views import LedgerView, ledger_change_stamp
 
 EXTRACTED_AT = datetime(2026, 7, 22, 12, 0, 0, tzinfo=UTC)
-_TOKEN_HEADER = "X-RL-Token"
+_TOKEN_HEADER = "X-Whypart-Token"
 
 
 def _stage(root: Path, ref: str, context: str, choice: str) -> str:
@@ -327,11 +327,11 @@ def test_status_html_export(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
     assert proposal_id in html
     assert '"mode":"static"' in html
     assert '"token"' not in html
-    assert "X-RL-Token" not in html
+    assert "X-Whypart-Token" not in html
     assert "api.js" not in html
     assert "/api/" not in html
-    assert "__RL_BOOTSTRAP_JSON__" not in html
-    assert "__RL_TOKEN__" not in html
+    assert "__WP_BOOTSTRAP_JSON__" not in html
+    assert "__WP_TOKEN__" not in html
 
 
 @pytest.mark.phase_3
@@ -341,7 +341,7 @@ def test_static_export_renders_through_shared_renderers(tmp_path: Path) -> None:
     out = tmp_path / "ledger.html"
     assert main(["status", "--root", str(tmp_path), "--html", str(out)]) == EXIT_PASS
     html = out.read_text("utf-8")
-    assert "RLRender" in html
+    assert "WpRender" in html
     assert '<script src="/render.js">' not in html
 
 
@@ -439,11 +439,11 @@ def test_ui_serves_spa_shell(ui: _UiServer) -> None:
     html = raw.decode("utf-8")
     assert "whypart" in html
     assert ui.token in html
-    assert "__RL_BOOTSTRAP_JSON__" not in html
+    assert "__WP_BOOTSTRAP_JSON__" not in html
     assert '<script src="/api.js"></script>' in html
     status, raw = ui.request("GET", "/api.js", token=None)
     assert status == 200
-    assert "RLApi" in raw.decode("utf-8")
+    assert "WpApi" in raw.decode("utf-8")
 
 
 @pytest.mark.phase_3

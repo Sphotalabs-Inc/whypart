@@ -12,7 +12,7 @@ justifies:
 watchers: []
 confidence: high
 context: Agents pass bare file paths as justifies, which match at the coarsest tier
-  and make rl why return low-precision hits; the MCP server also had its own copy
+  and make whypart why return low-precision hits; the MCP server also had its own copy
   of record_decision that skipped symbol anchoring. What should recording do about
   both?
 choice: record_decision returns a warnings list naming every bare-path locus and suggesting
@@ -30,7 +30,7 @@ assumptions:
 
 ## Context
 
-Agents pass bare file paths as justifies, which match at the coarsest tier and make rl why return low-precision hits; the MCP server also had its own copy of record_decision that skipped symbol anchoring. What should recording do about both?
+Agents pass bare file paths as justifies, which match at the coarsest tier and make whypart why return low-precision hits; the MCP server also had its own copy of record_decision that skipped symbol anchoring. What should recording do about both?
 
 ## Choice
 

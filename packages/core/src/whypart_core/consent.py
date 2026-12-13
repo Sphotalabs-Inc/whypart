@@ -32,14 +32,12 @@ from typing import Any
 
 import yaml
 
-from whypart_core.environment import env_value
 from whypart_core.importer.config import ExtractorConfig, ExtractorProvider
 from whypart_core.importer.endpoint import is_loopback, origin
 from whypart_core.importer.llm import ANTHROPIC_DEFAULT_BASE_URL
 
 CONSENT_DIR_ENV = "WHYPART_CONSENT_DIR"
 CONSENT_DIR_NAME = "whypart"
-LEGACY_CONSENT_DIR_NAME = "reasonledger"
 CONSENT_FILE = "consent.yml"
 CONSENT_VERSION = "1"
 
@@ -110,27 +108,10 @@ def _config_home() -> Path:
 
 def consent_dir() -> Path:
     """User-scope config directory: outside every repo, so it can never be committed."""
-    override = env_value(CONSENT_DIR_ENV)
+    override = os.environ.get(CONSENT_DIR_ENV)
     if override:
         return Path(override)
     return _config_home() / CONSENT_DIR_NAME
-
-
-def migrate_consent_dir() -> bool:
-    """Move the folder an earlier release used to the current one; True when it moved.
-
-    An explicit override names a folder the person chose, so it is never touched.
-    """
-    if env_value(CONSENT_DIR_ENV):
-        return False
-    old, new = _config_home() / LEGACY_CONSENT_DIR_NAME, consent_dir()
-    if new.exists() or old.is_symlink() or not old.is_dir():
-        return False
-    try:
-        old.rename(new)
-    except OSError:
-        return False
-    return True
 
 
 def repo_key(root: Path) -> str:

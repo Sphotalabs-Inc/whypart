@@ -4,7 +4,7 @@
  */
 (function () {
   const root = document.getElementById("app");
-  const bootEl = document.getElementById("rl-bootstrap");
+  const bootEl = document.getElementById("wp-bootstrap");
   if (!root || !bootEl) return;
 
   let boot;
@@ -22,10 +22,10 @@
     return ["", "api"].concat(parts).join("/");
   }
 
-  const R = window.RLRender;
+  const R = window.WpRender;
   const escapeHtml = R.escapeHtml;
 
-  const apiFetch = window.RLApi.request;
+  const apiFetch = window.WpApi.request;
 
   /** Who the server will record actions as: its git identity, fetched with each view. */
   let identity = { name: null, hint: "" };
@@ -82,7 +82,7 @@
   function openVerdict(id, kind, map, successor) {
     const decision = decisionsById[id];
     if (!decision) return;
-    window.RLReview.open(decision, kind || "approve", {
+    window.WpReview.open(decision, kind || "approve", {
       identity: identity,
       request: apiFetch,
       successor: successor,
@@ -113,9 +113,9 @@
       .forEach(function (btn) {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-map-mode") === mapMode));
       });
-    if (onMap && organizing) window.RLOrganize.show(byId("organize-pane"), apiFetch);
+    if (onMap && organizing) window.WpOrganize.show(byId("organize-pane"), apiFetch);
     if (onMap && !organizing) {
-      window.RLMap.show(byId("map-pane"), apiFetch, {
+      window.WpMap.show(byId("map-pane"), apiFetch, {
         review: function (id, map) {
           openVerdict(id, "approve", map);
         },
@@ -140,7 +140,7 @@
     const go = ev.target.closest("[data-open-tab]");
     if (go) {
       ev.preventDefault();
-      if (go.getAttribute("data-ask-filter")) window.RLAsk.show(go.getAttribute("data-ask-filter"));
+      if (go.getAttribute("data-ask-filter")) window.WpAsk.show(go.getAttribute("data-ask-filter"));
       showTab(go.getAttribute("data-open-tab"));
       window.scrollTo(0, 0);
       return;
@@ -165,7 +165,7 @@
     }
     // Anything settled is found by its id in Ask, which leads with that decision.
     ev.preventDefault();
-    window.RLAsk.find(href.slice("#item-".length));
+    window.WpAsk.find(href.slice("#item-".length));
     showTab("ask");
     window.scrollTo(0, 0);
   }
@@ -188,29 +188,29 @@
   }
 
   function render(view) {
-    firstRun = window.RLLedger.isEmpty(view);
-    tabCount("review", "Review", window.RLLedger.waitingCount(view));
-    tabCount("conflicts", "Conflicts", window.RLConflicts.count(view));
+    firstRun = window.WpLedger.isEmpty(view);
+    tabCount("review", "Review", window.WpLedger.waitingCount(view));
+    tabCount("conflicts", "Conflicts", window.WpConflicts.count(view));
     const actingHtml = identity.name
       ? '<span class="acting-as">Acting as <strong>' + escapeHtml(identity.name) + "</strong> (git)</span>"
       : '<span class="acting-as error">' + escapeHtml(identity.hint) + "</span>";
-    window.RLOverview.render(byId("overview-pane"), view, {
+    window.WpOverview.render(byId("overview-pane"), view, {
       toolbarHtml:
         actingHtml + '<button type="button" class="refresh-btn secondary" id="refresh-btn">↻ Refresh</button>',
       request: apiFetch,
       why: function (target) {
-        window.RLAsk.why(target);
+        window.WpAsk.why(target);
         showTab("ask");
       },
     });
-    root.innerHTML = '<div class="layout">' + window.RLLedger.queueHtml(view) + "</div>";
-    window.RLSetup.bindCopy(root);
-    window.RLAsk.render(byId("ask-pane"), view, { request: apiFetch, verdict: openVerdict });
+    root.innerHTML = '<div class="layout">' + window.WpLedger.queueHtml(view) + "</div>";
+    window.WpSetup.bindCopy(root);
+    window.WpAsk.render(byId("ask-pane"), view, { request: apiFetch, verdict: openVerdict });
     const conflictsPane = byId("conflicts-pane");
-    conflictsPane.innerHTML = '<div class="layout">' + window.RLConflicts.html(view) + "</div>";
-    window.RLSetup.bindCopy(conflictsPane);
+    conflictsPane.innerHTML = '<div class="layout">' + window.WpConflicts.html(view) + "</div>";
+    window.WpSetup.bindCopy(conflictsPane);
     if (byId("judge-root")) {
-      window.RLJudge.mount(byId("judge-root"), view, {
+      window.WpJudge.mount(byId("judge-root"), view, {
         request: apiFetch,
         // A check that finds a conflict, or ends, changes the lists and the tab's count.
         changed: function () {
@@ -305,7 +305,7 @@
         btn.textContent = "Checking this pair…";
         const cards = Array.from(document.querySelectorAll("#conflicts-pane .item.related"));
         const at = Math.max(cards.indexOf(btn.closest(".item.related")), 0);
-        await window.RLJudge.checkPair(btn.getAttribute("data-a"), btn.getAttribute("data-b"), at);
+        await window.WpJudge.checkPair(btn.getAttribute("data-a"), btn.getAttribute("data-b"), at);
         return;
       } else if (action === "dismiss") {
         const a = btn.getAttribute("data-a");

@@ -9,7 +9,7 @@
  * the secret itself.
  */
 (function () {
-  const bootEl = document.getElementById("rl-bootstrap");
+  const bootEl = document.getElementById("wp-bootstrap");
   if (!bootEl) return;
 
   let boot;
@@ -20,7 +20,7 @@
   }
   if (boot.mode !== "live") return;
 
-  const R = window.RLRender;
+  const R = window.WpRender;
   const escapeHtml = R.escapeHtml;
 
   const host = document.getElementById("settings-pane");
@@ -28,10 +28,10 @@
 
   const panel = document.createElement("section");
   panel.className = "settings";
-  panel.id = "rl-settings";
+  panel.id = "wp-settings";
   host.appendChild(panel);
 
-  const api = window.RLApi.request;
+  const api = window.WpApi.request;
 
   function providerOptions(cfg) {
     const disabled = cfg.provider === "disabled";

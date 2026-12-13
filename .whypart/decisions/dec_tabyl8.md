@@ -37,7 +37,7 @@ choice: 'A new core action, supersede_decision, writes everything on the decisio
   the reason goes through the PII linter and the person''s name gets the same exemption
   as approved_by. superseded_by_map merges this with the existing successor-names-it
   route, so views, why and MCP hits show one successor either way. It is exposed as
-  reasonledger supersede <id> --successor <id> --reason and as a third action on the
+  whypart supersede <id> --successor <id> --reason and as a third action on the
   UI decision endpoint, where the actor comes from the git identity. In the Review
   queue a conflict between two decisions in force shows Keep on each side, which opens
   the review dialog on the other decision in a supersede mode with a required reason;
@@ -74,7 +74,7 @@ A judged conflict in the UI offered one action, Dismiss as not a conflict, so a 
 
 ## Choice
 
-A new core action, supersede_decision, writes everything on the decision that lost: status superseded plus four optional frontmatter fields (superseded_by with the id of the one that stands, superseded_decided_by, superseded_at, superseded_reason). The decision that stands is only read, so a verdict it carries is never rewritten. A person and a reason are required, both decisions must be in force and different, the reason goes through the PII linter and the person's name gets the same exemption as approved_by. superseded_by_map merges this with the existing successor-names-it route, so views, why and MCP hits show one successor either way. It is exposed as reasonledger supersede <id> --successor <id> --reason and as a third action on the UI decision endpoint, where the actor comes from the git identity. In the Review queue a conflict between two decisions in force shows Keep on each side, which opens the review dialog on the other decision in a supersede mode with a required reason; under a disclosure it also offers Retire for either one and a copyable prompt asking the coding agent to record a replacement. A pair with a proposal on one side keeps Dismiss only.
+A new core action, supersede_decision, writes everything on the decision that lost: status superseded plus four optional frontmatter fields (superseded_by with the id of the one that stands, superseded_decided_by, superseded_at, superseded_reason). The decision that stands is only read, so a verdict it carries is never rewritten. A person and a reason are required, both decisions must be in force and different, the reason goes through the PII linter and the person's name gets the same exemption as approved_by. superseded_by_map merges this with the existing successor-names-it route, so views, why and MCP hits show one successor either way. It is exposed as whypart supersede <id> --successor <id> --reason and as a third action on the UI decision endpoint, where the actor comes from the git identity. In the Review queue a conflict between two decisions in force shows Keep on each side, which opens the review dialog on the other decision in a supersede mode with a required reason; under a disclosure it also offers Retire for either one and a copyable prompt asking the coding agent to record a replacement. A pair with a proposal on one side keeps Dismiss only.
 
 ## Alternatives rejected
 

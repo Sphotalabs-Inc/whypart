@@ -46,7 +46,7 @@ EXIT_PASS = 0
 EXIT_USAGE = 2
 
 _DECISION_ID_RE = re.compile(r"^dec_[a-z0-9]+$")
-_TOKEN_HEADER = "X-RL-Token"
+_TOKEN_HEADER = "X-Whypart-Token"
 _ORGANIZE = "/api/organize/"
 _JUDGE = "/api/judge/"
 _PROPOSALS = "/api/proposals/"

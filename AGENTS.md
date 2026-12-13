@@ -51,7 +51,7 @@ docs/         install, usage, integration and release documentation
 ## 5. Local UI
 
 - **One design-token source:** CSS variables in `style.css`. No hard-coded colors or inline style values in the assets.
-- Hand-written HTML, CSS and JS served by the stdlib server; no Node toolchain and no bundler. Every dynamic string goes through `escapeHtml`, and live panels reach the server only through `RLApi` (`api.js`), never a hand-written `fetch`.
+- Hand-written HTML, CSS and JS served by the stdlib server; no Node toolchain and no bundler. Every dynamic string goes through `escapeHtml`, and live panels reach the server only through `WpApi` (`api.js`), never a hand-written `fetch`.
 - Accessibility: semantic HTML, keyboard nav, ARIA where needed. No a11y regressions.
 
 ## 6. Records and logging

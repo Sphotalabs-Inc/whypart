@@ -8,8 +8,8 @@ import re
 from pathlib import Path
 from typing import Any
 
-_BOOTSTRAP_MARKER = "__RL_BOOTSTRAP_JSON__"
-_LOGO_MARKER = "__RL_LOGO_SRC__"
+_BOOTSTRAP_MARKER = "__WP_BOOTSTRAP_JSON__"
+_LOGO_MARKER = "__WP_LOGO_SRC__"
 _ASSETS_DIR = Path(__file__).resolve().parent / "ui_assets"
 _LOGO_PATH = _ASSETS_DIR / "logo.svg"
 # Static export must stay one self-contained file — no separate
@@ -24,7 +24,7 @@ _LOGO_STATIC_MIME = "image/svg+xml"
 _STATIC_APP_JS = """
 (function () {
   var root = document.getElementById("app");
-  var bootEl = document.getElementById("rl-bootstrap");
+  var bootEl = document.getElementById("wp-bootstrap");
   if (!root || !bootEl) return;
   var boot = JSON.parse(bootEl.textContent || "{}");
   var view = boot.view;
@@ -32,7 +32,7 @@ _STATIC_APP_JS = """
     root.textContent = "No view data in export.";
     return;
   }
-  var R = window.RLRender;
+  var R = window.WpRender;
   // Forwards the row alone: Array.map also passes the index, which a renderer with a
   // second parameter (decisionItem's actionsHtml) would take as markup.
   function join(rows, fn) {

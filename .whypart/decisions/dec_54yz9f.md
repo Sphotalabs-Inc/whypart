@@ -49,7 +49,7 @@ alternatives_rejected:
   a written reason and a person''s name, which a row cannot hold, so the card shows
   the count and links to Conflicts'
 - 'Add the coding agent as a provider in the Settings dropdown: a provider is what
-  ReasonLedger calls, the agent route covers only the map, judging and recording,
+  whypart calls, the agent route covers only the map, judging and recording,
   and a dropdown entry would imply import and catchup work through it'
 - 'Fetch the MCP wiring state for the agent card from /api/setup: that call scans
   docs and commit subjects on every load, and the checklist already reports it, so
@@ -91,7 +91,7 @@ Add a Waiting on you card at the top of Review that lists pending decisions with
 - A separate Awaiting review section that renders the full decision cards, as dec_7vehg9 rejected: the same record would have two anchors or leave Decisions, so the card shows short rows that link to the one card
 - Only sort pending decisions first and open the section: the first screen would still lead with the read-only lookup, which is what the owner found pointless
 - List Waiting on you at the top for conflicts too, with Dismiss: a dismissal needs a written reason and a person's name, which a row cannot hold, so the card shows the count and links to Conflicts
-- Add the coding agent as a provider in the Settings dropdown: a provider is what ReasonLedger calls, the agent route covers only the map, judging and recording, and a dropdown entry would imply import and catchup work through it
+- Add the coding agent as a provider in the Settings dropdown: a provider is what whypart calls, the agent route covers only the map, judging and recording, and a dropdown entry would imply import and catchup work through it
 - Fetch the MCP wiring state for the agent card from /api/setup: that call scans docs and commit subjects on every load, and the checklist already reports it, so the card states what init writes instead
 - Remove the topics command, field and docs now: the spec says to, but it touches the owner's manual and the record_decision interface, so it is a separate change that was not asked for
 - Add the two new asset names to the list in ui_cmd.py: that file was 420 lines against a 400 hard limit, so the allowlist moved to ui_html.py with a test that it matches the assets folder

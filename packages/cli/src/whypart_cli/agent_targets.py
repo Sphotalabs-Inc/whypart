@@ -15,7 +15,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from whypart_core.importer.scan import RULE_BEGIN, RULE_BLOCK, RULE_END
-from whypart_core.layout import LEGACY_SERVER_NAME
 
 CLI_EXECUTABLE = "whypart"
 CLI_MODULE = "whypart_cli"
@@ -60,7 +59,6 @@ class AgentTarget:
     mcp_root_key: str = "mcpServers"
     stdio_type: bool = False  # VS Code entries name their transport
     owns_rule_file: bool = False  # whole file is ours; otherwise a marked block in a shared one
-    legacy_rule_path: str | None = None  # where an earlier release put the same rule file
 
 
 TARGETS = (
@@ -71,7 +69,6 @@ TARGETS = (
         ".cursor/mcp.json",
         ".cursor/rules/whypart.mdc",
         owns_rule_file=True,
-        legacy_rule_path=".cursor/rules/reasonledger.mdc",
     ),
     AgentTarget(
         "vscode",
@@ -234,12 +231,12 @@ def mcp_config_text(target: AgentTarget, entry: dict[str, object]) -> str:
     return json.dumps({target.mcp_root_key: {SERVER_NAME: entry}}, indent=2) + "\n"
 
 
-def _has_entry(path: Path, target: AgentTarget, name: str = SERVER_NAME) -> bool:
+def _has_entry(path: Path, target: AgentTarget) -> bool:
     try:
         servers = json.loads(path.read_text(encoding="utf-8")).get(target.mcp_root_key, {})
     except (OSError, ValueError, AttributeError):
         return False
-    return isinstance(servers, dict) and name in servers
+    return isinstance(servers, dict) and SERVER_NAME in servers
 
 
 def write_mcp_config(
@@ -262,14 +259,7 @@ def write_mcp_config(
     path = root / target.mcp_path
     if path.exists():
         if not _has_entry(path, target):
-            retired = (
-                f"; replace its old `{LEGACY_SERVER_NAME}` server with this one"
-                if _has_entry(path, target, LEGACY_SERVER_NAME)
-                else ""
-            )
-            notes.append(
-                f"{target.mcp_path} exists; add this entry yourself{retired}:\n{text.rstrip()}"
-            )
+            notes.append(f"{target.mcp_path} exists; add this entry yourself:\n{text.rstrip()}")
         return False
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -292,13 +282,6 @@ def _merge_block(existing: str) -> str:
     return f"{existing}{gap}{block}\n"
 
 
-def _note_superseded_rule(root: Path, target: AgentTarget, actions: list[str]) -> None:
-    """An earlier release's rule file keeps firing beside the new one, so say to delete it."""
-    legacy = target.legacy_rule_path
-    if legacy is not None and (root / legacy).exists():
-        actions.append(f"{legacy} is the old name of this rule and is now duplicated; delete it")
-
-
 def write_rule(root: Path, target: AgentTarget, actions: list[str]) -> None:
     """Write the agent rule: the whole file when ours, else a marked block in a shared one.
 
@@ -308,7 +291,6 @@ def write_rule(root: Path, target: AgentTarget, actions: list[str]) -> None:
     existed = path.exists()
     current = path.read_bytes().decode("utf-8") if existed else ""
     wanted = MDC_FRONTMATTER + AGENT_RULE if target.owns_rule_file else _merge_block(current)
-    _note_superseded_rule(root, target, actions)
     if existed and wanted == current:
         return
     path.parent.mkdir(parents=True, exist_ok=True)

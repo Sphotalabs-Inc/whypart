@@ -15,7 +15,7 @@ anchor_hashes:
   .github/workflows/ci.yml:33-65: sha256:b3c5eb9fff5cd269
 watchers: []
 confidence: high
-context: After the open-core split, reasonledger-core still shipped org-level coverage
+context: After the open-core split, whypart-core still shipped org-level coverage
   rollups (coverage/, models/coverage.py) and an audit report with an "Organization:"
   heading (audit/). No CLI command or MCP tool called them; they were exported from
   the package root and exercised only by Phase 1 tests. Spec 16 S55.5 had kept them
@@ -30,7 +30,7 @@ alternatives_rejected:
 - 'Keep them as the free half of a future hosted dashboard: they are org-shaped code
   with no caller, published under Apache-2.0 for good, and a future team product can
   reimplement them from the records'
-- 'Move them to a CLI command such as reasonledger report so they are reachable: that
+- 'Move them to a CLI command such as whypart report so they are reachable: that
   adds a feature and a public surface the developer-first release does not need'
 - 'Leave them and mark them experimental: dead code in a published wheel still counts
   as API for anyone who imports it, and the charter says to delete what is unused'
@@ -44,7 +44,7 @@ assumptions:
 
 ## Context
 
-After the open-core split, reasonledger-core still shipped org-level coverage rollups (coverage/, models/coverage.py) and an audit report with an "Organization:" heading (audit/). No CLI command or MCP tool called them; they were exported from the package root and exercised only by Phase 1 tests. Spec 16 S55.5 had kept them in core. Should they stay in the first published release?
+After the open-core split, whypart-core still shipped org-level coverage rollups (coverage/, models/coverage.py) and an audit report with an "Organization:" heading (audit/). No CLI command or MCP tool called them; they were exported from the package root and exercised only by Phase 1 tests. Spec 16 S55.5 had kept them in core. Should they stay in the first published release?
 
 ## Choice
 
@@ -53,7 +53,7 @@ Remove coverage/, audit/ and models/coverage.py with their four test files and t
 ## Alternatives rejected
 
 - Keep them as the free half of a future hosted dashboard: they are org-shaped code with no caller, published under Apache-2.0 for good, and a future team product can reimplement them from the records
-- Move them to a CLI command such as reasonledger report so they are reachable: that adds a feature and a public surface the developer-first release does not need
+- Move them to a CLI command such as whypart report so they are reachable: that adds a feature and a public surface the developer-first release does not need
 - Leave them and mark them experimental: dead code in a published wheel still counts as API for anyone who imports it, and the charter says to delete what is unused
 
 ## Assumptions

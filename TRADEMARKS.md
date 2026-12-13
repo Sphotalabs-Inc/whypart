@@ -1,6 +1,6 @@
 # Trademarks
 
-"SphotaLabs" is the trademark of SphotaLabs Inc. whypart (formerly ReasonLedger) is a product of SphotaLabs Inc.
+"SphotaLabs" is the trademark of SphotaLabs Inc. whypart is a product of SphotaLabs Inc.
 
 The source code is licensed under Apache-2.0 (see [`LICENSE`](LICENSE)). That licence covers the
 code. Section 6 of it says plainly that it grants no right to use the licensor's trade names,

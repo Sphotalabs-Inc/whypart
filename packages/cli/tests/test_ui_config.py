@@ -28,7 +28,7 @@ from whypart_core.importer.config import (
 from whypart_core.importer.probe import ProbeResult
 
 FAKE_KEY = "sk-live-do-not-leak-0123456789"
-KEY_ENV = "RL_TEST_API_KEY"
+KEY_ENV = "WHYPART_TEST_API_KEY"
 
 
 @pytest.fixture
@@ -264,7 +264,7 @@ def test_static_export_has_no_settings_panel(tmp_path: Path) -> None:
     # The inlined stylesheet still carries the panel's (inert) rules, as it already does
     # for Refresh and the why form. Nothing outside it may mention the panel.
     body = re.sub(r"<style>.*?</style>", "", html, flags=re.S)
-    for text in ("Model settings", "Test connection", "api_key_env", "rl-settings"):
+    for text in ("Model settings", "Test connection", "api_key_env", "wp-settings"):
         assert text not in body, text
 
 

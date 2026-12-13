@@ -126,7 +126,7 @@ def test_resolve_conflict_embedder_uses_deterministic_override(tmp_path: Path) -
 @pytest.mark.phase_4
 def test_resolve_conflict_embedder_uses_local_override(tmp_path: Path) -> None:
     """The real lever this whole feature exists for: swap the hash embedder for a
-    genuine semantic model per repo, without touching RL_EMBEDDING_PROVIDER."""
+    genuine semantic model per repo, without touching WHYPART_EMBEDDING_PROVIDER."""
     pytest.importorskip("fastembed")
     from whypart_core.reasoning.embeddings import LocalEmbedder
 

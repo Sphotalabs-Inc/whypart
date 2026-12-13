@@ -12,7 +12,7 @@ from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from whypart_core.layout import LEDGER_DIR, LEGACY_RULE_BEGIN, LEGACY_RULE_END
+from whypart_core.layout import LEDGER_DIR
 from whypart_core.repo_files import resolves_inside
 
 # Non-markdown decision-bearing files worth scanning, plus all markdown.
@@ -22,14 +22,7 @@ DEFAULT_DOC_GLOBS: tuple[str, ...] = (".cursorrules", "**/*.md")
 # tooling text, not the repo's own prose, so a scan must neither read it nor count a file for it.
 RULE_BEGIN = "<!-- whypart:begin -->"
 RULE_END = "<!-- whypart:end -->"
-# A block written by an earlier release carries the old markers; it is tooling text just the same.
-RULE_BLOCK = re.compile(
-    "|".join(
-        re.escape(begin) + r".*?" + re.escape(end)
-        for begin, end in ((RULE_BEGIN, RULE_END), (LEGACY_RULE_BEGIN, LEGACY_RULE_END))
-    ),
-    re.DOTALL,
-)
+RULE_BLOCK = re.compile(re.escape(RULE_BEGIN) + r".*?" + re.escape(RULE_END), re.DOTALL)
 # A file bigger than the rule block plus markers cannot hold only the rule, so counting
 # need not open it; a test pins the rule under this size.
 RULE_ONLY_MAX_BYTES = 4096

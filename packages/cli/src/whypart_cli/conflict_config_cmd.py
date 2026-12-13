@@ -46,7 +46,7 @@ def add_conflict_config_parser(sub: argparse._SubParsersAction[argparse.Argument
     parser.add_argument(
         "--embedding-provider",
         choices=EMBEDDING_PROVIDER_CHOICES,
-        help="Embedder for the shortlist (default: RL_EMBEDDING_PROVIDER, or deterministic)",
+        help="Embedder for the shortlist (default: WHYPART_EMBEDDING_PROVIDER, or deterministic)",
     )
     parser.add_argument(
         "--show",
@@ -60,7 +60,7 @@ def _print_effective(cfg: ConflictConfig) -> None:
     print(f"context_similarity_gate: {gate if gate is not None else '(unset — per embedder)'}")
     print(f"shortlist_k: {cfg.shortlist_k}")
     print(f"judge_model: {cfg.judge_model or '(unset — the model `whypart config` set)'}")
-    print(f"embedding_provider: {cfg.embedding_provider or '(unset — RL_EMBEDDING_PROVIDER)'}")
+    print(f"embedding_provider: {cfg.embedding_provider or '(unset — WHYPART_EMBEDDING_PROVIDER)'}")
 
 
 def run_conflict_config(

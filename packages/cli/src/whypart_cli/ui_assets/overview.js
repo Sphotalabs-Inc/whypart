@@ -6,7 +6,7 @@
  * Getting started checklist alone.
  */
 (function (global) {
-  const R = global.RLRender;
+  const R = global.WpRender;
   const esc = R.escapeHtml;
 
   function waitingHtml(count) {
@@ -35,7 +35,7 @@
 
   /** Conflicts found, or pairs nobody has checked: either is a reason to open Conflicts. */
   function conflictsHtml(view) {
-    const found = global.RLConflicts.count(view);
+    const found = global.WpConflicts.count(view);
     const unjudged = (view.counts || {}).unverified || 0;
     if (found) {
       return (
@@ -54,7 +54,7 @@
 
   /** The lists that are not decisions waiting on anyone, as links into the Ask tab. */
   function alsoHtml(view) {
-    const lists = global.RLLedger.sideLists(view);
+    const lists = global.WpLedger.sideLists(view);
     if (!lists.length) return "";
     return (
       '<p class="hint">Also in the ledger: ' +
@@ -75,7 +75,7 @@
 
   /** `ctx` is {toolbarHtml, request(path), why(target)} from app.js. */
   function render(pane, view, ctx) {
-    const firstRun = global.RLLedger.isEmpty(view);
+    const firstRun = global.WpLedger.isEmpty(view);
     // Hash-matched hints are far noisier than the configured model's; say so rather
     // than let a degraded run pass for the real thing.
     pane.innerHTML =
@@ -85,21 +85,21 @@
         ? '<div id="setup-root"></div><div class="toolbar">' +
           '<span class="muted">This page fills in once your agent records a decision.</span>'
         : '<div id="stats-root"></div>' +
-          waitingHtml(global.RLLedger.waitingCount(view)) +
+          waitingHtml(global.WpLedger.waitingCount(view)) +
           conflictsHtml(view) +
           whyHtml() +
           alsoHtml(view) +
           '<div id="setup-root"></div><div class="toolbar">') +
       ctx.toolbarHtml +
       "</div></div>";
-    global.RLSetup.mountChecklist(document.getElementById("setup-root"));
+    global.WpSetup.mountChecklist(document.getElementById("setup-root"));
     if (firstRun) return;
-    global.RLStats.mount(document.getElementById("stats-root"), ctx.request);
+    global.WpStats.mount(document.getElementById("stats-root"), ctx.request);
     document.getElementById("overview-why").addEventListener("submit", function (ev) {
       ev.preventDefault();
       ctx.why((ev.currentTarget.elements.target.value || "").trim());
     });
   }
 
-  global.RLOverview = { render: render };
+  global.WpOverview = { render: render };
 })(window);

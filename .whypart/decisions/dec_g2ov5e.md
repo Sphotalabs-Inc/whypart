@@ -13,7 +13,7 @@ anchor_hashes:
   packages/core/pyproject.toml:24: sha256:dc6b1801198c3834
 watchers: []
 confidence: high
-context: Dependabot's cryptography alerts need 50.0.0 or newer, but reasonledger-core
+context: Dependabot's cryptography alerts need 50.0.0 or newer, but whypart-core
   publishes cryptography>=42.0,<45, and fastembed 0.8.0 requires pillow<13. What range
   should the published package require?
 choice: Require cryptography>=50,<51 and lock 50.0.2. Lock the other alerted packages
@@ -35,7 +35,7 @@ assumptions:
 
 ## Context
 
-Dependabot's cryptography alerts need 50.0.0 or newer, but reasonledger-core publishes cryptography>=42.0,<45, and fastembed 0.8.0 requires pillow<13. What range should the published package require?
+Dependabot's cryptography alerts need 50.0.0 or newer, but whypart-core publishes cryptography>=42.0,<45, and fastembed 0.8.0 requires pillow<13. What range should the published package require?
 
 ## Choice
 

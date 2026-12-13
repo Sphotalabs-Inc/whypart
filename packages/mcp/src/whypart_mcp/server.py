@@ -9,8 +9,6 @@ from importlib.metadata import version as package_version
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
-from whypart_core.environment import env_value
-from whypart_core.legacy import bring_forward
 from whypart_core.models.decision import DecisionOversight, DecisionProposer
 
 from whypart_mcp.hits import QUERY_LIMIT
@@ -33,13 +31,12 @@ DIST_NAME = "whypart-mcp"
 
 
 def _repo_root() -> Path:
-    raw = env_value(REPO_ROOT_ENV)
+    raw = os.environ.get(REPO_ROOT_ENV)
     return Path(raw).resolve() if raw else Path.cwd().resolve()
 
 
 def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
     root = repo_root or _repo_root()
-    bring_forward(root)
     mcp = FastMCP(SERVER_NAME, json_response=True)
     # FastMCP takes no version, so `initialize` would report the SDK's own; agents and bug
     # reports read this one. The stdio contract test fails if the SDK moves the attribute.

@@ -19,12 +19,12 @@ NODE = shutil.which("node")
 HARNESS = """
 const fs = require("fs");
 global.window = global;
-global.RLRender = { escapeHtml: (s) => String(s).replace(/[&<>"']/g,
+global.WpRender = { escapeHtml: (s) => String(s).replace(/[&<>"']/g,
   (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) };
-global.RLRefs = {};
+global.WpRefs = {};
 eval(fs.readFileSync(process.argv[1], "utf8"));
 const payload = JSON.parse(process.argv[2]);
-process.stdout.write(window.RLBrowse.whyResultsHtml(payload, Number(process.argv[3])));
+process.stdout.write(window.WpBrowse.whyResultsHtml(payload, Number(process.argv[3])));
 """
 
 

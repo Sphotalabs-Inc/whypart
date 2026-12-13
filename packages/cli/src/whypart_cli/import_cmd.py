@@ -93,7 +93,7 @@ def run_import_cmd(
             return EXIT_USAGE
 
     # Embedder resolves from settings (get_embedder): deterministic by default,
-    # `local`/`remote` when configured via RL_EMBEDDING_PROVIDER — clean conflicts
+    # `local`/`remote` when configured via WHYPART_EMBEDDING_PROVIDER — clean conflicts
     # on real prose instead of the stub's hash-collision noise.
     report = run_import(
         root,

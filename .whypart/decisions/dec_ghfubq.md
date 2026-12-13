@@ -13,7 +13,7 @@ justifies:
 - packages/mcp/src/whypart_mcp/tools.py::call_record_decision
 watchers: []
 context: A decision id from an MCP caller became a file name unchecked, so a crafted
-  id could write or overwrite a Markdown file outside .reasonledger/decisions. Where
+  id could write or overwrite a Markdown file outside .whypart/decisions. Where
   should ids be validated, and what should a clash do?
 choice: decision_filename, the one place an id becomes a path, accepts only dec_ followed
   by lowercase letters, digits or underscore and raises DecisionIdError otherwise.
@@ -33,7 +33,7 @@ assumptions:
 
 ## Context
 
-A decision id from an MCP caller became a file name unchecked, so a crafted id could write or overwrite a Markdown file outside .reasonledger/decisions. Where should ids be validated, and what should a clash do?
+A decision id from an MCP caller became a file name unchecked, so a crafted id could write or overwrite a Markdown file outside .whypart/decisions. Where should ids be validated, and what should a clash do?
 
 ## Choice
 

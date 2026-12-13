@@ -7,7 +7,7 @@
 (function (global) {
   let token = "";
   try {
-    const bootEl = document.getElementById("rl-bootstrap");
+    const bootEl = document.getElementById("wp-bootstrap");
     token = JSON.parse((bootEl && bootEl.textContent) || "{}").token || "";
   } catch (err) {
     token = "";
@@ -16,7 +16,7 @@
   /** Request a path with the session token; resolves to parsed JSON, rejects with the server's message. */
   async function request(path, options) {
     const headers = Object.assign({}, (options && options.headers) || {});
-    headers["X-RL-Token"] = token;
+    headers["X-Whypart-Token"] = token;
     const res = await fetch(path, Object.assign({}, options, { headers: headers }));
     const text = await res.text();
     let data = null;
@@ -31,5 +31,5 @@
     return data;
   }
 
-  global.RLApi = { request: request };
+  global.WpApi = { request: request };
 })(window);

@@ -225,7 +225,7 @@ html = urllib.request.urlopen(origin, timeout=10).read().decode("utf-8")
 token = re.search(r'"token":"([^"]+)"', html).group(1)
 
 request = urllib.request.Request(
-    f"{origin}/api/view", headers={"X-RL-Token": token, "Origin": origin}
+    f"{origin}/api/view", headers={"X-Whypart-Token": token, "Origin": origin}
 )
 view = json.load(urllib.request.urlopen(request, timeout=10))
 assert set(view["counts"]) >= {"proposed", "confirmed"}, view["counts"]

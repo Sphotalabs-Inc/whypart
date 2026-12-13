@@ -13,7 +13,7 @@ justifies:
 - packages/cli/src/whypart_cli/judge_cmd.py::run_judge_cmd
 watchers: []
 confidence: high
-context: reasonledger judge sent every shortlisted pair that lacked a model verdict
+context: whypart judge sent every shortlisted pair that lacked a model verdict
   to the model, including pairs a person had already dismissed. On the reference app that was
   41 of 151 calls spent on pairs the view then hides anyway, at about 12 seconds each
   on a local model. Should the judge skip dismissed pairs, and how should it treat
@@ -42,7 +42,7 @@ assumptions:
 
 ## Context
 
-reasonledger judge sent every shortlisted pair that lacked a model verdict to the model, including pairs a person had already dismissed. On the reference app that was 41 of 151 calls spent on pairs the view then hides anyway, at about 12 seconds each on a local model. Should the judge skip dismissed pairs, and how should it treat a dismissal that has gone stale?
+whypart judge sent every shortlisted pair that lacked a model verdict to the model, including pairs a person had already dismissed. On the reference app that was 41 of 151 calls spent on pairs the view then hides anyway, at about 12 seconds each on a local model. Should the judge skip dismissed pairs, and how should it treat a dismissal that has gone stale?
 
 ## Choice
 

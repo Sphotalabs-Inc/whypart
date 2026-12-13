@@ -19,7 +19,7 @@ context: An active decision could leave force only when an imported proposal rep
   could not name the record it replaces even though agents are told to supersede explicitly.
   How does a ledger decision go out of force?
 choice: Add a retired status with retired_by, retired_at and a required retired_reason,
-  set by reasonledger retire or the Retire button; and add supersedes to record_decision,
+  set by whypart retire or the Retire button; and add supersedes to record_decision,
   which marks the named record superseded after the new one is written. Neither rewrites
   the record or its verdict. Retired and superseded share one OUT_OF_FORCE set that
   conflicts, coverage, the unplaced list and the pending count all exclude.
@@ -43,7 +43,7 @@ An active decision could leave force only when an imported proposal replaced it.
 
 ## Choice
 
-Add a retired status with retired_by, retired_at and a required retired_reason, set by reasonledger retire or the Retire button; and add supersedes to record_decision, which marks the named record superseded after the new one is written. Neither rewrites the record or its verdict. Retired and superseded share one OUT_OF_FORCE set that conflicts, coverage, the unplaced list and the pending count all exclude.
+Add a retired status with retired_by, retired_at and a required retired_reason, set by whypart retire or the Retire button; and add supersedes to record_decision, which marks the named record superseded after the new one is written. Neither rewrites the record or its verdict. Retired and superseded share one OUT_OF_FORCE set that conflicts, coverage, the unplaced list and the pending count all exclude.
 
 ## Alternatives rejected
 

@@ -7,7 +7,7 @@
  * usually the first thing a person asks. The buttons carry data-action, handled in app.js.
  */
 (function (global) {
-  const R = global.RLRender;
+  const R = global.WpRender;
   const esc = R.escapeHtml;
 
   function conflictsOf(view) {
@@ -59,7 +59,7 @@
     return sides.map(function (d, i) {
       if (!d) return "";
       const mark = i === newer ? '<p><span class="badge recent-badge">more recent</span></p>' : "";
-      const lines = global.RLProvenance.lines(d).map(function (line) {
+      const lines = global.WpProvenance.lines(d).map(function (line) {
         return '<p class="conflict-who">' + line + "</p>";
       });
       return mark + lines.join("");
@@ -84,14 +84,14 @@
 
   /** Check and Dismiss for a pair no model has read; both wait while a check is running. */
   function uncheckedActions(pair) {
-    const off = global.RLJudge.busy() ? " disabled" : "";
+    const off = global.WpJudge.busy() ? " disabled" : "";
     const ids = '" data-a="' + esc(pair[0]) + '" data-b="' + esc(pair[1]) + '"' + off;
     return (
       '<div class="actions"><button type="button" class="secondary" data-action="judge-pair' + ids +
       '>Check this pair</button><button type="button" class="dismiss" data-action="dismiss' + ids +
       ">Dismiss — not a conflict</button></div>" +
       '<p class="hint">Or ask your coding agent to judge just these two with its own model:</p>' +
-      global.RLSetup.cmd(global.RLSetup.judgePairPrompt(pair[0], pair[1]))
+      global.WpSetup.cmd(global.WpSetup.judgePairPrompt(pair[0], pair[1]))
     );
   }
 
@@ -115,7 +115,7 @@
       pairButton("secondary", "retire", pair[0], "", "No longer applies: " + pair[0]) + " " +
       pairButton("secondary", "retire", pair[1], "", "No longer applies: " + pair[1]) +
       "</li><li>Neither is right: ask your coding agent to record the decision that replaces them. " +
-      global.RLSetup.cmd(replacePrompt(pair)) +
+      global.WpSetup.cmd(replacePrompt(pair)) +
       " It supersedes the first; supersede the second with <code>whypart supersede " +
       esc(pair[1]) + " --successor</code> and the new id.</li></ul></details>"
     );
@@ -123,7 +123,7 @@
 
   function settleHtml(view, byId) {
     const conflicts = conflictsOf(view);
-    const inForce = (view.decisions || []).filter(global.RLLedger.isInForce).map(function (d) {
+    const inForce = (view.decisions || []).filter(global.WpLedger.isInForce).map(function (d) {
       return d.id;
     });
     const unjudged = (view.counts || {}).unverified || 0;
@@ -158,7 +158,7 @@
       return R.conflictItem(c, actions, sideMeta(c, byId));
     });
     // The outcome of a single-pair check goes where that pair's card was.
-    const note = global.RLJudge.pairNote();
+    const note = global.WpJudge.pairNote();
     if (note.html) cards.splice(Math.min(note.at, cards.length), 0, note.html);
     return (
       '<h2 class="pairs-title">Related pairs (' + related.length + ")</h2>" +
@@ -169,7 +169,7 @@
 
   /** The Conflicts tab: what to settle, the check that finds more, then every related pair. */
   function html(view) {
-    if (global.RLLedger.isEmpty(view)) {
+    if (global.WpLedger.isEmpty(view)) {
       return '<p class="hint">No decisions to compare yet. The Overview tab shows how to record the first one.</p>';
     }
     const byId = indexById(view);
@@ -180,5 +180,5 @@
     return conflictsOf(view).length;
   }
 
-  global.RLConflicts = { html: html, count: count, peerMap: peerMap };
+  global.WpConflicts = { html: html, count: count, peerMap: peerMap };
 })(window);

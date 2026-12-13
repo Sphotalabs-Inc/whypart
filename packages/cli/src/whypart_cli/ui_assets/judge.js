@@ -6,7 +6,7 @@
  * so stopping one loses nothing and the next continues where it ended.
  */
 (function (global) {
-  const esc = global.RLRender.escapeHtml;
+  const esc = global.WpRender.escapeHtml;
   const POLL_MS = 2000;
 
   /** Where the card is drawn, what it needs from app.js, and what the last look showed. */
@@ -53,13 +53,13 @@
     return (
       '<p class="error" role="alert">' + esc(state.problem) + "</p>" +
       '<p class="hint"><button type="button" class="secondary" data-open-tab="settings">Open Settings</button> ' +
-      "or ask your coding agent: " + global.RLSetup.cmd(global.RLSetup.prompts.judge) + "</p>"
+      "or ask your coding agent: " + global.WpSetup.cmd(global.WpSetup.prompts.judge) + "</p>"
     );
   }
 
   /** The agent route, spelled out: every pair, a few, or one. Needs no model and no key. */
   function agentHintHtml() {
-    const S = global.RLSetup;
+    const S = global.WpSetup;
     return (
       '<details class="setup-more"><summary>Use your coding agent instead</summary>' +
       '<p class="hint">Your agent judges with its own model, so nothing needs configuring. ' +
@@ -128,7 +128,7 @@
         "clash. Conflicts it finds appear at the top of this page, for you to settle.</p>" +
         html(job) +
         "</section>";
-    global.RLSetup.bindCopy(state.host);
+    global.WpSetup.bindCopy(state.host);
   }
 
   /**
@@ -223,7 +223,7 @@
     state.unjudged = (view.counts || {}).unverified || 0;
     state.titles = {};
     (view.proposals || []).concat(view.decisions || []).forEach(function (d) {
-      state.titles[d.id] = global.RLNeeds.clip(d.context);
+      state.titles[d.id] = global.WpNeeds.clip(d.context);
     });
     host.addEventListener("click", onClick);
     watch();
@@ -240,5 +240,5 @@
     return state.running;
   }
 
-  global.RLJudge = { mount: mount, checkPair: checkPair, pairNote: pairNote, busy: busy };
+  global.WpJudge = { mount: mount, checkPair: checkPair, pairNote: pairNote, busy: busy };
 })(window);
