@@ -41,6 +41,10 @@ first: `uvx` fetches whypart from PyPI the first time you run it (§3). To keep 
 uv tool install whypart
 ```
 
+**Do not install whypart, or uv, into your app's virtual environment.** Its dependencies can
+upgrade or overwrite your app's libraries, JWT libraries among them. See
+[`install.md`](install.md#keep-it-out-of-your-apps-environment).
+
 This puts `whypart` on your `PATH`; the MCP server is `whypart mcp`. Check
 with `whypart --version`. If the command is not found, run `uv tool update-shell` and open
 a new terminal. Working on whypart itself, or installing from a checkout? See the

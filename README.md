@@ -123,17 +123,21 @@ Not yet: a hosted team layer; teams share decisions through git. The suite runs 
 Linux and Windows in CI. All five phase suites pass.
 
 Install from PyPI — nothing to clone. `uvx whypart …` runs it with no install at all;
-`uv tool install whypart` (or `pip install whypart`) keeps `whypart` on your `PATH`. All versions
+`uv tool install whypart` (or `pipx install whypart`) keeps `whypart` on your `PATH`. All versions
 so far are pre-releases, which these commands install without a flag. See
 [`docs/install.md`](docs/install.md); the first screen above is the whole loop.
+
+**Do not install whypart, or uv, into your app's virtual environment.** Its dependencies can
+upgrade or overwrite your app's libraries, JWT libraries among them. `uvx`, `uv tool` and `pipx`
+keep them [apart](docs/install.md#keep-it-out-of-your-apps-environment).
 
 Working on whypart itself? The checkout flow is in the contributors section of
 [`docs/install.md`](docs/install.md).
 
 ```bash
 # Python (from repo root)
-python3 -m uv sync --all-packages --dev
-python3 -m uv run pytest -m "phase_1 or phase_2 or phase_3 or phase_4 or phase_5"
+uv sync --all-packages --dev
+uv run pytest -m "phase_1 or phase_2 or phase_3 or phase_4 or phase_5"
 
 # MCP server (stdio) — query_decisions supports semantic=true for pre-decision recall
 uv run whypart mcp --repo-root .

@@ -4,6 +4,12 @@ Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
 ## Unreleased
 
+### Changed
+
+- The install instructions say to keep whypart and uv out of an application's virtual
+  environment, and how to repair one. The missing-embedder message now gives a `uv tool install`
+  command in place of `pip install`.
+
 ### Fixed
 
 - A whypart root in a subfolder of a git repository now reads git paths relative to that folder.
