@@ -19,6 +19,7 @@ from whypart_core.sync import (
     load_sync_state,
     write_sync_state,
 )
+from whypart_core.sync.repo import file_at_ref
 
 SYNCED_AT = datetime(2026, 7, 20, 9, 0, 0, tzinfo=UTC)
 
@@ -135,3 +136,32 @@ def test_commit_messages_since_respects_the_limit(repo: Path) -> None:
     assert len(commits) == 2
     # Newest first, so a capped window keeps the most recent work.
     assert commits[0][1].startswith("change 4")
+
+
+@pytest.mark.phase_3
+def test_git_output_is_read_as_utf8_whatever_the_locale(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Git writes UTF-8; a Windows code page would turn every accented letter into two."""
+    base = head_commit(repo)
+    assert base is not None
+    (repo / "café.md").write_text("x\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "décision")
+    # What subprocess uses when no encoding is named. Patched: UTF-8 mode would hide the bug.
+    monkeypatch.setattr(subprocess, "_text_encoding", lambda: "cp1252")
+
+    commits = commit_messages_since(repo, base, limit=5)
+
+    assert changed_paths_since(repo, base) == ["café.md"]
+    assert commits is not None
+    assert [message for _, message in commits] == ["décision"]
+
+
+@pytest.mark.phase_3
+def test_a_file_that_is_not_utf8_is_read_without_crashing(repo: Path) -> None:
+    (repo / "latin.md").write_bytes(b"caf\xe9 latte\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "latin-1 file")
+
+    assert file_at_ref(repo, "HEAD", "latin.md") == "caf\ufffd latte\n"

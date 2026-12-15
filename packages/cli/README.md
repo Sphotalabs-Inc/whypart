@@ -45,6 +45,10 @@ uv tool install whypart
 whypart --version
 ```
 
+Do not `pip install whypart` into your app's virtual environment: its dependencies can upgrade or
+overwrite your app's libraries, JWT libraries among them. `uvx`, `uv tool install` and
+`pipx install` keep them apart.
+
 To work on whypart itself, use a checkout of the
 [monorepo](https://github.com/Sphotalabs-Inc/whypart) (see its [`docs/install.md`](https://github.com/Sphotalabs-Inc/whypart/blob/main/docs/install.md)).
 

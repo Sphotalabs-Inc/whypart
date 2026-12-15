@@ -30,12 +30,12 @@ from whypart_core.reasoning.config import (
 from whypart_core.settings import Settings
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
-# Pinned to this release: pip skips pre-releases unless named, and --pre would also admit
-# pre-releases of every dependency once a stable whypart exists.
+# A tool install, never `pip install`: that would put whypart's dependencies into whatever
+# environment is active, often the app's own. Pinned so the extra matches this release.
 LOCAL_EMBEDDER_INSTALL_HINT = (
-    f"pip install 'whypart[embeddings]=={package_version('whypart-core')}' "
+    f'uv tool install --force "whypart[embeddings]=={package_version("whypart-core")}" '
     "(in a whypart checkout: uv sync --all-packages --extra embeddings; "
-    f"for a `uv tool` install see {INSTALL_DOCS_URL})"
+    f"for other installs see {INSTALL_DOCS_URL})"
 )
 
 

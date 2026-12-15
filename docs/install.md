@@ -29,15 +29,35 @@ The local tool makes **no unattended outbound calls**. The only ones that exist 
 
 ---
 
+## Keep it out of your app's environment
+
+**Do not install whypart, or uv, into your application's virtual environment.** No `pip install whypart`, `uv pip install whypart` or `uv add whypart` there. whypart has its own dependencies (its MCP server needs `PyJWT` 2.10.1 or later, with `cryptography`), and installing them beside your app can upgrade or overwrite libraries your app relies on, JWT libraries among them.
+
+Use `uvx` or `uv tool install` (below), or `pipx`. Each runs whypart in an environment of its own, and it still works on your app's repository. If whypart is already in your app's environment, see [Repair an app environment](#repair-an-app-environment).
+
 ## Prerequisites
 
 - **Python 3.12+**
 - **[uv](https://docs.astral.sh/uv/)** — used for dependency management and for running the commands
 - **git**
 
+Install uv on its own, not with `pip` inside a project. On macOS or Linux:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+On Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+`brew install uv` and `pipx install uv` work too. Then check, in a new terminal:
+
 ```bash
 python3 --version
-python3 -m uv --version
+uv --version
 ```
 
 Verified with Python 3.12.4 and uv 0.11.3.
@@ -68,9 +88,9 @@ uv tool update-shell     # only if uv warns the tool directory is not on your PA
 whypart --version
 ```
 
-Prefer pip? `pip install whypart` works too, ideally inside a virtual environment or with `pipx`; it brings `whypart-core` and `whypart-mcp` with it. Update a tool install with `uv tool upgrade whypart`.
+Prefer pipx? `pipx install whypart` gives the same isolation; it brings `whypart-core` and `whypart-mcp` with it. Update a tool install with `uv tool upgrade whypart`.
 
-The command is `whypart`; there is no short alias. Every published version is still a pre-release (`0.3.0a10`), and `uvx`, `uv tool install` and `pip install` all pick it up without a flag because no stable release exists to prefer. If one of them skips it anyway (an index or config that excludes pre-releases), add `--prerelease allow` (uv) or `--pre` (pip). whypart runs on macOS, Linux and Windows.
+The command is `whypart`; there is no short alias. Every published version is still a pre-release (`0.3.0a10`), and `uvx`, `uv tool install` and `pipx install` all pick it up without a flag because no stable release exists to prefer. If one of them skips it anyway (an index or config that excludes pre-releases), add `--prerelease allow` (uv) or `--pip-args=--pre` (pipx). whypart runs on macOS, Linux and Windows.
 
 ## Contributors: install from a checkout
 
@@ -202,6 +222,18 @@ whypart ui
 
 It prints a `http://127.0.0.1:<port>` URL and serves that repo's ledger until you press Ctrl+C.
 
+## Which folder: repository root or a subfolder
+
+Run `whypart init` at the repository root (`git rev-parse --show-toplevel`). It sets up the folder you run it in and does not search parent folders.
+
+A subfolder can be the root when it is a project of its own, such as one app in a larger repository. Records, `justifies` paths and git paths are then all relative to that folder, and `catchup` and `map` leave out files and history outside it. Three limits:
+
+- Open your agent in that folder: its MCP config and rule are written there.
+- `catchup` still reads commit messages from the whole repository; `--no-commits` skips them.
+- `map --scan` does not read a `CODEOWNERS` that sits above the folder.
+
+In `0.3.0a11` and earlier, `catchup`, `map` and `check --decisions --base` mismatch git paths in a subfolder, so use the repository root with those versions.
+
 ## The cwd trap: `--directory` vs `--project`
 
 `--root` defaults to the current directory on **every** subcommand, so a tool-installed `whypart` needs no path arguments at all. That default is also the trap, if you reach for `uv run --directory`:
@@ -293,6 +325,7 @@ No `node_modules`, no build step, no server files, nothing outside `.whypart/`. 
 
 | Symptom | Cause / fix |
 |---|---|
+| Your app's imports or tests break after installing whypart (JWT, `cryptography`, `pydantic`) | whypart was installed into the app's environment — see [Repair an app environment](#repair-an-app-environment) |
 | `ModuleNotFoundError: whypart_core.*` | An older `pip install -e` is shadowing the tool install — see [Removing an older install](#removing-an-older-install) |
 | `status` reports 0 of everything | Either you are not in the app repo, or `uv run --directory` moved cwd into the checkout — use `--project`, or the tool install |
 | An output file "written" but missing | Same cause; `--html` paths resolve against the checkout under `--directory` |
@@ -302,6 +335,16 @@ No `node_modules`, no build step, no server files, nothing outside `.whypart/`. 
 | MCP tools missing in the editor | Reload MCP; `whypart` must be on the editor's `PATH` (or the config must use `uvx whypart mcp`); `--repo-root` must be absolute |
 | The install stops while building `cryptography` (a Rust error) | Your Python or platform has no prebuilt wheel, often because uv picked the newest Python. Install with a supported one: `uv tool install --python 3.12 whypart` |
 | Decisions written to the wrong repo | `--repo-root` must be the app, not the whypart checkout |
+
+### Repair an app environment
+
+**To check,** activate the app's environment and run `pip show whypart` (in a uv project, `uv pip show whypart`); if it prints a package, whypart is installed there. `pip check` (or `uv pip check`) then lists installed packages whose declared requirements are no longer met. It does not see the pins in a `requirements.txt`, so a clean result does not prove that nothing changed. In releases after `0.3.0a11`, `whypart init` also warns when the copy running it is installed beside packages whypart does not need. It cannot see a copy other than the one you run.
+
+**whypart cannot repair this for you:** it does not know which versions your app had. Only your lock file or pinned requirements do. Uninstalling whypart is not enough either, because the libraries it upgraded stay upgraded.
+
+1. Delete the app's virtual environment and recreate it from the app's lock file or pinned requirements. If whypart or uv was added to those files, remove them first.
+2. Install whypart on its own with `uv tool install whypart`.
+3. Open your agent's MCP config (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` or `.codex/config.toml`). If the `whypart` entry points into the app's environment, delete the entry and run `whypart init` again.
 
 ### Removing an older install
 

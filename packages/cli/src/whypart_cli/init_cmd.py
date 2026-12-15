@@ -31,6 +31,7 @@ from whypart_cli.agent_targets import (
     write_mcp_config,
     write_rule,
 )
+from whypart_cli.install_env import shared_environment_warning
 
 POLICY_REL_PATH = LEDGER_DIR / "policy.yml"
 GITKEEP = ".gitkeep"
@@ -343,7 +344,8 @@ def run_init(
     # Scan first: the rule files written below are prose too, and are not the repo's decisions.
     report = scan_candidates(root=resolved_root) if scan else None
     actions = scaffold_repo(root=resolved_root, policy=policy)
-    notes: list[str] = []
+    warning = shared_environment_warning()
+    notes: list[str] = [warning] if warning else []
     changed = _ensure_agent_files(
         resolved_root, whypart_root, targets, rules=rules, actions=actions, notes=notes
     )

@@ -160,7 +160,8 @@ def test_local_embedder_returns_plain_floats_the_disk_cache_can_store(tmp_path: 
 
 
 @pytest.mark.phase_4
-def test_install_hint_names_this_release_so_pip_finds_a_pre_release() -> None:
-    """A bare `pip install 'whypart[embeddings]'` skips pre-releases and finds nothing."""
-    pinned = f"pip install 'whypart[embeddings]=={version('whypart-core')}'"
+def test_install_hint_is_a_tool_install_of_this_release() -> None:
+    """`pip install` would put whypart's dependencies into the app's active environment."""
+    pinned = f'uv tool install --force "whypart[embeddings]=={version("whypart-core")}"'
     assert LOCAL_EMBEDDER_INSTALL_HINT.startswith(pinned)
+    assert "pip install" not in LOCAL_EMBEDDER_INSTALL_HINT
