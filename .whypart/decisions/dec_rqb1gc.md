@@ -2,9 +2,11 @@
 id: dec_rqb1gc
 ai_tool: claude-code
 model: claude-sonnet-5-5
-oversight: pending
+oversight: reviewed
 status: active
 proposed_by: human
+approved_by: iharpreet
+approved_at: '2026-12-15T02:02:46.120230Z'
 recorded_at: '2026-11-13T21:29:08.691000Z'
 justifies:
 - packages/cli/src/whypart_cli/why_cmd.py::run_why

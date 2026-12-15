@@ -33,8 +33,8 @@ environment variable), defaulting to the directory the editor spawned the server
 
 ## Wiring it up
 
-`whypart init` writes this config (and the agent's rule) for Claude Code, Cursor and
-VS Code, filled in with your actual paths. The shape is:
+`whypart init` writes this config (and the agent's rule) for Claude Code, Cursor, VS Code
+and Codex, filled in with your actual paths. The shape is:
 
 ```json
 {

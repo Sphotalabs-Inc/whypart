@@ -162,7 +162,7 @@
     const connect =
       "Run " +
       cmd("whypart init") +
-      " (it writes the MCP config for Cursor and Claude Code), then restart your agent.";
+      " (it writes the MCP config for your coding agent), then restart your agent.";
     if (!s.ledger && !s.mcp_files.length) {
       // Both are the same command, and two steps saying so read as two things to do.
       steps.push({ done: false, title: "Set up this repo and connect your coding agent", body: connect });

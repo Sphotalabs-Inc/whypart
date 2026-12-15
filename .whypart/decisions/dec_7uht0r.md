@@ -3,7 +3,7 @@ id: dec_7uht0r
 ai_tool: claude-code
 model: claude-sonnet-5-5
 oversight: pending
-status: active
+status: superseded
 proposed_by: ai
 recorded_at: '2026-11-13T20:53:13.699230Z'
 justifies:

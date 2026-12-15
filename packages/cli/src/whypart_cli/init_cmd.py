@@ -241,6 +241,13 @@ CURSOR_MCP_HINT = (
 )
 
 
+# Codex ignores a project's config until the project is trusted, and says nothing about it.
+CODEX_TRUST_HINT = (
+    "Codex reads .codex/config.toml only in a project you have trusted, so open {root} in "
+    "Codex and accept the trust prompt. `codex mcp list` should then show whypart."
+)
+
+
 def format_init_output(
     *,
     root: Path,
@@ -262,6 +269,8 @@ def format_init_output(
         lines.extend(["", f"Restart {names} to pick up the MCP server and the rule."])
         if any(t.key == "cursor" for t in changed):
             lines.append(CURSOR_MCP_HINT.format(root=root.resolve()))
+        if any(t.key == "codex" for t in changed):
+            lines.append(CODEX_TRUST_HINT.format(root=root.resolve()))
     for note in notes:
         lines.extend(["", note])
     if show_user_level:
@@ -300,7 +309,13 @@ def _select_agents(root: Path, agents: str | None) -> tuple[tuple[AgentTarget, .
             "No coding agent detected, so all of them were set up "
             f"(`whypart init --agents <{'|'.join(TARGET_KEYS)}>` to choose)."
         ]
-    skipped = [t for t in TARGETS if t not in detected]
+    # A target that is only a rule file is covered when a detected agent writes that file.
+    covered = {t.rule_path for t in detected}
+    skipped = [
+        t
+        for t in TARGETS
+        if t not in detected and not (t.mcp_path is None and t.rule_path in covered)
+    ]
     notes = [
         "Set up for: " + ", ".join(f"{t.label} ({reasons[t.key]})" for t in detected) + ".",
     ]

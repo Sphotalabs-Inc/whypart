@@ -171,6 +171,32 @@ The file is git-ignored (it holds an absolute path). The rule goes to
 `.github/copilot-instructions.md`. When `whypart` is not on your `PATH`, `init` writes
 the `uvx whypart mcp` form instead, so nothing else needs installing.
 
+### 2c. Codex
+
+`whypart init` writes `.codex/config.toml` in the repo:
+
+```toml
+[mcp_servers.whypart]
+command = "whypart"
+args = ["mcp", "--repo-root", "/absolute/path/to/your-app"]
+```
+
+The file is git-ignored (it holds an absolute path). The rule goes to `AGENTS.md`. Codex
+reads a project's config only once you have trusted the project: open the repo in Codex,
+accept the trust prompt, and `codex mcp list` should show `whypart`.
+
+Codex may ask you to approve whypart's tools. `codex exec` cannot show that prompt, so it
+cancels the calls unless you allow them for the run:
+
+```bash
+codex exec -c 'mcp_servers.whypart.default_tools_approval_mode="approve"' "your task"
+```
+
+`init` does not write that setting; what Codex may run without asking is your choice.
+
+Keep this entry out of the global `~/.codex/config.toml`: a fixed `--repo-root` there would
+write every project's decisions into one repo.
+
 ### 3. Tools the agent must use
 
 #### `query_decisions`
@@ -254,7 +280,8 @@ When making a non-trivial architectural or behavioral choice:
 ```
 
 Where `init` puts it: Claude Code → `CLAUDE.md`, Cursor → `.cursor/rules/whypart.mdc`,
-VS Code → `.github/copilot-instructions.md`, any other agent that reads it → `AGENTS.md`. In a
+VS Code → `.github/copilot-instructions.md`, Codex and any other agent that reads it →
+`AGENTS.md`. In a
 shared file it is the block between `<!-- whypart:begin -->` and `<!-- whypart:end -->`.
 
 ### 5. Verify locally

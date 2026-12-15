@@ -12,9 +12,10 @@ LaunchAs = Callable[[Path, Path | None], None]
 
 
 @pytest.fixture(autouse=True)
-def _no_agent_cli_on_path(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Pretend neither `claude` nor `cursor` is on PATH; a test that needs one re-patches this."""
+def _no_agent_cli_on_path(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Pretend no agent is installed; a test that needs one re-patches this."""
     monkeypatch.setattr("whypart_cli.agent_targets.agent_cli_found", lambda _name: False)
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-home"))
 
 
 @pytest.fixture

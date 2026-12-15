@@ -29,8 +29,8 @@
     }).join("") +
     "</ul>" +
     '<p class="settings-note">Your agent reaches whypart through its MCP server. ' +
-    "<code>whypart init</code> writes <code>.mcp.json</code> (Claude Code) and " +
-    "<code>.cursor/mcp.json</code> (Cursor); restart the agent after it.</p>" +
+    "<code>whypart init</code> writes its config for Claude Code, Cursor, VS Code and Codex; " +
+    "restart the agent after it.</p>" +
     '<p class="hint">A model above is optional. <code>whypart import</code> and ' +
     "<code>catchup</code> use it when you would rather not ask the agent. The agent can do the " +
     "same backfill: it reads the files itself, and whypart does not send them anywhere.</p>";

@@ -63,6 +63,7 @@ that tells the agent to use it. There is nothing to paste:
 | Claude Code | `.mcp.json` | `CLAUDE.md` |
 | Cursor | `.cursor/mcp.json` | `.cursor/rules/whypart.mdc` |
 | VS Code (Copilot agent mode) | `.vscode/mcp.json` | `.github/copilot-instructions.md` |
+| Codex | `.codex/config.toml` | `AGENTS.md` |
 | Any agent that reads it | — | `AGENTS.md` |
 
 The MCP configs hold a path specific to your machine, so they are git-ignored and never
@@ -72,10 +73,15 @@ are meant to be committed. In a file you share (`CLAUDE.md`, `AGENTS.md`,
 `<!-- whypart:end -->`; `init` replaces that block in place and never touches a line
 outside it. Running `init` again changes nothing.
 
-`--agents claude-code,cursor,vscode` names the agents (default: the ones `init` finds in the repo or
-on your `PATH`, or all four when it finds none; `--agents all` forces all four), and `--no-rules` writes
-only the MCP configs. Agents that keep their config in your home directory (Codex, Windsurf)
-are not written to; `init` prints where theirs goes.
+Codex reads `.codex/config.toml` only in a project you have trusted. Open the repo in Codex,
+accept the trust prompt, and `codex mcp list` should show `whypart`. For `codex exec`, see
+[integration.md](integration.md#2c-codex).
+
+`--agents claude-code,cursor,vscode,codex` names the agents (default: the ones `init` finds in the repo or
+on your `PATH`, or every one when it finds none; `--agents all` forces every one), and `--no-rules` writes
+only the MCP configs. Codex is also found by its home folder (`~/.codex`), since its editor
+extensions put no `codex` on your `PATH`. Windsurf keeps its config in your home directory and is
+not written to; `init` prints where theirs goes.
 
 Then **restart your agent** so it picks up the MCP server. Claude Code asks you to approve the
 project server the first time.
