@@ -4,6 +4,11 @@ Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
 ## Unreleased
 
+### Added
+
+- `init` warns when whypart is installed beside packages it does not need, such as in an
+  application's virtual environment, and links to the repair steps. It does not change anything.
+
 ### Changed
 
 - The install instructions say to keep whypart and uv out of an application's virtual

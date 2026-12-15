@@ -338,7 +338,7 @@ No `node_modules`, no build step, no server files, nothing outside `.whypart/`. 
 
 ### Repair an app environment
 
-**To check,** activate the app's environment and run `pip show whypart` (in a uv project, `uv pip show whypart`); if it prints a package, whypart is installed there. `pip check` (or `uv pip check`) then lists installed packages whose declared requirements are no longer met. It does not see the pins in a `requirements.txt`, so a clean result does not prove that nothing changed.
+**To check,** activate the app's environment and run `pip show whypart` (in a uv project, `uv pip show whypart`); if it prints a package, whypart is installed there. `pip check` (or `uv pip check`) then lists installed packages whose declared requirements are no longer met. It does not see the pins in a `requirements.txt`, so a clean result does not prove that nothing changed. In releases after `0.3.0a11`, `whypart init` also warns when the copy running it is installed beside packages whypart does not need. It cannot see a copy other than the one you run.
 
 **whypart cannot repair this for you:** it does not know which versions your app had. Only your lock file or pinned requirements do. Uninstalling whypart is not enough either, because the libraries it upgraded stay upgraded.
 
