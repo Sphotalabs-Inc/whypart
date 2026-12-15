@@ -3,7 +3,7 @@
 **Audience:** anyone installing whypart for the first time.
 **Companion:** [`product-guide.md`](product-guide.md) (day-to-day use) · [`integration.md`](integration.md) (wiring it into an app repo).
 
-`0.3.0a10` is an alpha. The `uvx` / `uv tool install` lines fetch it from PyPI; every other command on this page was run against a clean clone before it was written down.
+`0.3.0a12` is an alpha. The `uvx` / `uv tool install` lines fetch it from PyPI; every other command on this page was run against a clean clone before it was written down.
 
 ---
 
@@ -90,7 +90,7 @@ whypart --version
 
 Prefer pipx? `pipx install whypart` gives the same isolation; it brings `whypart-core` and `whypart-mcp` with it. Update a tool install with `uv tool upgrade whypart`.
 
-The command is `whypart`; there is no short alias. Every published version is still a pre-release (`0.3.0a10`), and `uvx`, `uv tool install` and `pipx install` all pick it up without a flag because no stable release exists to prefer. If one of them skips it anyway (an index or config that excludes pre-releases), add `--prerelease allow` (uv) or `--pip-args=--pre` (pipx). whypart runs on macOS, Linux and Windows.
+The command is `whypart`; there is no short alias. Every published version is still a pre-release (`0.3.0a12`), and `uvx`, `uv tool install` and `pipx install` all pick it up without a flag because no stable release exists to prefer. If one of them skips it anyway (an index or config that excludes pre-releases), add `--prerelease allow` (uv) or `--pip-args=--pre` (pipx). whypart runs on macOS, Linux and Windows.
 
 ## Contributors: install from a checkout
 
@@ -232,7 +232,7 @@ A subfolder can be the root when it is a project of its own, such as one app in 
 - `catchup` still reads commit messages from the whole repository; `--no-commits` skips them.
 - `map --scan` does not read a `CODEOWNERS` that sits above the folder.
 
-In `0.3.0a11` and earlier, `catchup`, `map` and `check --decisions --base` mismatch git paths in a subfolder, so use the repository root with those versions.
+Before `0.3.0a12`, `catchup`, `map` and `check --decisions --base` mismatch git paths in a subfolder, so use the repository root with those versions.
 
 ## The cwd trap: `--directory` vs `--project`
 
@@ -338,7 +338,7 @@ No `node_modules`, no build step, no server files, nothing outside `.whypart/`. 
 
 ### Repair an app environment
 
-**To check,** activate the app's environment and run `pip show whypart` (in a uv project, `uv pip show whypart`); if it prints a package, whypart is installed there. `pip check` (or `uv pip check`) then lists installed packages whose declared requirements are no longer met. It does not see the pins in a `requirements.txt`, so a clean result does not prove that nothing changed. In releases after `0.3.0a11`, `whypart init` also warns when the copy running it is installed beside packages whypart does not need. It cannot see a copy other than the one you run.
+**To check,** activate the app's environment and run `pip show whypart` (in a uv project, `uv pip show whypart`); if it prints a package, whypart is installed there. `pip check` (or `uv pip check`) then lists installed packages whose declared requirements are no longer met. It does not see the pins in a `requirements.txt`, so a clean result does not prove that nothing changed. From `0.3.0a12`, `whypart init` also warns when the copy running it is installed beside packages whypart does not need. It cannot see a copy other than the one you run.
 
 **whypart cannot repair this for you:** it does not know which versions your app had. Only your lock file or pinned requirements do. Uninstalling whypart is not enough either, because the libraries it upgraded stay upgraded.
 

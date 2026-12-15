@@ -26,6 +26,8 @@ Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
 ## 0.3.0a11 — pre-release
 
+Tagged but not published to PyPI. These changes first reached it in `0.3.0a12`.
+
 ### Added
 
 - `init` sets up Codex: it writes `.codex/config.toml` in the repo and the rule in `AGENTS.md`.
