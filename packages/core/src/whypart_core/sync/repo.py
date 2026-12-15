@@ -5,6 +5,9 @@ Every helper degrades to "I don't know" instead of raising: a repo may not be a
 git checkout, `git` may not be installed, and a recorded commit may have been
 rebased or squashed away. In each case catch-up must still work — it falls back
 to a full scan, which is correct, just less economical.
+
+The whypart root may sit below the git top level (one folder of a larger repository), so
+every path taken or returned here is relative to that root, never to the top level.
 """
 
 from __future__ import annotations
@@ -40,6 +43,12 @@ def _git(root: Path, *args: str) -> str | None:
     return completed.stdout
 
 
+def _git_paths(root: Path, *args: str) -> list[str] | None:
+    """A NUL-separated path listing; ``-z`` keeps spaces and non-ASCII names unquoted."""
+    out = _git(root, *args, "-z")
+    return None if out is None else [path for path in out.split("\0") if path]
+
+
 def is_git_repo(root: Path) -> bool:
     return _git(root, "rev-parse", "--git-dir") is not None
 
@@ -56,7 +65,7 @@ def commit_exists(root: Path, commit: str) -> bool:
 
 
 def changed_paths_since(root: Path, commit: str) -> list[str] | None:
-    """Repo-relative paths touched since ``commit``, including uncommitted work.
+    """Paths under ``root`` touched since ``commit``, including uncommitted work.
 
     None means the delta is unknowable (not a repo, or the commit is gone) and
     the caller should fall back to a full scan rather than silently scanning
@@ -65,17 +74,14 @@ def changed_paths_since(root: Path, commit: str) -> list[str] | None:
     """
     if not commit_exists(root, commit):
         return None
-    committed = _git(root, "diff", "--name-only", f"{commit}..HEAD")
+    committed = _git_paths(root, "diff", "--name-only", "--relative", f"{commit}..HEAD")
     if committed is None:
         return None
     # Working-tree edits count: a decision written but not yet committed is still
-    # a decision the ledger has not seen.
-    pending = _git(root, "status", "--porcelain", "--untracked-files=all") or ""
-    paths = {line for line in committed.splitlines() if line}
-    for line in pending.splitlines():
-        if len(line) > 3:
-            paths.add(line[3:].strip().strip('"'))
-    return sorted(paths)
+    # a decision the ledger has not seen. Not `status`, which ignores the root's folder.
+    edited = _git_paths(root, "diff", "--name-only", "--relative", "HEAD") or []
+    untracked = _git_paths(root, "ls-files", "--others", "--exclude-standard") or []
+    return sorted({*committed, *edited, *untracked})
 
 
 def commit_messages_since(
@@ -200,7 +206,8 @@ def commit_author_for_path(root: Path, path: str) -> str | None:
 
 def file_at_ref(root: Path, ref: str, path: str) -> str | None:
     """``path`` as it was at ``ref``, or None when it did not exist there (or git cannot say)."""
-    return _git(root, "show", f"{ref}:{path}")
+    # Without "./" git reads the path from the top level, not from ``root``.
+    return _git(root, "show", f"{ref}:./{path}")
 
 
 def last_author_since(root: Path, ref: str, path: str) -> str | None:
@@ -253,7 +260,7 @@ def commits_since(root: Path, commit: str) -> int | None:
 
 @dataclass(frozen=True)
 class CommitChange:
-    """One commit's subject and the repo-relative paths it touched."""
+    """One commit's subject and the root-relative paths it touched."""
 
     sha: str
     subject: str
@@ -282,7 +289,7 @@ def is_shallow(root: Path) -> bool:
 
 
 def recent_commit_changes(root: Path, *, limit: int) -> list[CommitChange] | None:
-    """The newest ``limit`` non-merge commits with the paths each touched, or None.
+    """The newest ``limit`` non-merge commits touching ``root``, with the paths under it.
 
     Reads names only (never contents). A blobless or treeless clone answers this
     from commit and tree objects, so a scan works on a partial clone.
@@ -296,7 +303,10 @@ def recent_commit_changes(root: Path, *, limit: int) -> list[CommitChange] | Non
         "--no-renames",  # rename detection reads file contents, which a partial clone lacks
         f"--max-count={limit}",
         "--name-only",
+        "--relative",
         "--format=%x1e%H%x1f%s",
+        "--",
+        ".",
     )
     if out is None:
         return None

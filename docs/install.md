@@ -202,6 +202,18 @@ whypart ui
 
 It prints a `http://127.0.0.1:<port>` URL and serves that repo's ledger until you press Ctrl+C.
 
+## Which folder: repository root or a subfolder
+
+Run `whypart init` at the repository root (`git rev-parse --show-toplevel`). It sets up the folder you run it in and does not search parent folders.
+
+A subfolder can be the root when it is a project of its own, such as one app in a larger repository. Records, `justifies` paths and git paths are then all relative to that folder, and `catchup` and `map` leave out files and history outside it. Three limits:
+
+- Open your agent in that folder: its MCP config and rule are written there.
+- `catchup` still reads commit messages from the whole repository; `--no-commits` skips them.
+- `map --scan` does not read a `CODEOWNERS` that sits above the folder.
+
+In `0.3.0a11` and earlier, `catchup`, `map` and `check --decisions --base` mismatch git paths in a subfolder, so use the repository root with those versions.
+
 ## The cwd trap: `--directory` vs `--project`
 
 `--root` defaults to the current directory on **every** subcommand, so a tool-installed `whypart` needs no path arguments at all. That default is also the trap, if you reach for `uv run --directory`:

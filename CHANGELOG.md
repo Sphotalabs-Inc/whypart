@@ -2,6 +2,15 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
+## Unreleased
+
+### Fixed
+
+- A whypart root in a subfolder of a git repository now reads git paths relative to that folder.
+  `catchup`, `map` and `check --decisions --base` mixed top-level paths with folder paths, which
+  hid changed documents and co-change and raised false name mismatches.
+- `catchup` reports a renamed, uncommitted file under its new name instead of `old -> new`.
+
 ## 0.3.0a11 — pre-release
 
 ### Added
