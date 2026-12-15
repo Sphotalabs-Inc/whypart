@@ -2,13 +2,13 @@
 
 **Audience:** maintainers publishing the packages. If you are installing whypart, you want [`install.md`](install.md) instead — publishing is not a step users perform.
 
-**Status:** `0.3.0a9`, an alpha, is released: `whypart-core`, `whypart-mcp` and `whypart` are on PyPI (tag `v0.3.0a9`, published by the **Release** workflow, `.github/workflows/release.yml`). Users install it with `uvx whypart` or `uv tool install whypart`, as [`install.md`](install.md) describes; the checkout install there is the contributor route. Publishing is done only by that workflow, using PyPI Trusted Publishing: no API token exists, and none belongs in this repository or in a maintainer's shell. This page is the procedure.
+**Status:** `0.3.0a10`, an alpha, is released: `whypart-core`, `whypart-mcp` and `whypart` are on PyPI (tag `v0.3.0a10`, published by the **Release** workflow, `.github/workflows/release.yml`). Users install it with `uvx whypart` or `uv tool install whypart`, as [`install.md`](install.md) describes; the checkout install there is the contributor route. Publishing is done only by that workflow, using PyPI Trusted Publishing: no API token exists, and none belongs in this repository or in a maintainer's shell. This page is the procedure.
 
 ---
 
 ## What gets published
 
-Three packages, versioned in lockstep (currently all `0.3.0a9`):
+Three packages, versioned in lockstep (currently all `0.3.0a10`):
 
 | Dist name | Source | Depends on |
 |---|---|---|
@@ -57,10 +57,10 @@ Expect six files — a `.tar.gz` and a `.whl` for each package.
    ```
 
    The `--extra-index-url` is required: TestPyPI does not mirror real dependencies like `pydantic`.
-3. Release: push the tag (for example `git tag v0.3.0a10 && git push origin v0.3.0a10`). **The tag is the maintainer's step.** The workflow refuses a tag that is not exactly `v` plus the version the packages declare, or that points at a commit `main` does not contain. Approve each `pypi*` deployment as it comes up.
+3. Release: push the tag (for example `git tag v0.3.0a11 && git push origin v0.3.0a11`). **The tag is the maintainer's step.** The workflow refuses a tag that is not exactly `v` plus the version the packages declare, or that points at a commit `main` does not contain. Approve each `pypi*` deployment as it comes up.
 4. Check the `verify` job. It runs `scripts/verify_published.py` on Linux, macOS and Windows against the index that was just published to, with nothing from the checkout installed: `uvx whypart==<version> --version`, then `init` and `status` in a new repository, then the MCP command `init` wrote. It runs after the upload, so a red job cannot take the version back: it means do not hand this version to anyone, and ship the next pre-release.
 
-A version number on an index can never be reused, even after deletion, so a fix after publishing ships as the next pre-release (`0.3.0a10`).
+A version number on an index can never be reused, even after deletion, so a fix after publishing ships as the next pre-release (`0.3.0a11`).
 
 ## After each publish
 
@@ -70,7 +70,7 @@ Until a stable release exists, every published version is a pre-release. `uvx wh
 
 ## Release checklist
 
-Copy into the release PR. The one-time setup is done: the three names are claimed on PyPI and TestPyPI, the six trusted publishers and six GitHub environments exist (`pypi-core`, `pypi`, `pypi-mcp`, `testpypi-core`, `testpypi`, `testpypi-mcp`), and there is no API token to generate. A fix after publishing ships as the next pre-release (`0.3.0a10` after `0.3.0a9`); `0.3.0` follows the friend test.
+Copy into the release PR. The one-time setup is done: the three names are claimed on PyPI and TestPyPI, the six trusted publishers and six GitHub environments exist (`pypi-core`, `pypi`, `pypi-mcp`, `testpypi-core`, `testpypi`, `testpypi-mcp`), and there is no API token to generate. A fix after publishing ships as the next pre-release (`0.3.0a11` after `0.3.0a10`); `0.3.0` follows the friend test.
 
 **Prepare:**
 
@@ -91,6 +91,6 @@ Copy into the release PR. The one-time setup is done: the three names are claime
 ## Versioning
 
 - Conventional Commits drive the change log; the three `pyproject.toml` versions move together.
-- The release workflow runs `scripts/check_release_tag.py` on a tag push and stops unless the tag is exactly `v` plus the version all three packages declare. The upload takes its number from `pyproject.toml`, not from the tag, so this is what stops `v0.3.0a9` publishing `0.3.0a5`. It then stops unless the tagged commit is already on `main`. A TestPyPI rehearsal has no tag and skips both checks, and can only reach TestPyPI.
+- The release workflow runs `scripts/check_release_tag.py` on a tag push and stops unless the tag is exactly `v` plus the version all three packages declare. The upload takes its number from `pyproject.toml`, not from the tag, so this is what stops `v0.3.0a10` publishing `0.3.0a5`. It then stops unless the tagged commit is already on `main`. A TestPyPI rehearsal has no tag and skips both checks, and can only reach TestPyPI.
 - The workflow's actions are pinned to commits (the comment beside each names the tag), and the three `pyproject.toml` files require `hatchling>=1.27,<2`. 1.27 is the first release whose wheels carry `License-Expression` and the `LICENSE` and `NOTICE` files (1.26.2 builds without error but its wheels carry neither, which `check_dists.sh` would catch). Bump a SHA and its comment together.
 - The packages pin each other exactly (`whypart-core==X`, including the `[embeddings]` extra), so every version bump also bumps those pins in `packages/cli` and `packages/mcp`. A range would let `pip install -U whypart` keep an older core or MCP server beside the new CLI, a pairing no release was tested as. `check_release_tag.py` refuses a tag while any sibling pin differs from it, and `test_check_release_tag.py` and `test_dist_packaging.py` fail on the tree before that.

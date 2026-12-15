@@ -2,9 +2,11 @@
 id: dec_y8fpxv
 ai_tool: claude-code
 model: claude-sonnet-5-5
-oversight: pending
+oversight: reviewed
 status: active
 proposed_by: ai
+approved_by: iharpreet
+approved_at: '2026-12-13T05:12:58.953483Z'
 justifies:
 - packages/core/src/whypart_core/modules/resolve.py::resolve_modules
 - packages/core/src/whypart_core/modules/resolve.py::_dependents

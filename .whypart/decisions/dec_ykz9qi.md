@@ -2,9 +2,11 @@
 id: dec_ykz9qi
 ai_tool: claude-code
 model: claude-sonnet-5-5
-oversight: pending
+oversight: reviewed
 status: active
 proposed_by: ai
+approved_by: iharpreet
+approved_at: '2026-12-13T05:11:39.621087Z'
 recorded_at: '2026-11-11T17:05:16.882655Z'
 justifies:
 - packages/core/src/whypart_core/reasoning/retrieval.py::semantic_recall
@@ -28,9 +30,9 @@ alternatives_rejected:
   ranks everything then caps by limit'
 - 'Emit warnings only when non-empty: the result shape would vary by call, and an
   agent could not tell no-warning from a client that predates the field'
-- 'Leave the embedder to the WHYPART_EMBEDDING_PROVIDER env var in the MCP config: it must
-  be set in every editor-spawned process and disagrees with the conflict.yml that
-  init writes, which is the original silent mismatch'
+- 'Leave the embedder to the WHYPART_EMBEDDING_PROVIDER env var in the MCP config:
+  it must be set in every editor-spawned process and disagrees with the conflict.yml
+  that init writes, which is the original silent mismatch'
 - 'Fail the call when the configured embedder cannot start: breaks recall on a teammate''s
   machine that never installed the extra, where answering on word matching with a
   visible warning is more useful'
