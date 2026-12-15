@@ -1651,7 +1651,7 @@ wheels = [
 
 [[package]]
 name = "whypart"
-version = "0.3.0a11"
+version = "0.3.0a12"
 source = { editable = "packages/cli" }
 dependencies = [
     { name = "whypart-core" },
@@ -1673,7 +1673,7 @@ provides-extras = ["embeddings"]
 
 [[package]]
 name = "whypart-core"
-version = "0.3.0a11"
+version = "0.3.0a12"
 source = { editable = "packages/core" }
 dependencies = [
     { name = "numpy" },
@@ -1707,7 +1707,7 @@ provides-extras = ["embeddings", "dev"]
 
 [[package]]
 name = "whypart-mcp"
-version = "0.3.0a11"
+version = "0.3.0a12"
 source = { editable = "packages/mcp" }
 dependencies = [
     { name = "cryptography", version = "48.0.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
@@ -1724,7 +1724,7 @@ requires-dist = [
 
 [[package]]
 name = "whypart-workspace"
-version = "0.3.0a11"
+version = "0.3.0a12"
 source = { virtual = "." }
 
 [package.dev-dependencies]
