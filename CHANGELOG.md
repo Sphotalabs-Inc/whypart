@@ -21,6 +21,8 @@ Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
   `catchup`, `map` and `check --decisions --base` mixed top-level paths with folder paths, which
   hid changed documents and co-change and raised false name mismatches.
 - `catchup` reports a renamed, uncommitted file under its new name instead of `old -> new`.
+- Git output is read as UTF-8. On Windows, accented file names, commit messages and git user
+  names came through garbled, and a file that is not UTF-8 could crash a command.
 
 ## 0.3.0a11 — pre-release
 

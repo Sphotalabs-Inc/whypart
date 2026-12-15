@@ -32,7 +32,10 @@ def _git(root: Path, *args: str) -> str | None:
         completed = subprocess.run(
             ["git", "-C", str(root), *args],
             capture_output=True,
-            text=True,
+            # Git writes UTF-8, whatever the locale's code page says. Replacing bytes that
+            # are not UTF-8 (an old file or config) keeps every helper from raising.
+            encoding="utf-8",
+            errors="replace",
             timeout=_GIT_TIMEOUT_SECONDS,
             check=False,
         )
