@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from whypart_cli.agent_targets import AGENT_RULE, RULE_BEGIN, RULE_END, detect_agents
 from whypart_cli.check_cmd import run_check
+from whypart_cli.config_formats import server_config_text
 from whypart_cli.init_cmd import run_init, scan_candidates
 from whypart_cli.main import EXIT_USAGE, main
 from whypart_core.importer.scan import RULE_ONLY_MAX_BYTES, scan_docs
@@ -243,9 +244,17 @@ def test_init_never_edits_an_existing_codex_config(
 
 
 @pytest.mark.phase_3
-def test_codex_config_keeps_paths_with_quotes_and_non_ascii_text(tmp_path: Path) -> None:
-    root = tmp_path / 'ap "p" é 😀'
+def test_codex_config_keeps_paths_with_spaces_and_non_ascii_text(tmp_path: Path) -> None:
+    root = tmp_path / "ap 'p' é 😀"
     root.mkdir()
     run_init(root=root, scan=False, agents="codex")
     server = tomllib.loads((root / ".codex" / "config.toml").read_text("utf-8"))
     assert server["mcp_servers"]["whypart"]["args"][-1] == str(root.resolve())
+
+
+@pytest.mark.phase_3
+def test_codex_config_escapes_quotes_and_backslashes() -> None:
+    # Not a real folder: Windows forbids a quote in a file name.
+    value = 'C:\\repos\\ap "p" é'
+    text = server_config_text(Path("config.toml"), "mcp_servers", "whypart", {"args": [value]})
+    assert tomllib.loads(text)["mcp_servers"]["whypart"]["args"] == [value]
