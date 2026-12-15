@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import tomllib
 from collections.abc import Callable
 from pathlib import Path
 
@@ -81,7 +82,9 @@ def test_init_with_nothing_detected_sets_up_all(
 
 
 @pytest.mark.phase_3
-def test_init_agents_all_forces_all_four(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_init_agents_all_forces_every_agent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     _on_path(monkeypatch)
     (tmp_path / ".cursorrules").write_text("x", encoding="utf-8")
     run_init(root=tmp_path, scan=False, agents="all")
@@ -186,3 +189,63 @@ def test_the_default_path_does_not_depend_on_the_machine(tmp_path: Path) -> None
     """The suite's conftest pins PATH: a real `claude` here must not change what init writes."""
     run_init(root=tmp_path, scan=False)
     assert (tmp_path / "CLAUDE.md").is_file() and (tmp_path / ".vscode" / "mcp.json").is_file()
+
+
+@pytest.mark.phase_3
+def test_codex_is_detected_by_repo_folder_cli_or_home_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "app"
+    repo.mkdir()
+    _on_path(monkeypatch, "codex")
+    assert _keys(repo) == {"codex"}
+    _on_path(monkeypatch)
+    assert _keys(repo) == set()
+    (repo / ".codex").mkdir()
+    assert _keys(repo) == {"codex"}
+    (repo / ".codex").rmdir()
+    # An editor extension leaves no `codex` on PATH, only the home folder.
+    home = tmp_path / "codex-home"
+    home.mkdir()
+    monkeypatch.setenv("CODEX_HOME", str(home))
+    assert _keys(repo) == {"codex"}
+
+
+@pytest.mark.phase_3
+def test_init_sets_up_codex(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _on_path(monkeypatch, "codex")
+    out = run_init(root=tmp_path, scan=False)
+    text = (tmp_path / ".codex" / "config.toml").read_text("utf-8")
+    server = tomllib.loads(text)["mcp_servers"]["whypart"]
+    assert server["command"] and server["args"][-2:] == ["--repo-root", str(tmp_path.resolve())]
+    assert RULE_BEGIN in (tmp_path / "AGENTS.md").read_text("utf-8")
+    assert ".codex/config.toml" in (tmp_path / ".gitignore").read_text("utf-8").splitlines()
+    assert "trusted" in out
+    # AGENTS.md is already written, so it is not offered as something skipped.
+    assert "--agents agents-md" not in out
+    assert "No changes" in run_init(root=tmp_path, scan=False)
+
+
+@pytest.mark.phase_3
+@pytest.mark.parametrize(
+    ("existing", "named"),
+    [('model = "gpt-5"\n', False), ('[mcp_servers.whypart]\ncommand = "mine"\n', True)],
+)
+def test_init_never_edits_an_existing_codex_config(
+    tmp_path: Path, existing: str, named: bool
+) -> None:
+    config = tmp_path / ".codex" / "config.toml"
+    config.parent.mkdir()
+    config.write_text(existing, encoding="utf-8")
+    out = run_init(root=tmp_path, scan=False, agents="codex")
+    assert config.read_text("utf-8") == existing
+    assert (".codex/config.toml exists; add this entry yourself" in out) is not named
+
+
+@pytest.mark.phase_3
+def test_codex_config_keeps_paths_with_quotes_and_non_ascii_text(tmp_path: Path) -> None:
+    root = tmp_path / 'ap "p" é 😀'
+    root.mkdir()
+    run_init(root=root, scan=False, agents="codex")
+    server = tomllib.loads((root / ".codex" / "config.toml").read_text("utf-8"))
+    assert server["mcp_servers"]["whypart"]["args"][-1] == str(root.resolve())

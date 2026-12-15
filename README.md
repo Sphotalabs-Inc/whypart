@@ -72,7 +72,7 @@ We are looking for developers to run the whole loop on a repository they really 
 us where it breaks or confuses them.
 
 1. In that repository, run `uvx whypart init`, then restart your coding agent (Claude Code,
-   Cursor or VS Code) so it picks up the MCP server and the rule.
+   Cursor, VS Code or Codex) so it picks up the MCP server and the rule.
 2. Work as usual. When your agent makes a real choice between alternatives, it records it.
 3. Run `uvx whypart ui` to review and approve what it recorded.
 4. Run `uvx whypart why <file>:<line>` on code it changed.

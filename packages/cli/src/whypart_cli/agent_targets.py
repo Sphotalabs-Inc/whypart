@@ -1,12 +1,11 @@
 """What `init` writes for each supported coding agent: its MCP config and its rule file.
 
 One table drives every agent, so adding one is a row here and not a new code path. Project-level
-files only; user-level configs (Codex, Windsurf, ...) are printed for the user, never written.
+files only; user-level configs (Windsurf, ...) are printed for the user, never written.
 """
 
 from __future__ import annotations
 
-import json
 import os
 import re
 import shutil
@@ -16,10 +15,14 @@ from pathlib import Path
 
 from whypart_core.importer.scan import RULE_BEGIN, RULE_BLOCK, RULE_END
 
+from whypart_cli.config_formats import has_server, server_config_text
+
 CLI_EXECUTABLE = "whypart"
 CLI_MODULE = "whypart_cli"
 MCP_SUBCOMMAND = "mcp"
 UVX_EXECUTABLE = "uvx"
+CODEX_HOME_ENV = "CODEX_HOME"
+CODEX_HOME_DIR = ".codex"
 # uv keeps `uvx` environments here; PATH holds one only while that process runs.
 UV_EPHEMERAL_DIR = re.compile(r"^(environments|archive)-v\d+$")
 SERVER_NAME = "whypart"
@@ -78,32 +81,37 @@ TARGETS = (
         mcp_root_key="servers",
         stdio_type=True,
     ),
+    AgentTarget("codex", "Codex", ".codex/config.toml", "AGENTS.md", mcp_root_key="mcp_servers"),
     AgentTarget("agents-md", "any agent that reads AGENTS.md", None, "AGENTS.md"),
 )
 TARGET_KEYS = tuple(t.key for t in TARGETS)
 
 # Where agents with a user-level config keep it. Printed, never written.
-USER_LEVEL_CONFIGS = (
-    ("Codex", "~/.codex/config.toml  ([mcp_servers.whypart] command / args)"),
-    ("Windsurf", "~/.codeium/windsurf/mcp_config.json"),
-)
+USER_LEVEL_CONFIGS = (("Windsurf", "~/.codeium/windsurf/mcp_config.json"),)
 
 
 ALL_AGENTS = "all"
 
 # Per agent: repo paths whose presence means the project uses it, and an executable on PATH.
+# Codex also counts its home folder: its editor extensions put no `codex` on PATH.
 _DETECT_PATHS = {
     "claude-code": ("CLAUDE.md", ".claude", ".mcp.json"),
     "cursor": (".cursor", ".cursorrules"),
     "vscode": (".vscode", ".github/copilot-instructions.md"),
+    "codex": (".codex",),
     "agents-md": ("AGENTS.md",),
 }
-_DETECT_EXECUTABLE = {"claude-code": "claude", "cursor": "cursor"}
+_DETECT_EXECUTABLE = {"claude-code": "claude", "cursor": "cursor", "codex": "codex"}
 
 
 def agent_cli_found(executable: str) -> bool:
     """Whether an agent's CLI is on PATH. One seam, so tests can pin the machine's answer."""
     return shutil.which(executable) is not None
+
+
+def codex_home() -> Path:
+    """Where Codex keeps its own settings, whichever way it was installed."""
+    return Path(os.environ.get(CODEX_HOME_ENV) or Path.home() / CODEX_HOME_DIR)
 
 
 def detection_reasons(root: Path) -> dict[str, str]:
@@ -116,6 +124,8 @@ def detection_reasons(root: Path) -> dict[str, str]:
             reasons[target.key] = f"found {found}"
         elif executable is not None and agent_cli_found(executable):
             reasons[target.key] = f"found `{executable}` on PATH"
+        elif target.key == "codex" and codex_home().is_dir():
+            reasons[target.key] = f"found {codex_home()}"
     return reasons
 
 
@@ -227,18 +237,6 @@ def mcp_server_entry(
     return {"type": "stdio", **entry} if stdio_type else entry
 
 
-def mcp_config_text(target: AgentTarget, entry: dict[str, object]) -> str:
-    return json.dumps({target.mcp_root_key: {SERVER_NAME: entry}}, indent=2) + "\n"
-
-
-def _has_entry(path: Path, target: AgentTarget) -> bool:
-    try:
-        servers = json.loads(path.read_text(encoding="utf-8")).get(target.mcp_root_key, {})
-    except (OSError, ValueError, AttributeError):
-        return False
-    return isinstance(servers, dict) and SERVER_NAME in servers
-
-
 def write_mcp_config(
     root: Path,
     target: AgentTarget,
@@ -255,10 +253,10 @@ def write_mcp_config(
     if target.mcp_path is None:
         return False
     entry = mcp_server_entry(whypart_root=whypart_root, app_root=root, stdio_type=target.stdio_type)
-    text = mcp_config_text(target, entry)
     path = root / target.mcp_path
+    text = server_config_text(path, target.mcp_root_key, SERVER_NAME, entry)
     if path.exists():
-        if not _has_entry(path, target):
+        if not has_server(path, target.mcp_root_key, SERVER_NAME):
             notes.append(f"{target.mcp_path} exists; add this entry yourself:\n{text.rstrip()}")
         return False
     path.parent.mkdir(parents=True, exist_ok=True)

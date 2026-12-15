@@ -165,6 +165,7 @@ def test_init_ends_by_pointing_at_the_ui_and_says_when_each_tab_fills_in(tmp_pat
 # --- S46: every supported agent gets its MCP config and its rule, with nothing to paste ---
 
 import json  # noqa: E402
+import tomllib  # noqa: E402
 
 from whypart_cli.agent_targets import (  # noqa: E402
     AGENT_RULE,
@@ -192,7 +193,8 @@ def test_init_writes_rule_and_config_per_agent(tmp_path: Path, target) -> None: 
     assert "decisions_for" in rule and "approved_by" in rule  # told never to pass it
     assert "Never pass `oversight` or `approved_by`" in rule
     if target.mcp_path:
-        config = json.loads((tmp_path / target.mcp_path).read_text("utf-8"))
+        parse = tomllib.loads if target.mcp_path.endswith(".toml") else json.loads
+        config = parse((tmp_path / target.mcp_path).read_text("utf-8"))
         assert "whypart" in config[target.mcp_root_key]
         assert target.mcp_path in (tmp_path / ".gitignore").read_text("utf-8").splitlines()
     assert target.rule_path not in (tmp_path / ".gitignore").read_text("utf-8").splitlines()

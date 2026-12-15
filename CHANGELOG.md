@@ -2,6 +2,14 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
+## Unreleased
+
+### Added
+
+- `init` sets up Codex: it writes `.codex/config.toml` in the repo and the rule in `AGENTS.md`.
+  Codex is detected by a `.codex` folder, `codex` on `PATH`, or its home folder. It reads the
+  project config only once you have trusted the project.
+
 ## 0.3.0a10 — pre-release
 
 ### Changed

@@ -36,7 +36,7 @@ uvx whypart why payments/retry.py:55          # one line
 uvx whypart why payments/retry.py::with_retry # one function
 ```
 
-`init` writes the MCP config and the agent rule for Claude Code, Cursor and VS Code. Your agent
+`init` writes the MCP config and the agent rule for Claude Code, Cursor, VS Code and Codex. Your agent
 then records decisions as it works; each lands as `pending` until a person approves it in the UI
 or with `whypart approve <id>`. To keep the command on your `PATH`:
 
