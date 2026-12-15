@@ -2,9 +2,11 @@
 id: dec_t6vkni
 ai_tool: claude-code
 model: claude-fable-5-2
-oversight: pending
+oversight: reviewed
 status: active
 proposed_by: human
+approved_by: iharpreet
+approved_at: '2026-12-13T05:14:03.849454Z'
 recorded_at: '2026-11-12T18:35:38.768665Z'
 justifies:
 - packages/cli/src/whypart_cli/ui_judge.py::JudgeSession
@@ -18,8 +20,8 @@ anchor_hashes:
   packages/cli/src/whypart_cli/ui_assets/judge.js:11-22: sha256:09b175c770c95b98
 watchers: []
 context: 'The UI showed conflicts and unjudged related pairs but had no way to run
-  the judge: that took the whypart judge command or a coding agent, and with
-  zero conflicts nothing on the page said so. The owner asked for a button. dec_zfty5t
+  the judge: that took the whypart judge command or a coding agent, and with zero
+  conflicts nothing on the page said so. The owner asked for a button. dec_zfty5t
   limited the model judge to the explicit CLI command, with status, ui and check only
   reading verdicts, and judging can take half an hour on a local model and sends decision
   text to whatever model is configured. Should the UI be able to start the judge,
@@ -36,13 +38,13 @@ choice: 'The UI may start the judge, but only on a person''s click; loading a pa
   with need model, and a model off the machine without consent for decision text is
   refused with need consent; the UI cannot grant consent from this card and sends
   the person to Settings. judge_pending gained two parameters, only (one pair by pair
-  key) and before_each (handed each pair before it is sent; False stops the run), so Stop ends a run after the pair
-  in flight and keeps every verdict already saved. The page shows a Check for conflicts
-  card at the top of the related-pairs list in Ask, a Check this pair button on each unjudged pair there,
-  links to that list from Overview and Review,
-  polls every two seconds while a run is going, and redraws the lists when a conflict
-  is found or the run ends. The button says Check for conflicts, not Judge, because
-  the UI already uses judged by a person to mean approved.'
+  key) and before_each (handed each pair before it is sent; False stops the run),
+  so Stop ends a run after the pair in flight and keeps every verdict already saved.
+  The page shows a Check for conflicts card at the top of the related-pairs list in
+  Ask, a Check this pair button on each unjudged pair there, links to that list from
+  Overview and Review, polls every two seconds while a run is going, and redraws the
+  lists when a conflict is found or the run ends. The button says Check for conflicts,
+  not Judge, because the UI already uses judged by a person to mean approved.'
 alternatives_rejected:
 - 'Keep the judge CLI-only and show the command with a copy button: the owner asked
   for a way to run it from the page, and the earlier walk-through found the command

@@ -2,9 +2,11 @@
 id: dec_udo1iv
 ai_tool: claude-code
 model: claude-sonnet-5-5
-oversight: pending
+oversight: reviewed
 status: active
 proposed_by: human
+approved_by: iharpreet
+approved_at: '2026-12-13T05:12:34.852580Z'
 recorded_at: '2026-11-09T22:58:57.657148Z'
 justifies:
 - packages/core/src/whypart_core/decisions/fingerprint.py::resolve_anchor
