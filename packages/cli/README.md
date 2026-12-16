@@ -10,14 +10,14 @@ a line, function, or file, and checks changes against a policy in CI.
 Everything it manages lives in a `.whypart/` directory inside your own repo. There
 is no database, no daemon, no account, and nothing runs in the background.
 
-> **Alpha (`0.3.0a12`).** Expect rough edges. Found one? [Open an issue](https://github.com/Sphotalabs-Inc/whypart/issues/new/choose) with `whypart --version`,
+> **Alpha (`0.3.0a13`).** Expect rough edges. Found one? [Open an issue](https://github.com/Sphotalabs-Inc/whypart/issues/new/choose) with `whypart --version`,
 > your OS and your coding agent.
 
 ## Watch the demo
 
-[![Watch the whypart demo: init, review in the UI, why](https://raw.githubusercontent.com/Sphotalabs-Inc/whypart/main/docs/media/demo-poster.png)](https://github.com/user-attachments/assets/548030d1-b2ea-40ab-b61b-d131aba451e5)
+[![Watch the whypart demo: init, review in the UI, why](https://raw.githubusercontent.com/Sphotalabs-Inc/whypart/main/docs/media/demo-poster.png)](https://github.com/user-attachments/assets/327e4579-b3b9-41db-8c6a-1b1fe03e3111)
 
-[Watch the demo](https://github.com/user-attachments/assets/548030d1-b2ea-40ab-b61b-d131aba451e5) (init, review in the UI, why).
+[Watch the demo](https://github.com/user-attachments/assets/327e4579-b3b9-41db-8c6a-1b1fe03e3111) (init, review in the UI, why).
 
 ## The loop
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "whypart-core"
-version = "0.3.0a12"
+version = "0.3.0a13"
 description = "Framework-free domain logic for whypart"
 readme = "README.md"
 requires-python = ">=3.12"
