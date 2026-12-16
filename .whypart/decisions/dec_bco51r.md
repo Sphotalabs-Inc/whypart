@@ -2,9 +2,11 @@
 id: dec_bco51r
 ai_tool: claude-code
 model: claude-sonnet-5-5
-oversight: pending
+oversight: reviewed
 status: active
 proposed_by: ai
+approved_by: iharpreet
+approved_at: '2026-12-15T05:07:21.129828Z'
 recorded_at: '2026-12-15T02:31:22.458809Z'
 justifies:
 - packages/core/src/whypart_core/sync/repo.py::changed_paths_since
