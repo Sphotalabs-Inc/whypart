@@ -8,7 +8,7 @@ plain files in your own repository. This is an alpha (`0.3.0a12`).
 
 A short demo of the loop (init, review in the UI, why):
 
-https://github.com/user-attachments/assets/548030d1-b2ea-40ab-b61b-d131aba451e5
+https://github.com/user-attachments/assets/327e4579-b3b9-41db-8c6a-1b1fe03e3111
 
 ```bash
 cd /path/to/your-app
