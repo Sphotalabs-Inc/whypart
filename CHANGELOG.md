@@ -2,6 +2,13 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
+## 0.3.0a13 — pre-release
+
+### Changed
+
+- The PyPI project page links a new demo video and shows a new poster. Captions for the video are
+  in `docs/media/`. The code is the same as `0.3.0a12`.
+
 ## 0.3.0a12 — pre-release
 
 ### Added

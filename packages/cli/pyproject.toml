@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "whypart"
-version = "0.3.0a12"
+version = "0.3.0a13"
 description = "Never lose the why behind AI-written code — decision capture, review, and policy checks"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -23,13 +23,13 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "whypart-core==0.3.0a12",
-    "whypart-mcp==0.3.0a12",
+    "whypart-core==0.3.0a13",
+    "whypart-mcp==0.3.0a13",
 ]
 
 [project.optional-dependencies]
 embeddings = [
-    "whypart-core[embeddings]==0.3.0a12",
+    "whypart-core[embeddings]==0.3.0a13",
 ]
 
 [project.urls]
