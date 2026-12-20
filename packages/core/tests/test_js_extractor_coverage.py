@@ -6,7 +6,13 @@ from pathlib import Path
 
 import pytest
 from whypart_core.reasoning.anchors import locus_problem
-from whypart_core.reasoning.symbols import declared_names, extract_symbols, supports
+from whypart_core.reasoning.symbols import (
+    Language,
+    declared_names,
+    extract_symbols,
+    language_for,
+    supports,
+)
 
 JSX_COMPONENT = """import React from 'react';
 
@@ -99,3 +105,93 @@ def test_typo_in_a_jsx_file_is_now_reported(tmp_path: Path) -> None:
     (tmp_path / "card.jsx").write_text(JSX_COMPONENT, encoding="utf-8")
     assert locus_problem(tmp_path, "card.jsx::Card") is None
     assert locus_problem(tmp_path, "card.jsx::Crad") == "missing_symbol"
+
+
+@pytest.mark.phase_4
+def test_regex_with_quotes_braces_and_slashes_inside_jsx() -> None:
+    source = r"""function Field({ v }) {
+  return (
+    <form>
+      <input pattern={/^https?:\/\/[^'"{}]+$/} title={v.replace(/'/g, "")} />
+      <p>it's {v}</p>
+    </form>
+  );
+}
+
+function after() {
+  return 1;
+}
+"""
+    assert _spans(source, "field.jsx") == {"Field": (1, 8), "after": (10, 12)}
+
+
+@pytest.mark.phase_4
+def test_division_after_a_regex_in_jsx_is_not_a_second_regex() -> None:
+    source = "function A() {\n  return <b n={/x/.source.length / 2} />;\n}\n"
+    assert _spans(source, "a.jsx") == {"A": (1, 3)}
+
+
+@pytest.mark.phase_4
+def test_literal_dollar_in_template_text() -> None:
+    source = """const fmt = (n) => `$${n.toFixed(2)}`;
+const note = `cost: $5, then $${n} and a trailing $`;
+
+function after() {
+  return 1;
+}
+"""
+    assert _spans(source, "money.js") == {"fmt": (1, 1), "after": (4, 6)}
+
+
+@pytest.mark.phase_4
+def test_return_after_a_line_with_no_semicolon_starts_an_expression() -> None:
+    source = """function Provider({ children }) {
+  const Context = context || Fallback
+
+  return <Context.Provider value={v}>{children}</Context.Provider>
+}
+
+function Matches(a) {
+  const x = a
+  return /'/.test(x)
+}
+"""
+    assert _spans(source, "provider.tsx") == {"Provider": (1, 5), "Matches": (7, 10)}
+
+
+@pytest.mark.phase_4
+def test_comments_between_jsx_attributes() -> None:
+    source = """function A() {
+  return (
+    <Box
+      title={x}   // "6 of 6": it's kept off the tile
+      size={1} /* starts hidden; it's animated */
+      href="http://example.com"
+    >
+      <p>don't</p>
+    </Box>
+  );
+}
+"""
+    assert _spans(source, "a.jsx") == {"A": (1, 11)}
+
+
+@pytest.mark.phase_4
+def test_double_slash_in_jsx_text_is_not_a_comment() -> None:
+    source = "function A() {\n  return <a>see http://example.com it's</a>;\n}\n"
+    assert _spans(source, "a.jsx") == {"A": (1, 3)}
+
+
+@pytest.mark.phase_4
+def test_node_shebang_routes_an_extensionless_script_to_the_js_extractor() -> None:
+    source = "#!/usr/bin/env node\nfunction run(a, b) {\n  return a < b;\n}\n"
+    assert language_for("bin/cli", source) is Language.TYPESCRIPT
+    assert _spans(source, "bin/cli") == {"run": (2, 4)}
+    assert declared_names(source, "bin/cli") == {"run"}
+
+
+@pytest.mark.phase_4
+def test_other_shebangs_keep_their_routing() -> None:
+    assert language_for("bin/tool", "#!/usr/bin/env python3\n") is Language.PYTHON
+    assert language_for("bin/tool", "#!/bin/sh\necho hi\n") is None
+    assert language_for("bin/tool", "function run() {}\n") is None

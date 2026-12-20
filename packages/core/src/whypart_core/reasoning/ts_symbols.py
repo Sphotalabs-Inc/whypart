@@ -14,13 +14,19 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from whypart_core.reasoning.jsx_scan import EXPRESSION_PRECEDERS, skip_element, starts_element
+from whypart_core.reasoning.jsx_scan import (
+    extend_word,
+    skip_element,
+    skip_regex,
+    starts_element,
+    starts_expression,
+    template_text_end,
+)
 
 TS_EXTENSIONS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs")
 # Only a plain .ts file cannot hold JSX, so `<T>(x) => x` there is a generic, never an element.
 NO_JSX_EXTENSIONS = (".ts",)
 _IDENT = r"[A-Za-z_$][\w$]*"
-_REGEX_KEYWORDS = frozenset({"return", "typeof", "case", "in", "of", "delete", "void", "throw"})
 _NOT_METHODS = frozenset({"if", "for", "while", "switch", "catch", "function", "return", "with"})
 _FUNCTION = re.compile(
     rf"(?m)^[ \t]*(?:export[ \t]+(?:default[ \t]+)?)?(?:declare[ \t]+)?(?:async[ \t]+)?"
@@ -89,56 +95,33 @@ def _mask(source: str, *, jsx: bool) -> str | None:
                 return None
             out.append(_blank(source[i : j + 1]))
             i, last, word = j + 1, c, ""
-        elif c == "`":
-            j = i + 1
-            while j < n and source[j] not in "`$":
-                j += 2 if source[j] == "\\" else 1
-            if j >= n:
+        elif c == "`" or (c == "}" and templates and templates[-1] == 0):
+            if c == "}":
+                templates.pop()  # back into template text
+            scanned = template_text_end(source, i + 1)
+            if scanned is None:
                 return None
-            if source[j] == "$" and source[j + 1 : j + 2] == "{":
+            end, opens_expression = scanned
+            if opens_expression:
                 templates.append(0)
-                out.append(_blank(source[i : j + 2]))
-                i, last, word = j + 2, "{", ""
-            elif source[j] == "`":
-                out.append(_blank(source[i : j + 1]))
-                i, last, word = j + 1, "`", ""
-            else:
-                return None
-        elif c == "}" and templates and templates[-1] == 0:
-            templates.pop()  # back into template text
-            j = i + 1
-            while j < n and source[j] not in "`$":
-                j += 2 if source[j] == "\\" else 1
-            if j >= n:
-                return None
-            if source[j] == "$" and source[j + 1 : j + 2] == "{":
-                templates.append(0)
-                out.append(_blank(source[i : j + 2]))
-                i, last, word = j + 2, "{", ""
-            else:
-                out.append(_blank(source[i : j + 1]))
-                i, last, word = j + 1, "`", ""
+            out.append(_blank(source[i:end]))
+            i, last, word = end, "{" if opens_expression else "`", ""
         elif (
             c == "<"
             and jsx
-            and (last == "" or last in EXPRESSION_PRECEDERS or word in _REGEX_KEYWORDS)
+            and starts_expression(last, word)
             and starts_element(source, i)
             and (element_end := skip_element(source, i)) is not None
         ):
             out.append(_blank(source[i:element_end]))
             i, last, word = element_end, ")", ""
         elif c == "/":
-            if last == "" or last in EXPRESSION_PRECEDERS or word in _REGEX_KEYWORDS:
-                j, in_class = i + 1, False
-                while j < n and source[j] != "\n" and (in_class or source[j] != "/"):
-                    in_class = (source[j] == "[") or (in_class and source[j] != "]")
-                    j += 2 if source[j] == "\\" else 1
-                if j >= n or source[j] != "/":
+            if starts_expression(last, word):
+                regex_end = skip_regex(source, i)
+                if regex_end is None:
                     return None
-                while j + 1 < n and source[j + 1].isalpha():
-                    j += 1
-                out.append(_blank(source[i : j + 1]))
-                i, last, word = j + 1, "/", ""
+                out.append(_blank(source[i:regex_end]))
+                i, last, word = regex_end, "/", ""
             elif last in ")]\"'`" or last.isalnum() or last in "_$":
                 out.append(c)
                 i, last, word = i + 1, "/", ""
@@ -149,10 +132,7 @@ def _mask(source: str, *, jsx: bool) -> str | None:
                 templates[-1] += (c == "{") - (c == "}")
             out.append(c)
             if not c.isspace():
-                word = word + c if (c.isalnum() or c in "_$") else ""
-                last = c
-            elif c != "\n":
-                word = word
+                word, last = extend_word(source, i, word), c
             i += 1
     return "".join(out)
 

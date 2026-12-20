@@ -38,9 +38,9 @@ _BY_EXTENSION: dict[str, Language] = {
     **dict.fromkeys(TS_EXTENSIONS, Language.TYPESCRIPT),
     **dict.fromkeys(RUST_EXTENSIONS, Language.RUST),
 }
-# A script with no extension is Python when its shebang names it (`#!/usr/bin/env python3`).
+# A script with no extension is read by its shebang: `#!/usr/bin/env python3`, `... node`.
 _SHEBANG = "#!"
-_PYTHON_SHEBANG_WORD = "python"
+_SHEBANG_LANGUAGES = (("python", Language.PYTHON), ("node", Language.TYPESCRIPT))
 
 
 def _extension(path: str) -> str:
@@ -48,18 +48,20 @@ def _extension(path: str) -> str:
 
 
 def _may_hold_jsx(path: str) -> bool:
-    return _extension(path) not in NO_JSX_EXTENSIONS
+    """A script run directly by node has no extension and cannot hold JSX; nor can plain .ts."""
+    extension = _extension(path)
+    return bool(extension) and extension not in NO_JSX_EXTENSIONS
 
 
 def language_for(path: str, source: str) -> Language | None:
-    """The extractor for ``path``: by extension, or by a Python shebang when it has none."""
+    """The extractor for ``path``: by extension, or by a python or node shebang when it has none."""
     extension = _extension(path)
     if extension:
         return _BY_EXTENSION.get(extension)
     first_line = source.split("\n", 1)[0]
-    if first_line.startswith(_SHEBANG) and _PYTHON_SHEBANG_WORD in first_line:
-        return Language.PYTHON
-    return None
+    if not first_line.startswith(_SHEBANG):
+        return None
+    return next((language for word, language in _SHEBANG_LANGUAGES if word in first_line), None)
 
 
 @dataclass(frozen=True)
