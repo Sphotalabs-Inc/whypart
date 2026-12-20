@@ -66,7 +66,7 @@ def add_consent_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser])
         "classes",
         nargs="*",
         metavar="CLASS",
-        help="decision_text, paths or repo_text (revoke with none revokes all)",
+        help="decision_text, paths, repo_text or api_key (revoke with none revokes all)",
     )
 
 
@@ -81,6 +81,8 @@ def class_counts(root: Path, classes: list[DataClass]) -> dict[DataClass, str]:
             counts[item] = f"{total} decision(s) in this repo"
         elif item is DataClass.PATHS:
             counts[item] = f"{len(source_files(root))} source file path(s)"
+        elif item is DataClass.API_KEY:
+            counts[item] = "one environment variable, read when the request is made"
         else:
             from whypart_cli.init_cmd import scan_candidates
 
@@ -116,6 +118,8 @@ def ensure_consent(
     print(f"`whypart {command}` would send this to {host}, which is off your machine:")
     for line in _describe(root, missing):
         print(line)
+    if DataClass.API_KEY in missing:
+        print(f"  the key is read from the environment variable {config.api_key_env}")
     if DataClass.REPO_TEXT in missing:
         print("  see exactly what is sent: `whypart consent --preview repo_text`")
     if sys.stdin.isatty() and sys.stdout.isatty():
@@ -203,7 +207,10 @@ def run_consent_cmd(args: argparse.Namespace) -> int:
         print("consent withdrawn" + (": " + " ".join(c.value for c in classes) if classes else ""))
         return EXIT_PASS
     if not classes:
-        print("error: name what to allow: decision_text, paths or repo_text", file=sys.stderr)
+        print(
+            "error: name what to allow: decision_text, paths, repo_text or api_key",
+            file=sys.stderr,
+        )
         return EXIT_USAGE
     try:
         grant(root, config, classes)

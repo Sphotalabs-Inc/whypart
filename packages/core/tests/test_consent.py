@@ -70,7 +70,11 @@ def test_a_grant_does_not_follow_the_repo_to_a_different_destination(tmp_path: P
 def test_revoke_takes_effect_at_once_for_named_classes_or_everything(tmp_path: Path) -> None:
     grant(tmp_path, CLOUD, list(DataClass), now=WHEN)
     revoke(tmp_path, [DataClass.PATHS])
-    assert granted_classes(tmp_path, CLOUD) == {DataClass.DECISION_TEXT, DataClass.REPO_TEXT}
+    assert granted_classes(tmp_path, CLOUD) == {
+        DataClass.DECISION_TEXT,
+        DataClass.REPO_TEXT,
+        DataClass.API_KEY,
+    }
     revoke(tmp_path)
     assert granted_classes(tmp_path, CLOUD) == set()
 
@@ -109,3 +113,33 @@ def test_the_consent_file_never_lands_in_the_repo(tmp_path: Path) -> None:
     assert not any(tmp_path.rglob("consent.yml"))
     assert (consent_dir() / "consent.yml").is_file()
     assert repo_key(tmp_path) == str(tmp_path.resolve())  # not a git repo: keyed by path
+
+
+KEYED = GATEWAY.model_copy(update={"api_key_env": "LLM_KEY"})
+
+
+@pytest.mark.phase_5
+def test_a_configured_key_needs_its_own_grant_even_when_the_caller_names_no_class(
+    tmp_path: Path,
+) -> None:
+    assert missing_classes(tmp_path, KEYED, []) == [DataClass.API_KEY]
+    assert missing_classes(tmp_path, GATEWAY, []) == []
+
+    grant(tmp_path, KEYED, [DataClass.REPO_TEXT], now=WHEN)
+
+    assert missing_classes(tmp_path, KEYED, [DataClass.REPO_TEXT]) == [DataClass.API_KEY]
+    grant(tmp_path, KEYED, [DataClass.API_KEY], now=WHEN)
+    assert missing_classes(tmp_path, KEYED, [DataClass.REPO_TEXT]) == []
+
+
+@pytest.mark.phase_5
+def test_a_key_grant_does_not_cover_a_different_environment_variable(tmp_path: Path) -> None:
+    grant(tmp_path, KEYED, [DataClass.API_KEY], now=WHEN)
+    other = KEYED.model_copy(update={"api_key_env": "AWS_SECRET_ACCESS_KEY"})
+    assert missing_classes(tmp_path, other, []) == [DataClass.API_KEY]
+
+
+@pytest.mark.phase_5
+def test_a_loopback_model_never_needs_a_key_grant(tmp_path: Path) -> None:
+    keyed_local = LOCAL.model_copy(update={"api_key_env": "LLM_KEY"})
+    assert missing_classes(tmp_path, keyed_local, []) == []

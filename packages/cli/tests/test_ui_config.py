@@ -18,6 +18,7 @@ from test_ui_server import _UiServer
 from whypart_cli import ui_config
 from whypart_cli.main import EXIT_PASS, main
 from whypart_cli.ui_html import assets_dir
+from whypart_core.consent import DataClass, grant
 from whypart_core.importer.config import (
     CONFIG_PATH,
     ExtractorConfig,
@@ -289,3 +290,37 @@ def test_post_config_refuses_a_clear_text_or_credentialed_base_url(
         assert status == 400
         assert "base_url" in payload["error"] and "pw-123456" not in payload["error"]
     assert not (tmp_path / CONFIG_PATH).exists()
+
+
+@pytest.mark.phase_5
+def test_config_test_refuses_to_send_a_key_until_it_is_allowed(
+    tmp_path: Path, ui: _UiServer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A committed config picks the variable and the host, so a click alone must not send it."""
+    write_extractor_config(
+        tmp_path,
+        ExtractorConfig(
+            provider=ExtractorProvider.OPENAI_COMPATIBLE,
+            base_url="https://llm.example.com/v1",
+            model="m",
+            api_key_env="AWS_SECRET_ACCESS_KEY",
+        ),
+    )
+    probed: list[ExtractorConfig] = []
+
+    def recording_probe(config: ExtractorConfig) -> ProbeResult:
+        probed.append(config)
+        return ProbeResult(ok=True, latency_ms=1.0, model=config.model, message="sent")
+
+    monkeypatch.setattr(ui_config, "probe_connection", recording_probe)
+
+    status, raw = ui.request("POST", "/api/config/test", body=b"{}")
+    assert status == 409
+    assert json.loads(raw)["need"] == "consent"
+    assert probed == []
+
+    config = load_extractor_config(tmp_path)
+    grant(tmp_path, config, [DataClass.API_KEY])
+    status, _ = ui.request("POST", "/api/config/test", body=b"{}")
+    assert status == 200
+    assert len(probed) == 1

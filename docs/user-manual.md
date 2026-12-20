@@ -419,6 +419,11 @@ data, per repo:
 | `decision_text` | `judge` | The context and choice of your decisions |
 | `paths` | `map` | File and route paths; never file contents |
 | `repo_text` | `import`, `catchup` | Your docs, and your commit messages with their bodies; never diffs or authors |
+| `api_key` | every call and `config --test`, when `api_key_env` is set | The secret in the named environment variable, sent as an auth header |
+
+The key is allowed for one address and one variable name together. `.whypart/config.yml` is
+committed, so a repo you cloned can name any variable and any host; whypart shows both and asks
+before it sends the key, including for **Test connection**.
 
 The first time a command needs a kind you have not allowed, it shows what it would send and
 asks. In CI it refuses instead. Manage this with `whypart consent` or in **Settings**. The

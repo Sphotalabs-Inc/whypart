@@ -19,6 +19,7 @@ import shlex
 from pathlib import Path
 from typing import Any
 
+from whypart_core.consent import destination, missing_classes
 from whypart_core.importer.config import (
     ConfigError,
     ExtractorConfig,
@@ -32,6 +33,8 @@ from whypart_core.importer.config import (
 from whypart_core.importer.probe import probe_connection
 
 from whypart_cli.config_cmd import PROVIDER_CHOICES, parse_provider
+
+HTTP_CONFLICT = 409
 
 # The four fields the UI may set — mirrors ExtractorConfig, none of which can hold a
 # secret. Anything else in a request body is not written.
@@ -130,5 +133,11 @@ def handle_test_config(root: Path) -> JsonResponse:
         return 500, {"error": str(exc)}
     if config.provider is ExtractorProvider.DISABLED:
         return 400, {"error": _DISABLED_MESSAGE}
+    if missing_classes(root, config, []):
+        return HTTP_CONFLICT, {
+            "error": f"Testing sends your API key to {destination(config)}, which is off your "
+            "machine. Allow it in Settings first.",
+            "need": "consent",
+        }
     result = probe_connection(config)
     return 200, {"ok": result.ok, "message": result.message}
