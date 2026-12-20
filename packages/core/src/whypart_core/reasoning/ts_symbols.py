@@ -4,7 +4,8 @@ Handles top-level ``function`` and ``class`` declarations, ``const NAME = (...) 
 ``= function`` expressions, and class methods. Source is first *masked* (comments, strings,
 template text and regex literals blanked, line structure kept) so braces can be matched safely.
 Whenever the text is ambiguous the answer is nothing: a wrong symbol is worse than none, and a
-locus without a symbol simply stays a fingerprinted line range.
+locus without a symbol simply stays a fingerprinted line range. JSX elements are skipped whole
+(see ``jsx_scan``), and a leading ``#!`` line is a comment.
 """
 
 from __future__ import annotations
@@ -13,9 +14,12 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-TS_EXTENSIONS = (".ts", ".tsx", ".js", ".jsx")
+from whypart_core.reasoning.jsx_scan import EXPRESSION_PRECEDERS, skip_element, starts_element
+
+TS_EXTENSIONS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs")
+# Only a plain .ts file cannot hold JSX, so `<T>(x) => x` there is a generic, never an element.
+NO_JSX_EXTENSIONS = (".ts",)
 _IDENT = r"[A-Za-z_$][\w$]*"
-_REGEX_PRECEDERS = frozenset("(,=:[!&|?{};+-*%<>~^")
 _REGEX_KEYWORDS = frozenset({"return", "typeof", "case", "in", "of", "delete", "void", "throw"})
 _NOT_METHODS = frozenset({"if", "for", "while", "switch", "catch", "function", "return", "with"})
 _FUNCTION = re.compile(
@@ -52,8 +56,10 @@ def _blank(text: str) -> str:
     return "".join(c if c == "\n" else " " for c in text)
 
 
-def _mask(source: str) -> str | None:
-    """``source`` with comments, strings, templates and regexes blanked; None when unsure."""
+def _mask(source: str, *, jsx: bool) -> str | None:
+    """``source`` with comments, strings, templates, regexes and (with ``jsx``) JSX elements
+    blanked; None when unsure.
+    """
     out: list[str] = []
     i, n = 0, len(source)
     templates: list[int] = []  # open ${ } depth per nested template expression
@@ -62,7 +68,7 @@ def _mask(source: str) -> str | None:
     while i < n:
         c = source[i]
         nxt = source[i + 1] if i + 1 < n else ""
-        if c == "/" and nxt == "/":
+        if (c == "/" and nxt == "/") or (i == 0 and c == "#" and nxt == "!"):
             end = source.find("\n", i)
             end = n if end < 0 else end
             out.append(_blank(source[i:end]))
@@ -112,8 +118,17 @@ def _mask(source: str) -> str | None:
             else:
                 out.append(_blank(source[i : j + 1]))
                 i, last, word = j + 1, "`", ""
+        elif (
+            c == "<"
+            and jsx
+            and (last == "" or last in EXPRESSION_PRECEDERS or word in _REGEX_KEYWORDS)
+            and starts_element(source, i)
+            and (element_end := skip_element(source, i)) is not None
+        ):
+            out.append(_blank(source[i:element_end]))
+            i, last, word = element_end, ")", ""
         elif c == "/":
-            if last == "" or last in _REGEX_PRECEDERS or word in _REGEX_KEYWORDS:
+            if last == "" or last in EXPRESSION_PRECEDERS or word in _REGEX_KEYWORDS:
                 j, in_class = i + 1, False
                 while j < n and source[j] != "\n" and (in_class or source[j] != "/"):
                     in_class = (source[j] == "[") or (in_class and source[j] != "]")
@@ -262,9 +277,9 @@ def _after_function_keyword(text: str, index: int) -> int:
     return _FUNCTION_EXPR_NAME.match(text, index).end()  # type: ignore[union-attr]
 
 
-def extract_ts_symbols(source: str) -> list[TsSpan]:
+def extract_ts_symbols(source: str, *, jsx: bool = True) -> list[TsSpan]:
     """Top-level functions, classes, function-valued consts and class methods; [] when unsure."""
-    text = _mask(source)
+    text = _mask(source, jsx=jsx)
     if text is None:
         return []
     levels = _depths(text)
@@ -306,14 +321,14 @@ def extract_ts_symbols(source: str) -> list[TsSpan]:
     return spans
 
 
-def declared_ts_names(source: str) -> set[str] | None:
+def declared_ts_names(source: str, *, jsx: bool = True) -> set[str] | None:
     """Every function, class or variable name declared at any nesting depth; None when unsure.
 
     For asking whether a name still exists, not where it is: comments and strings are masked
     first, so mentioning a name is not declaring it, but a function inside a wrapper such as
     an IIFE counts, which `extract_ts_symbols` deliberately skips.
     """
-    text = _mask(source)
+    text = _mask(source, jsx=jsx)
     if text is None:
         return None
     return {

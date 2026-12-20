@@ -19,6 +19,7 @@ from whypart_core.reasoning.rust_symbols import (
     extract_rust_symbols,
 )
 from whypart_core.reasoning.ts_symbols import (
+    NO_JSX_EXTENSIONS,
     TS_EXTENSIONS,
     declared_ts_names,
     extract_ts_symbols,
@@ -44,6 +45,10 @@ _PYTHON_SHEBANG_WORD = "python"
 
 def _extension(path: str) -> str:
     return PurePosixPath(path).suffix.lower()
+
+
+def _may_hold_jsx(path: str) -> bool:
+    return _extension(path) not in NO_JSX_EXTENSIONS
 
 
 def language_for(path: str, source: str) -> Language | None:
@@ -116,7 +121,10 @@ def extract_symbols(source: str, path: str) -> list[SymbolSpan]:
     if language is Language.PYTHON:
         return _python_symbols(source)
     if language is Language.TYPESCRIPT:
-        return [SymbolSpan(t.name, t.start, t.end) for t in extract_ts_symbols(source)]
+        return [
+            SymbolSpan(t.name, t.start, t.end)
+            for t in extract_ts_symbols(source, jsx=_may_hold_jsx(path))
+        ]
     if language is Language.RUST:
         return [SymbolSpan(r.name, r.start, r.end) for r in extract_rust_symbols(source)]
     return []
@@ -148,7 +156,7 @@ def declared_names(source: str, path: str) -> set[str] | None:
     if language is Language.PYTHON:
         return _declared_python_names(source)
     if language is Language.TYPESCRIPT:
-        return declared_ts_names(source)
+        return declared_ts_names(source, jsx=_may_hold_jsx(path))
     if language is Language.RUST:
         return declared_rust_names(source)
     return None
