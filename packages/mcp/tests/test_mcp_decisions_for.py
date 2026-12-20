@@ -41,6 +41,20 @@ def test_decisions_for_returns_covering_decisions(tmp_path: Path) -> None:
 
 
 @pytest.mark.phase_4
+def test_decisions_for_whole_file_finds_symbol_anchored_decisions(tmp_path: Path) -> None:
+    (tmp_path / "pay").mkdir()
+    (tmp_path / "pay" / "retry.py").write_text(
+        "def retry():\n    return 1\n\n\ndef other():\n    return 2\n", encoding="utf-8"
+    )
+    _record(tmp_path, "dec_sym001", ["pay/retry.py::retry"])
+    _record(tmp_path, "dec_sym002", ["pay/retry.py::other"])
+    whole = call_decisions_for(tmp_path, paths=["pay/retry.py"])
+    assert {d["id"] for d in whole["decisions"]} == {"dec_sym001", "dec_sym002"}
+    narrowed = call_decisions_for(tmp_path, paths=["pay/retry.py"], line=2)
+    assert [d["id"] for d in narrowed["decisions"]] == ["dec_sym001"]
+
+
+@pytest.mark.phase_4
 def test_decisions_for_excludes_out_of_force(tmp_path: Path) -> None:
     _record(tmp_path, "dec_live01", ["pay/retry.py:1-5"])
     _record(tmp_path, "dec_gone01", ["pay/retry.py:1-5"])
