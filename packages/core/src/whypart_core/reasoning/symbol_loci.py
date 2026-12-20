@@ -3,14 +3,22 @@
 A ``path:line`` locus is upgraded to ``path::symbol`` only when that name has exactly one span in
 the file: a line inside one ``cfg`` variant, or a Python setter that shares its getter's name,
 keeps its fingerprinted line range, because the shared name would also cover code the line does
-not point at. A ``path::symbol`` locus earns a warning when `why` cannot resolve it in that file
-type, or when it names several spans and so covers all of them.
+not point at. A locus earns a warning when its file does not exist, when a ``path::symbol`` names
+nothing in the file or an extractor cannot tell, when `why` cannot resolve symbols in that file
+type, or when the symbol names several spans and so covers all of them.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
+from whypart_core.reasoning.anchors import (
+    MISSING_SYMBOL,
+    UNVERIFIABLE,
+    names_no_file,
+    split_locus,
+    symbol_status,
+)
 from whypart_core.reasoning.symbols import SymbolSpan, extract_symbols, supports
 from whypart_core.repo_files import read_repo_text
 
@@ -19,12 +27,18 @@ class LocusSources:
     """Reads each repository file once, however many loci name it."""
 
     def __init__(self, root: Path) -> None:
-        self._root = root
+        self.root = root
+        self._sources: dict[str, str | None] = {}
         self._spans: dict[str, list[SymbolSpan] | None] = {}
+
+    def source(self, path: str) -> str | None:
+        if path not in self._sources:
+            self._sources[path] = read_repo_text(self.root, path)
+        return self._sources[path]
 
     def spans(self, path: str) -> list[SymbolSpan] | None:
         if path not in self._spans:
-            source = read_repo_text(self._root, path)
+            source = self.source(path)
             self._spans[path] = None if source is None else extract_symbols(source, path)
         return self._spans[path]
 
@@ -49,24 +63,48 @@ def anchor_line_loci(loci: list[str], sources: LocusSources) -> list[str]:
     return anchored
 
 
+def _symbol_warning(locus: str, path: str, symbol: str, sources: LocusSources) -> str | None:
+    if not supports(path):
+        return (
+            f"justifies {locus!r} names a symbol in a file type whypart cannot read "
+            f"symbols from, so `whypart why {path}:<line>` will not find it; use "
+            f"{path}:START-END instead"
+        )
+    source = sources.source(path)
+    status = UNVERIFIABLE if source is None else symbol_status(source, symbol, path)
+    if status == MISSING_SYMBOL:
+        return (
+            f"justifies {locus!r} names {symbol!r}, which {path} does not declare; check the "
+            "spelling, or use "
+            f"{path}:START-END"
+        )
+    if status == UNVERIFIABLE:
+        return (
+            f"justifies {locus!r} could not be checked: whypart cannot tell whether {path} "
+            f"declares {symbol!r}, so a typo here would go unnoticed; use {path}:START-END "
+            "if it does not resolve in `whypart why`"
+        )
+    count = sum(span.name == symbol for span in sources.spans(path) or [])
+    if count > 1:
+        return (
+            f"justifies {locus!r} names {count} definitions of {symbol!r} (such as cfg "
+            f"variants) and covers all of them; use {path}:START-END to name just one"
+        )
+    return None
+
+
 def symbol_locus_warnings(loci: list[str], sources: LocusSources) -> list[str]:
-    """Name ``path::symbol`` loci that `why` cannot resolve, or that cover several variants."""
+    """Name loci that point at nothing, cannot be checked, or that `why` cannot resolve."""
     warnings: list[str] = []
     for locus in loci:
-        path, separator, symbol = locus.partition("::")
-        if not separator:
+        path, symbol = split_locus(locus)
+        if not path:
             continue
-        if not supports(path):
+        if names_no_file(sources.root, path):
             warnings.append(
-                f"justifies {locus!r} names a symbol in a file type whypart cannot read "
-                f"symbols from, so `whypart why {path}:<line>` will not find it; use "
-                f"{path}:START-END instead"
+                f"justifies {locus!r} names {path}, which is not a file in this repository; "
+                "check the path, relative to the project root"
             )
-            continue
-        count = sum(span.name == symbol for span in sources.spans(path) or [])
-        if count > 1:
-            warnings.append(
-                f"justifies {locus!r} names {count} definitions of {symbol!r} (such as cfg "
-                f"variants) and covers all of them; use {path}:START-END to name just one"
-            )
+        elif symbol is not None and (warning := _symbol_warning(locus, path, symbol, sources)):
+            warnings.append(warning)
     return warnings

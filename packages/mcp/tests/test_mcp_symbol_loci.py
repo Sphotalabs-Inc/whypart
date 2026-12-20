@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 from whypart_core.decisions.format import parse_decision_markdown
+from whypart_core.reasoning.anchors import locus_problem
 from whypart_mcp.tools import call_record_decision
 
 FS = (
@@ -77,3 +78,38 @@ def test_symbol_in_unreadable_file_type_is_saved_with_a_warning(tmp_path: Path) 
     assert result["ok"] and _justifies(result) == ["cmd/run.go::Run"]
     assert len(result["warnings"]) == 1
     assert "cmd/run.go:START-END" in result["warnings"][0]
+
+
+@pytest.mark.phase_3
+@pytest.mark.parametrize("locus", ["src/gone.py::run", "src/gone.py:3-9", "src/gone.py"])
+def test_locus_in_a_missing_file_is_warned_about(tmp_path: Path, locus: str) -> None:
+    result = _record(tmp_path, locus)
+    assert result["ok"]
+    assert [w for w in result["warnings"] if "not a file in this repository" in w]
+
+
+@pytest.mark.phase_3
+def test_symbol_the_file_does_not_declare_is_warned_about(tmp_path: Path) -> None:
+    _write(tmp_path, "card.jsx", "export function Card() {\n  return <p>it's</p>;\n}\n")
+    result = _record(tmp_path, "card.jsx::Crad")
+    assert [w for w in result["warnings"] if "does not declare" in w]
+    assert _record(tmp_path, "card.jsx::Card")["warnings"] == []
+
+
+@pytest.mark.phase_3
+@pytest.mark.parametrize(
+    ("relative", "text"),
+    [("run", "echo hi\n"), ("broken.js", "const a = `never closed\nfunction run() {}\n")],
+)
+def test_symbol_that_cannot_be_checked_is_warned_about(
+    tmp_path: Path, relative: str, text: str
+) -> None:
+    _write(tmp_path, relative, text)
+    result = _record(tmp_path, f"{relative}::run")
+    assert [w for w in result["warnings"] if "could not be checked" in w]
+
+
+@pytest.mark.phase_3
+def test_a_ledger_audit_stays_silent_when_unsure(tmp_path: Path) -> None:
+    _write(tmp_path, "broken.js", "const a = `never closed\nfunction run() {}\n")
+    assert locus_problem(tmp_path, "broken.js::run") is None

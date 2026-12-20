@@ -22,33 +22,53 @@ from whypart_core.repo_files import read_repo_text, resolves_inside
 
 MISSING_FILE = "missing_file"
 MISSING_SYMBOL = "missing_symbol"
+UNVERIFIABLE = "unverifiable"
 ANCHOR_MOVED = "anchor_moved"
 ANCHOR_LOST = "anchor_lost"
 
 
-def locus_problem(root: Path, locus: str) -> str | None:
-    """``missing_file`` or ``missing_symbol`` when the anchor points at nothing, else ``None``."""
+def split_locus(locus: str) -> tuple[str, str | None]:
+    """``(file part, symbol)`` of a locus; the symbol is None for a path or ``path:START-END``."""
     file_part, separator, symbol = locus.partition("::")
     if not separator:
-        file_part = locus.rpartition(":")[0] or locus
-    file_part = file_part.strip()
+        return (locus.rpartition(":")[0] or locus).strip(), None
+    return file_part.strip(), symbol
+
+
+def names_no_file(root: Path, file_part: str) -> bool:
+    """Whether ``file_part`` is no file in the repo: absent, or resolving outside it."""
+    path = root / file_part
+    return not path.exists() or not resolves_inside(root.resolve(), path)
+
+
+def symbol_status(source: str, symbol: str, path: str) -> str | None:
+    """``missing_symbol``, ``unverifiable`` (no extractor can tell), or None when it is there."""
+    if symbol_exists(source, symbol, path):
+        return None
+    declared = declared_names(source, path)
+    if declared is None:
+        return UNVERIFIABLE
+    return None if symbol.rpartition(".")[2] in declared else MISSING_SYMBOL
+
+
+def locus_problem(root: Path, locus: str) -> str | None:
+    """``missing_file`` or ``missing_symbol`` when the anchor points at nothing, else ``None``.
+
+    Silent when unsure: this flags anchors already in the ledger, where a false alarm is noise.
+    Recording a new one warns about the unsure case too (see ``symbol_loci``).
+    """
+    file_part, symbol = split_locus(locus)
     if not file_part:
         return None
-    path = root / file_part
     # A locus that resolves outside the repo names no file in it, wherever it points.
-    if not path.exists() or not resolves_inside(root.resolve(), path):
+    if names_no_file(root, file_part):
         return MISSING_FILE
-    if not separator or not supports(file_part):
+    if symbol is None or not supports(file_part):
         return None
     source = read_repo_text(root, file_part)
     if source is None:
         return None
-    if symbol_exists(source, symbol, file_part):
-        return None
-    declared = declared_names(source, file_part)
-    if declared is None or symbol.rpartition(".")[2] in declared:
-        return None
-    return MISSING_SYMBOL
+    return MISSING_SYMBOL if symbol_status(source, symbol, file_part) == MISSING_SYMBOL else None
 
 
 def drifted_loci(
