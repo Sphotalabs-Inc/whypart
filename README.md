@@ -10,6 +10,9 @@ A short demo of the loop (init, review in the UI, why):
 
 https://github.com/user-attachments/assets/327e4579-b3b9-41db-8c6a-1b1fe03e3111
 
+The full narrated walkthrough (6:40) is on [YouTube](https://www.youtube.com/watch?v=U83gRqUWE68).
+It works with Codex, Claude Code, VS Code (Copilot agent mode), Cursor and any other MCP agent.
+
 ```bash
 cd /path/to/your-app
 uvx whypart init                         # .whypart/, the MCP config and the agent rule
