@@ -155,10 +155,12 @@ def test_config_test_refuses_to_send_a_key_to_a_host_nobody_allowed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     probed: list[ExtractorConfig] = []
-    monkeypatch.setattr(
-        "whypart_cli.config_cmd.probe_connection",
-        lambda config: probed.append(config) or pytest.fail("the probe must not run"),
-    )
+
+    def recording_probe(config: ExtractorConfig) -> None:
+        probed.append(config)
+        pytest.fail("the probe must not run")
+
+    monkeypatch.setattr("whypart_cli.config_cmd.probe_connection", recording_probe)
     keyed = ExtractorConfig(
         provider=ExtractorProvider.OPENAI_COMPATIBLE,
         base_url="https://llm.example.com/v1",

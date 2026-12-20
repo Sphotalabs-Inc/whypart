@@ -33,7 +33,7 @@ from whypart_core.reasoning.symbol_loci import (
 )
 from whypart_core.reasoning.why import WhyHit, WhyTarget, match_rank, resolve_why
 
-from whypart_mcp.hits import QUERY_LIMIT, compact_hit, in_force, in_force_first
+from whypart_mcp.hits import QUERY_LIMIT, compact_hit, in_force, in_force_first, is_rejected
 
 _LINE_LOCUS = re.compile(r":\d+(-\d+)?$")
 
@@ -136,7 +136,7 @@ def call_query_decisions(
             )
     else:
         hits = query_decisions(records, QueryDecisionsInput(query=query, paths=list(paths or [])))
-    ranked = in_force_first(hits)
+    ranked = in_force_first([hit for hit in hits if not is_rejected(hit)])
     shown = ranked[: max(limit, 0)]
     superseded_map = superseded_by_map(records)
     return {

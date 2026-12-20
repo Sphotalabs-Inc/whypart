@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 from whypart_core.decisions.lifecycle import retire_decision
+from whypart_core.decisions.service import approve_decision
+from whypart_core.models.decision import DecisionOversight
 from whypart_mcp.server import create_mcp_server
 from whypart_mcp.tools import call_decisions_for, call_record_decision
 
@@ -46,6 +48,22 @@ def test_decisions_for_excludes_out_of_force(tmp_path: Path) -> None:
     _record(tmp_path, "dec_gone01", ["pay/retry.py:1-5"])
     retire_decision(
         "dec_gone01", root=tmp_path, retired_by="p", retired_at=datetime.now(UTC), reason="gone"
+    )
+    found = call_decisions_for(tmp_path, paths=["pay/retry.py"])
+    assert [d["id"] for d in found["decisions"]] == ["dec_live01"]
+    assert found["out_of_force"] == 1
+
+
+@pytest.mark.phase_4
+def test_decisions_for_withholds_a_decision_a_person_rejected(tmp_path: Path) -> None:
+    _record(tmp_path, "dec_live01", ["pay/retry.py:1-5"])
+    _record(tmp_path, "dec_nope01", ["pay/retry.py:1-5"])
+    approve_decision(
+        "dec_nope01",
+        root=tmp_path,
+        verdict=DecisionOversight.REJECTED,
+        approved_by="p",
+        approved_at=datetime.now(UTC),
     )
     found = call_decisions_for(tmp_path, paths=["pay/retry.py"])
     assert [d["id"] for d in found["decisions"]] == ["dec_live01"]

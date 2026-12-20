@@ -10,13 +10,23 @@ from collections.abc import Sequence
 from typing import Any
 
 from whypart_core.decisions import render_decision_markdown
-from whypart_core.models.decision import OUT_OF_FORCE, DecisionRecord
+from whypart_core.models.decision import OUT_OF_FORCE, DecisionOversight, DecisionRecord
 
 QUERY_LIMIT = 10
 
 
+def is_rejected(record: DecisionRecord) -> bool:
+    """A person looked and said no. The record stays on disk, but an agent is never given it."""
+    return record.frontmatter.oversight is DecisionOversight.REJECTED
+
+
 def in_force(record: DecisionRecord) -> bool:
-    return record.frontmatter.status not in OUT_OF_FORCE
+    """Guidance an agent may follow: not retired or superseded, and not rejected by a person.
+
+    Rejection is an oversight verdict and leaves ``status`` active, so the status alone
+    cannot be trusted to say whether a record is still guidance.
+    """
+    return record.frontmatter.status not in OUT_OF_FORCE and not is_rejected(record)
 
 
 def in_force_first(records: Sequence[DecisionRecord]) -> list[DecisionRecord]:

@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 from whypart_core.decisions.lifecycle import retire_decision
+from whypart_core.decisions.service import approve_decision
+from whypart_core.models.decision import DecisionOversight
 from whypart_mcp.hits import QUERY_LIMIT
 from whypart_mcp.tools import call_query_decisions, call_record_decision
 
@@ -75,3 +77,20 @@ def test_query_in_force_first(tmp_path: Path) -> None:
         hits = call_query_decisions(tmp_path, query="cache catalog", semantic=semantic)["decisions"]
         assert [h["id"] for h in hits] == ["dec_zzz001", "dec_aaa001"]
         assert hits[1]["retired_reason"] == "gone"
+
+
+@pytest.mark.phase_4
+def test_query_never_returns_a_decision_a_person_rejected(tmp_path: Path) -> None:
+    _record(tmp_path, "dec_keep001")
+    _record(tmp_path, "dec_nope001")
+    approve_decision(
+        "dec_nope001",
+        root=tmp_path,
+        verdict=DecisionOversight.REJECTED,
+        approved_by="p",
+        approved_at=datetime.now(UTC),
+    )
+    for semantic in (False, True):
+        found = call_query_decisions(tmp_path, query="cache catalog", semantic=semantic)
+        assert [h["id"] for h in found["decisions"]] == ["dec_keep001"]
+        assert found["total"] == 1
