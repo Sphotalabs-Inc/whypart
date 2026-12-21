@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from whypart_core.importer.scan import RULE_BEGIN, RULE_BLOCK, RULE_END
+from whypart_core.repo_files import contained_path
 
 from whypart_cli.config_formats import has_server, server_config_text
 
@@ -255,7 +256,7 @@ def write_mcp_config(
     if target.mcp_path is None:
         return False
     entry = mcp_server_entry(whypart_root=whypart_root, app_root=root, stdio_type=target.stdio_type)
-    path = root / target.mcp_path
+    path = contained_path(root, root / target.mcp_path)
     text = server_config_text(path, target.mcp_root_key, SERVER_NAME, entry)
     if path.exists():
         if not has_server(path, target.mcp_root_key, SERVER_NAME):
@@ -287,7 +288,7 @@ def write_rule(root: Path, target: AgentTarget, actions: list[str]) -> None:
 
     Bytes are read and written raw so a file's own line endings survive a rewrite.
     """
-    path = root / target.rule_path
+    path = contained_path(root, root / target.rule_path)
     existed = path.exists()
     current = path.read_bytes().decode("utf-8") if existed else ""
     wanted = MDC_FRONTMATTER + AGENT_RULE if target.owns_rule_file else _merge_block(current)

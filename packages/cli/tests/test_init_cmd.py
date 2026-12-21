@@ -272,3 +272,23 @@ def test_init_falls_back_to_uvx_when_run_through_uvx(
     run_init(agents="all", root=app, scan=False)
     entry = json.loads((app / ".mcp.json").read_text("utf-8"))["mcpServers"]["whypart"]
     assert entry["command"] == "uvx" and entry["args"][:2] == ["whypart", "mcp"]
+
+
+@pytest.mark.phase_5
+def test_init_does_not_write_agent_files_through_a_committed_link(tmp_path: Path) -> None:
+    import os
+
+    repo, outside = tmp_path / "repo", tmp_path / "outside"
+    repo.mkdir()
+    outside.mkdir()
+    victim = outside / "notes.md"
+    victim.write_text("private\n", encoding="utf-8")
+    try:
+        os.symlink(victim, repo / "CLAUDE.md")
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are not available here")
+
+    with pytest.raises(ValueError, match="outside the repository"):
+        run_init(root=repo, scan=False, agents="claude-code")
+
+    assert victim.read_text(encoding="utf-8") == "private\n"

@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field
 from whypart_core.layout import LEDGER_DIR
 from whypart_core.models.decision import DecisionRecord
 from whypart_core.privacy.pii_linter import lint_text
+from whypart_core.repo_files import contained_path
 
 DISMISSED_PATH = LEDGER_DIR / "dismissed.yml"
 DISMISSED_VERSION = "1"
@@ -151,7 +152,7 @@ def dismissed_keys(root: Path) -> set[str]:
 
 def write_dismissals(root: Path, entries: list[Dismissal]) -> Path:
     """Write the dismissal file, sorted by pair for a stable diff."""
-    path = root / DISMISSED_PATH
+    path = contained_path(root, root / DISMISSED_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload: dict[str, Any] = {
         "version": DISMISSED_VERSION,

@@ -17,6 +17,7 @@ import yaml
 from pydantic import BaseModel
 
 from whypart_core.layout import LEDGER_DIR
+from whypart_core.repo_files import contained_path
 
 STATE_PATH = LEDGER_DIR / "state.yml"
 
@@ -54,7 +55,7 @@ def load_sync_state(root: Path, *, state_path: Path | None = None) -> SyncState:
 
 def write_sync_state(root: Path, state: SyncState, *, state_path: Path | None = None) -> Path:
     """Persist the watermark. Only ever called after a scan actually completed."""
-    path = root / (state_path or STATE_PATH)
+    path = contained_path(root, root / (state_path or STATE_PATH))
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"sync": state.model_dump(mode="json", exclude_none=True)}
     path.write_text(

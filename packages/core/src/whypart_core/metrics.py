@@ -13,6 +13,7 @@ from pathlib import Path
 import yaml
 
 from whypart_core.layout import LEDGER_DIR
+from whypart_core.repo_files import RepoBoundaryError, contained_path
 
 METRICS_PATH = LEDGER_DIR / "metrics.jsonl"
 METRICS_CONFIG_PATH = LEDGER_DIR / "config.yml"
@@ -84,11 +85,11 @@ def _append(root: Path, payloads: list[dict[str, MetricValue]]) -> None:
     """Append every payload in one write, so a batch costs one open and stays line-atomic."""
     chunk = "".join(json.dumps(payload, sort_keys=True) + "\n" for payload in payloads)
     try:
-        path = root / METRICS_PATH
+        path = contained_path(root, root / METRICS_PATH)
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as stream:
             stream.write(chunk)
-    except OSError:
+    except (OSError, RepoBoundaryError):
         return
 
 

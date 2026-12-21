@@ -29,6 +29,7 @@ from whypart_core.importer.prompt import EXTRACTION_SYSTEM_PROMPT
 from whypart_core.importer.propose import ImportResult, propose_decisions
 from whypart_core.importer.scan import COMMIT_PATH_PREFIX, ImportSource
 from whypart_core.layout import LEDGER_DIR
+from whypart_core.repo_files import contained_path
 
 SEEN_PATH = LEDGER_DIR / "import-seen.yml"
 DEFAULT_BATCH = 8
@@ -71,7 +72,7 @@ def _load_seen(root: Path) -> dict[str, str]:
 
 
 def _save_seen(root: Path, seen: Mapping[str, str]) -> None:
-    path = root / SEEN_PATH
+    path = contained_path(root, root / SEEN_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {_SEEN_KEY: dict(sorted(seen.items()))}
     path.write_text(yaml.safe_dump(payload, sort_keys=False, allow_unicode=True), encoding="utf-8")

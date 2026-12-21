@@ -29,6 +29,7 @@ from whypart_core.reasoning.embeddings import (
     get_embedder,
     local_embedder_available,
 )
+from whypart_core.repo_files import contained_path
 from whypart_core.settings import Settings
 
 CONFLICT_CONFIG_PATH = LEDGER_DIR / "conflict.yml"
@@ -109,7 +110,7 @@ def write_conflict_config(root: Path, config: ConflictConfig) -> Path:
     """
     if not root.is_dir():
         raise ConflictConfigError(f"repo root does not exist: {root}")
-    path = root / CONFLICT_CONFIG_PATH
+    path = contained_path(root, root / CONFLICT_CONFIG_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload: dict[str, Any] = {
         "version": CONFLICT_CONFIG_VERSION,
