@@ -4,6 +4,12 @@
 Document bodies stay in the files the agent can open. A commit message is included
 because it is not a file. ``submit_candidates`` validates what comes back and writes
 proposals through the same gate as ``whypart import``. Nothing here calls a model.
+
+The agent's own model is usually off this machine, so the sources pass the same PII/secret
+screen ``import`` applies before a model call. A source that matches is held back whole: it is
+not listed to read, it is named with the rules it matched so the person can fix it, and a commit
+message that matches is never put in the answer. The screen decides what the task offers; it
+cannot stop an agent from opening a file the repo holds, which is why held paths are reported.
 """
 
 from __future__ import annotations
@@ -18,7 +24,7 @@ import yaml
 from pydantic import ValidationError
 
 from whypart_core.importer.extractor import DecisionCandidate
-from whypart_core.importer.outgoing import repo_text_sources
+from whypart_core.importer.outgoing import ScreenedSources, repo_text_sources, screen_sources
 from whypart_core.importer.prompt import EXTRACTION_SYSTEM_PROMPT
 from whypart_core.importer.propose import ImportResult, propose_decisions
 from whypart_core.importer.scan import COMMIT_PATH_PREFIX, ImportSource
@@ -38,6 +44,8 @@ _ANSWER = (
     "exactly as given. covered is every path from this task, including a path that contains "
     "no decision. extracted_by is your tool and model, for example cursor/grok-4.7. "
     "Call get_import_task again for the next batch. These are proposals: do not approve them. "
+    "A path under held is withheld because it matched the PII/secret check: do not open or "
+    "quote it, and tell the user it was held back. "
     "After every submit_candidates, tell the user in one plain line what the result's summary "
     "says, including when no decision was found, so a quiet batch is never mistaken for a "
     "stalled import."
@@ -69,13 +77,14 @@ def _save_seen(root: Path, seen: Mapping[str, str]) -> None:
     path.write_text(yaml.safe_dump(payload, sort_keys=False, allow_unicode=True), encoding="utf-8")
 
 
-def _pending(root: Path) -> list[ImportSource]:
+def _screened(root: Path) -> ScreenedSources:
+    """Every source, split once into what the agent may be given and what stays held back."""
+    return screen_sources(repo_text_sources(root))
+
+
+def _pending(root: Path, sendable: Sequence[ImportSource]) -> list[ImportSource]:
     seen = _load_seen(root)
-    return [
-        source
-        for source in repo_text_sources(root)
-        if seen.get(source.path) != _digest(source.text)
-    ]
+    return [source for source in sendable if seen.get(source.path) != _digest(source.text)]
 
 
 def _source_path(source_ref: str) -> str:
@@ -85,8 +94,9 @@ def _source_path(source_ref: str) -> str:
 def import_task(root: Path, *, limit: int = DEFAULT_BATCH) -> dict[str, Any]:
     """The next batch of sources to read, and how many are still unseen."""
     batch_size = max(1, min(limit, MAX_BATCH))
-    total = len(repo_text_sources(root))
-    pending = _pending(root)
+    screened = _screened(root)
+    total = len(screened.sendable)
+    pending = _pending(root, screened.sendable)
     batch = pending[:batch_size]
     sources: list[dict[str, str]] = []
     for source in batch:
@@ -102,6 +112,7 @@ def import_task(root: Path, *, limit: int = DEFAULT_BATCH) -> dict[str, Any]:
         "pending": len(pending),
         "total": total,
         "done": total - len(pending),
+        "held": [{"path": item.path, "rules": list(item.rules)} for item in screened.held],
     }
 
 
@@ -158,7 +169,8 @@ def submit_candidates(
     extracted_by = extracted_by.strip()
     if not extracted_by:
         return {"ok": False, "error": "extracted_by is required", "created": 0, "rejected": []}
-    known = {source.path: source for source in repo_text_sources(root)}
+    screened = _screened(root)
+    known = {source.path: source for source in screened.sendable}
     accepted: list[DecisionCandidate] = []
     rejected: list[str] = []
     rejected_paths: set[str] = set()
@@ -193,7 +205,7 @@ def submit_candidates(
         for path in finished:
             seen[path] = _digest(known[path].text)
         _save_seen(root, seen)
-    remaining = len(_pending(root))
+    remaining = len(_pending(root, screened.sendable))
     return {
         "ok": True,
         "summary": _summary(len(finished), result, len(rejected), remaining),
