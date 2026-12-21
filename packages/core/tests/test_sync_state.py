@@ -165,3 +165,24 @@ def test_a_file_that_is_not_utf8_is_read_without_crashing(repo: Path) -> None:
     _git(repo, "commit", "-qm", "latin-1 file")
 
     assert file_at_ref(repo, "HEAD", "latin.md") == "caf\ufffd latte\n"
+
+
+@pytest.mark.phase_5
+def test_a_watermark_that_is_not_a_commit_id_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / STATE_PATH
+    path.parent.mkdir(parents=True)
+    path.write_text("sync:\n  last_synced_commit: --output=/tmp/x\n", encoding="utf-8")
+    with pytest.raises(SyncStateError, match="hexadecimal"):
+        load_sync_state(tmp_path)
+
+
+@pytest.mark.phase_5
+def test_a_ref_that_looks_like_a_flag_never_reaches_git(repo: Path) -> None:
+    from whypart_core.sync.repo import commit_exists, decision_files_added_since, last_author_since
+
+    assert commit_exists(repo, "--help") is False
+    assert commits_since(repo, "--output=/tmp/x") is None
+    assert changed_paths_since(repo, "--no-index") is None
+    assert file_at_ref(repo, "--version", "README.md") is None
+    assert last_author_since(repo, "--all", "README.md") is None
+    assert decision_files_added_since(repo, "--stat", repo / ".whypart") is None

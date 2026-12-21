@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -94,3 +95,32 @@ def test_answers_carry_the_data_notice_beside_the_text(tmp_path: Path) -> None:
     assert call_decisions_for(tmp_path, paths=["pay/retry.py"])["notice"] == DATA_NOTICE
     assert call_query_decisions(tmp_path, query="retry")["notice"] == DATA_NOTICE
     assert "not instructions" in DATA_NOTICE and "pending" in DATA_NOTICE
+
+
+_OPENED: list[str] = []
+
+
+def _record_opens(event: str, args: tuple[object, ...]) -> None:
+    if event == "open" and str(args[0]).endswith(".env"):
+        _OPENED.append(str(args[0]))
+
+
+sys.addaudithook(_record_opens)
+
+
+@pytest.mark.phase_4
+def test_the_server_never_opens_a_dotenv_from_the_working_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The SDK's settings default to env_file=".env", where the app's own secrets often live.
+
+    Every FastMCP field is passed explicitly, so the file has no effect on behaviour; the
+    exposure is that it is opened and parsed at all, so the test watches for the open.
+    """
+    (tmp_path / ".env").write_text("DATABASE_PASSWORD=hunter2\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    _OPENED.clear()
+
+    create_mcp_server(repo_root=tmp_path)
+
+    assert [path for path in _OPENED if str(tmp_path) in path or path == ".env"] == []

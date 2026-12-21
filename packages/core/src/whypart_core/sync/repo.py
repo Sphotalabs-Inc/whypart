@@ -26,6 +26,11 @@ _DATE_MARK = "date:"  # prefixes the date line so it cannot be read as a file na
 _GITLINK_MODE = "160000"  # the index mode git gives a submodule entry
 
 
+def _is_option(value: str) -> bool:
+    """A ref that git would read as a flag. A real ref or sha never starts with a dash."""
+    return value.startswith("-")
+
+
 def _git(root: Path, *args: str) -> str | None:
     """Run a read-only git command, or return None if it cannot be answered."""
     try:
@@ -64,6 +69,8 @@ def head_commit(root: Path) -> str | None:
 
 def commit_exists(root: Path, commit: str) -> bool:
     """False when a recorded watermark has been rebased or squashed out of history."""
+    if _is_option(commit):
+        return False
     return _git(root, "cat-file", "-e", f"{commit}^{{commit}}") is not None
 
 
@@ -150,7 +157,7 @@ def decision_files_added_since(root: Path, ref: str, decisions_dir: Path) -> lis
 
     None means "cannot tell" and callers MUST treat every decision as new.
     """
-    if not is_git_repo(root):
+    if _is_option(ref) or not is_git_repo(root):
         return None
     out = _git(
         root,
@@ -209,12 +216,16 @@ def commit_author_for_path(root: Path, path: str) -> str | None:
 
 def file_at_ref(root: Path, ref: str, path: str) -> str | None:
     """``path`` as it was at ``ref``, or None when it did not exist there (or git cannot say)."""
+    if _is_option(ref):
+        return None
     # Without "./" git reads the path from the top level, not from ``root``.
     return _git(root, "show", f"{ref}:./{path}")
 
 
 def last_author_since(root: Path, ref: str, path: str) -> str | None:
     """Author name of the newest commit after ``ref`` that touched ``path``, or None."""
+    if _is_option(ref):
+        return None
     out = _git(root, "log", "-1", "--format=%an", f"{ref}..HEAD", "--", path)
     return (out or "").strip() or None
 
