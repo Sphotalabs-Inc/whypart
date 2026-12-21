@@ -23,6 +23,7 @@ from whypart_core.models.decision import (
     DecisionProposer,
     DecisionRecord,
     DecisionStatus,
+    in_force,
 )
 from whypart_core.models.reasoning import Conflict, ConflictWithDetails, WatcherStatus
 from whypart_core.reasoning.anchors import (
@@ -222,10 +223,10 @@ def _orphan_views(records: list[DecisionRecord], root: Path) -> list[OrphanView]
     Only decisions in force are listed: a retired or superseded one is history, and its
     code being gone is expected rather than something to act on.
     """
-    in_force = [r for r in records if r.frontmatter.status not in OUT_OF_FORCE]
+    live = [r for r in records if in_force(r.frontmatter.status, r.frontmatter.oversight)]
     orphans: list[OrphanView] = []
     lines_cache: dict[str, list[str] | None] = {}
-    for record in in_force:
+    for record in live:
         found = list(drifted_loci(root, record, lines_cache))
         found.extend(
             (locus, problem)
@@ -237,7 +238,7 @@ def _orphan_views(records: list[DecisionRecord], root: Path) -> list[OrphanView]
                 decision_id=record.frontmatter.id,
                 locus=locus,
                 reason=reason,
-                candidates=_candidates(record, locus, reason, in_force),
+                candidates=_candidates(record, locus, reason, live),
             )
             for locus, reason in found
         )

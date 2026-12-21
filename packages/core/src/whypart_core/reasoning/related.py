@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from whypart_core.models.decision import OUT_OF_FORCE, DecisionRecord
+from whypart_core.models.decision import DecisionRecord, in_force
 from whypart_core.models.reasoning import Conflict, ConflictVerdict, Relation, Severity
 from whypart_core.reasoning.config import (
     SHORTLIST_K,
@@ -38,8 +38,9 @@ _RELATION_ORDER = {Relation.CONFLICT: 0, Relation.UNVERIFIED: 1, Relation.COMPAT
 
 
 def is_retired(record: DecisionRecord) -> bool:
-    """A superseded or retired decision is settled history, not a live position to contradict."""
-    return record.frontmatter.status in OUT_OF_FORCE
+    """A superseded, retired or rejected decision is not a live position to contradict."""
+    fm = record.frontmatter
+    return not in_force(fm.status, fm.oversight)
 
 
 def is_replacement_pair(a: DecisionRecord, b: DecisionRecord) -> bool:

@@ -83,3 +83,14 @@ def test_decisions_for_refuses_path_outside_root(tmp_path: Path) -> None:
 def test_contract_lists_decisions_for(tmp_path: Path) -> None:
     server = create_mcp_server(repo_root=tmp_path)
     assert server._tool_manager.get_tool("decisions_for") is not None
+
+
+@pytest.mark.phase_4
+def test_answers_carry_the_data_notice_beside_the_text(tmp_path: Path) -> None:
+    from whypart_mcp.hits import DATA_NOTICE
+    from whypart_mcp.tools import call_query_decisions
+
+    _record(tmp_path, "dec_live01", ["pay/retry.py:1-5"])
+    assert call_decisions_for(tmp_path, paths=["pay/retry.py"])["notice"] == DATA_NOTICE
+    assert call_query_decisions(tmp_path, query="retry")["notice"] == DATA_NOTICE
+    assert "not instructions" in DATA_NOTICE and "pending" in DATA_NOTICE
