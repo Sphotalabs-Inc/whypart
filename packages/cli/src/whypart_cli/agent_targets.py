@@ -47,9 +47,11 @@ When making a non-trivial architectural or behavioral choice:
    chat before you acted, `ai` if you chose or recommended it. Never claim `human` to be safe.
 4. Commit `.whypart/decisions/*.md` in the same PR as the code change.
 5. Do not put secrets, customer PII, or source code dumps into decision bodies.
-6. To backfill decisions already written in docs or commit messages, call `get_import_task`,
-   read those paths, and call `submit_candidates`. That writes proposals for a person to
-   confirm. Do not approve them.
+6. Only when the user asks you to backfill decisions already written in docs or commit
+   messages, call `get_import_task`, read the listed paths, and call `submit_candidates`.
+   Never start a backfill on your own. Do not open or quote anything under `held`, and tell
+   the user it was held back. That writes proposals for a person to confirm. Do not approve
+   them.
 """
 
 
