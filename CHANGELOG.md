@@ -2,6 +2,39 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
+## 0.3.0a14 — pre-release
+
+Most of this release comes from a tester's notes and review. Thank you.
+
+### Security
+
+Upgrade if you run whypart in a repository you did not write.
+
+- Sending your API key to a model off this machine now needs consent, tied to the address and to
+  the variable name in `api_key_env`. This includes **Test connection** and `config --test`.
+  **You will be asked once**; in CI, run `whypart consent grant api_key`.
+- `get_import_task` holds back docs and commit messages that match the PII/secret check, and the
+  agent rule runs a backfill only when you ask.
+- Writes that would leave the repository through a symlink are refused.
+- Decisions a person rejected are no longer given to agents or counted as in force. MCP results
+  mark decision text as data.
+- The sync watermark and git refs are validated, and the MCP server no longer opens `.env`.
+
+### Fixed
+
+- A whole-file lookup returns decisions anchored to a symbol.
+- `why path::symbol` no longer returns line-range decisions from elsewhere in the file (#24).
+- Symbols resolve in `.jsx`, `.mjs`, `.cjs` and shebang files, and in more JS/TS code.
+- `record_decision` warns when an anchor names nothing, cannot be checked, runs past the end of
+  the file or has no line span (#25), and when a replaced decision stays in force until
+  approval (#26).
+
+### Changed
+
+- The agent rule asks for `decisions_for` before planning a change, not only before editing.
+  Run `whypart init` again to update it.
+- The `status` list of anchors says which entries its `orphaned` count covers.
+
 ## 0.3.0a13 — pre-release
 
 ### Changed
