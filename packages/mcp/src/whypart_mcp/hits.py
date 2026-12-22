@@ -57,6 +57,9 @@ def compact_hit(
         "proposed_by": fm.proposed_by.value if fm.proposed_by else None,
         "superseded_by": superseded_by,
     }
+    # Names the pending replacement, so two records that disagree are visibly linked.
+    if fm.supersedes:
+        hit["supersedes"] = fm.supersedes
     if fm.retired_reason:
         hit["retired_reason"] = fm.retired_reason
     if fm.superseded_reason:

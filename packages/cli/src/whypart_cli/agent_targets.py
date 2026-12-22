@@ -32,8 +32,8 @@ MDC_FRONTMATTER = "---\ndescription: whypart decision capture\nalwaysApply: true
 AGENT_RULE = """\
 # whypart
 
-Before editing a file, call MCP `decisions_for` with its path: it returns the decisions that
-cover that code, so you change it knowing why it is the way it is.
+Before you plan, propose or make a change to a file, call MCP `decisions_for` with its path: it
+returns the decisions that cover that code, so you change it knowing why it is the way it is.
 
 When making a non-trivial architectural or behavioral choice:
 1. Call MCP `query_decisions` with a short description (use `semantic: true` when available).

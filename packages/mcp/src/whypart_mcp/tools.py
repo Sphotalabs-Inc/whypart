@@ -69,6 +69,16 @@ def _proposed_by_warnings(proposed_by: DecisionProposer | None) -> list[str]:
     ]
 
 
+def _supersede_warnings(supersedes: str | None) -> list[str]:
+    """Say what an agent would otherwise assume wrongly: recording a successor changes nothing."""
+    if not supersedes:
+        return []
+    return [
+        f"{supersedes} stays in force until a person approves this record; tell the user it is "
+        "a proposed replacement, not yet superseded"
+    ]
+
+
 def _verdict_warnings(kwargs: dict[str, Any]) -> list[str]:
     """A verdict is a person's to give; say so when an agent tries to write one."""
     ignored = [name for name in ("approved_by", "oversight") if kwargs.get(name)]
@@ -111,6 +121,7 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
         "warnings": _verdict_warnings(kwargs)
         + _bare_path_warnings(justifies)
         + symbol_locus_warnings(justifies, sources)
+        + _supersede_warnings(kwargs.get("supersedes"))
         + _proposed_by_warnings(proposed_by),
     }
 

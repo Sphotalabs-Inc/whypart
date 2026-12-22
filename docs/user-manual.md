@@ -239,7 +239,8 @@ whypart retire dec_dhzm4x --reason "The cache layer was removed"   # nothing rep
 - **Retire** (the command above, or **No longer applies** on the card in the UI): status becomes `retired`,
   with who, when and the reason you must give.
 - **Supersede**: have the agent record the replacement with `supersedes: dec_dhzm4x`. The old
-  record becomes `superseded` and points at its successor.
+  record becomes `superseded` and points at its successor once a person approves the new one.
+  Until then both are in force: the new record shows which one it would replace.
 - **Choose between two that clash**: when both decisions already exist, run
   `whypart supersede dec_dhzm4x --successor dec_9k2m1p --reason "Covers both cases"`, or
   click **Keep** on the one that stands in the conflict on the Conflicts tab. The other becomes

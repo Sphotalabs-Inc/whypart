@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from whypart_core.decisions.fingerprint import parse_line_locus
 from whypart_core.reasoning.anchors import (
     MISSING_SYMBOL,
     UNVERIFIABLE,
@@ -85,12 +86,34 @@ def _symbol_warning(locus: str, path: str, symbol: str, sources: LocusSources) -
             "if it does not resolve in `whypart why`"
         )
     count = sum(span.name == symbol for span in sources.spans(path) or [])
+    if count == 0:
+        return (
+            f"justifies {locus!r}: {symbol!r} is declared but whypart has no line span for it, "
+            f"so a lookup by line will not find this decision; use {path}:START-END"
+        )
     if count > 1:
         return (
             f"justifies {locus!r} names {count} definitions of {symbol!r} (such as cfg "
             f"variants) and covers all of them; use {path}:START-END to name just one"
         )
     return None
+
+
+def _range_warning(locus: str, sources: LocusSources) -> str | None:
+    parsed = parse_line_locus(locus)
+    if parsed is None:
+        return None
+    path = parsed[0]
+    source = sources.source(path)
+    if source is None:
+        return None
+    total = len(source.splitlines())
+    if parsed[2] <= total:
+        return None
+    return (
+        f"justifies {locus!r} runs past the end of {path}, which has {total} line(s); "
+        "a lookup by line will not find those lines, so check the range"
+    )
 
 
 def symbol_locus_warnings(loci: list[str], sources: LocusSources) -> list[str]:
@@ -105,6 +128,9 @@ def symbol_locus_warnings(loci: list[str], sources: LocusSources) -> list[str]:
                 f"justifies {locus!r} names {path}, which is not a file in this repository; "
                 "check the path, relative to the project root"
             )
-        elif symbol is not None and (warning := _symbol_warning(locus, path, symbol, sources)):
+        elif symbol is not None:
+            if warning := _symbol_warning(locus, path, symbol, sources):
+                warnings.append(warning)
+        elif warning := _range_warning(locus, sources):
             warnings.append(warning)
     return warnings

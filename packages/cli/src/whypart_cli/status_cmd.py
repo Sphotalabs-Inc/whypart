@@ -149,7 +149,10 @@ def run_status_cmd(
             replaces = f"  replaces {p.supersedes}" if p.supersedes else ""
             print(f"  {p.id}  {p.choice or ''}  [{p.source_ref or ''}]{replaces}")
     if view.orphaned:
-        print("orphaned (missing files, symbols, or anchors that moved or were lost):")
+        print(
+            "anchors to check (orphaned: a missing file or symbol, counted above; "
+            "moved and lost anchors are listed too):"
+        )
         for orphan in view.orphaned:
             print(f"  {orphan.decision_id} -> {orphan.locus} ({orphan.reason})")
     if view.stale:

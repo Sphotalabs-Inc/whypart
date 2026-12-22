@@ -15,7 +15,7 @@ from whypart_core.decisions.fingerprint import (
 )
 from whypart_core.decisions.service import superseded_by_map
 from whypart_core.models.decision import DecisionRecord
-from whypart_core.reasoning.symbols import symbol_at_line
+from whypart_core.reasoning.symbols import extract_symbols, symbol_at_line
 from whypart_core.reasoning.why_nearby import find_nearby, nearby_payload
 
 
@@ -94,11 +94,20 @@ def _matches_symbol(locus: str, target: WhyTarget, symbol: str | None) -> bool:
     return locus_symbol == (target.symbol or symbol)
 
 
+def _spans_in_target(lines: list[str] | None, target: WhyTarget) -> list[tuple[int, int]]:
+    """The line ranges a ``path::symbol`` query names; empty when whypart cannot tell."""
+    if target.symbol is None or lines is None:
+        return []
+    spans = extract_symbols("\n".join(lines), target.path)
+    return [(span.start, span.end) for span in spans if span.name == target.symbol]
+
+
 def _line_locus_kind(
     locus: str,
     target: WhyTarget,
     stored: str | None,
     lines: list[str] | None,
+    within: list[tuple[int, int]],
 ) -> MatchKind | None:
     """How a ``path:START-END`` locus matches the target, using its fingerprint when it has one."""
     parsed = parse_line_locus(locus)
@@ -115,11 +124,19 @@ def _line_locus_kind(
         moved = False
     if target.line is not None and not start <= target.line <= end:
         return None
+    # A symbol query keeps only ranges that touch that symbol. With no span for the name (a
+    # constant, a file type with no extractor) there is nothing to narrow by, so all stay.
+    if within and not any(start <= last and first <= end for first, last in within):
+        return None
     return MatchKind.MOVED if moved else MatchKind.LINE
 
 
 def _record_kind(
-    record: DecisionRecord, target: WhyTarget, symbol: str | None, lines: list[str] | None
+    record: DecisionRecord,
+    target: WhyTarget,
+    symbol: str | None,
+    lines: list[str] | None,
+    within: list[tuple[int, int]],
 ) -> MatchKind | None:
     """The most precise way any of the record's loci matches the target."""
     hashes = record.frontmatter.anchor_hashes or {}
@@ -129,7 +146,9 @@ def _record_kind(
             kinds.append(MatchKind.SYMBOL)
         elif locus == target.path:
             kinds.append(MatchKind.FILE)
-        elif (kind := _line_locus_kind(locus, target, hashes.get(locus), lines)) is not None:
+        elif (
+            kind := _line_locus_kind(locus, target, hashes.get(locus), lines, within)
+        ) is not None:
             kinds.append(kind)
     return min(kinds, key=match_rank, default=None)
 
@@ -147,10 +166,11 @@ def resolve_why(
     """
     lines = read_lines(root, target.path) if root is not None else None
     target_symbol = _symbol_in_target(lines, target)
+    within = _spans_in_target(lines, target)
     superseded_map = superseded_by_map(records)
     hits: list[WhyHit] = []
     for record in records:
-        kind = _record_kind(record, target, target_symbol, lines)
+        kind = _record_kind(record, target, target_symbol, lines, within)
         if kind is not None:
             hits.append(
                 WhyHit(
