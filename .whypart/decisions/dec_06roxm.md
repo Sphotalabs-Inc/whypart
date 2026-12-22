@@ -36,7 +36,6 @@ assumptions:
 - Existing users are asked once more for api_key before their next off-machine call,
   which is acceptable in the alpha
 - A loopback model never receives a key off the machine, so it needs no grant
-supersedes: dec_fiz4fj
 ---
 
 ## Context

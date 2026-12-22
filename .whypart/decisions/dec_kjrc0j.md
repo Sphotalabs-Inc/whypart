@@ -29,7 +29,7 @@ alternatives_rejected:
   legitimately link CLAUDE.md or AGENTS.md to one shared file inside the repo'
 - 'Open every file with O_NOFOLLOW: it checks only the last component, so a linked
   .whypart directory would still redirect the write, and it is not portable to Windows'
-- 'Check only the files named in the report: the cache, metrics and verdict files
+- 'Check only the writes known to be reachable: the cache, metrics and verdict files
   are written automatically and a link in any of them is the same hole'
 assumptions:
 - 'Reads through a link are out of scope here: decision and doc reads already use
@@ -50,7 +50,7 @@ One helper, contained_path(root, path), resolves the target and raises RepoBound
 
 - Refuse any symlink as the final path component: it would also break repos that legitimately link CLAUDE.md or AGENTS.md to one shared file inside the repo
 - Open every file with O_NOFOLLOW: it checks only the last component, so a linked .whypart directory would still redirect the write, and it is not portable to Windows
-- Check only the files named in the report: the cache, metrics and verdict files are written automatically and a link in any of them is the same hole
+- Check only the writes known to be reachable: the cache, metrics and verdict files are written automatically and a link in any of them is the same hole
 
 ## Assumptions
 
