@@ -35,7 +35,10 @@ AGENT_RULE = """\
 Before you plan, propose or make a change to a file, call MCP `decisions_for` with its path: it
 returns the decisions that cover that code, so you change it knowing why it is the way it is.
 If a decision lists `conflicts_with`, tell the user which decisions clash and ask which to follow;
-do not pick one yourself.
+do not pick one yourself. When they answer, give them the command to run, with the ids and their
+reason filled in, and do not run it for them:
+- not a real conflict: `whypart dismiss <id> <other-id> --reason "..."`
+- one of them wins: `whypart supersede <losing-id> --successor <winning-id> --reason "..."`
 
 When making a non-trivial architectural or behavioral choice:
 1. Call MCP `query_decisions` with a short description (use `semantic: true` when available).

@@ -243,7 +243,9 @@ whypart retire dec_dhzm4x --reason "The cache layer was removed"   # nothing rep
   Until then both are in force: the new record shows which one it would replace.
 - **Conflicts reach your agent**: once a pair is judged to clash, `decisions_for` and
   `query_decisions` mark both sides with `conflicts_with`, and the agent rule tells the agent to ask
-  you which to follow. Dismissing the pair removes the mark.
+  you which to follow. Telling the agent your answer records nothing: it gives you the command, and
+  you run it. `whypart dismiss` removes the mark for a pair that does not really clash;
+  `whypart supersede` retires the one that lost.
 - **Choose between two that clash**: when both decisions already exist, run
   `whypart supersede dec_dhzm4x --successor dec_9k2m1p --reason "Covers both cases"`, or
   click **Keep** on the one that stands in the conflict on the Conflicts tab. The other becomes

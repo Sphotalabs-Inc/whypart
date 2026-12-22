@@ -11,7 +11,8 @@ Most of this release comes from a tester's notes and review. Thank you.
 - Agents are told when decisions clash: `decisions_for` and `query_decisions` results carry
   `conflicts_with` (the other decision, severity and why), from the verdicts already recorded by
   `whypart judge` or your agent. No model is called. The agent rule says to ask you which to
-  follow. Run `whypart init` again to update it.
+  follow, then to give you the `whypart dismiss` or `whypart supersede` command that records your
+  answer. Run `whypart init` again to update it.
 
 ### Security
 
