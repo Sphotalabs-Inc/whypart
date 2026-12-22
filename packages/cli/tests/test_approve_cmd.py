@@ -244,6 +244,6 @@ def test_status_and_gate_flag_pending_decisions(
 ) -> None:
     decision_id = _record(tmp_path)
     main(["status", "--root", str(tmp_path)])
-    assert "await a human verdict" in capsys.readouterr().out
+    assert "1 are unreviewed" in capsys.readouterr().out
     main(["check", "--decisions", "--root", str(tmp_path)])
     assert decision_id in capsys.readouterr().err
