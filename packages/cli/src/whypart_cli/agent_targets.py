@@ -34,6 +34,8 @@ AGENT_RULE = """\
 
 Before you plan, propose or make a change to a file, call MCP `decisions_for` with its path: it
 returns the decisions that cover that code, so you change it knowing why it is the way it is.
+If a decision lists `conflicts_with`, tell the user which decisions clash and ask which to follow;
+do not pick one yourself.
 
 When making a non-trivial architectural or behavioral choice:
 1. Call MCP `query_decisions` with a short description (use `semantic: true` when available).

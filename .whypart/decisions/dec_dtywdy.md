@@ -2,9 +2,11 @@
 id: dec_dtywdy
 ai_tool: claude-code
 model: claude-sonnet-5-6
-oversight: pending
+oversight: reviewed
 status: active
 proposed_by: ai
+approved_by: iharpreet
+approved_at: '2026-12-22T04:16:46.347719Z'
 recorded_at: '2026-12-22T04:09:38.840724Z'
 justifies:
 - packages/core/src/whypart_core/reasoning/why.py::_line_locus_kind

@@ -28,9 +28,20 @@ from whypart_core.models.decision import DecisionRecord
 from whypart_core.models.reasoning import Conflict, ConflictVerdict, Severity
 from whypart_core.privacy.pii_linter import lint_text
 from whypart_core.reasoning.conflict_config import effective_conflict_config
-from whypart_core.reasoning.dismissals import pair_fingerprint, pair_key
+from whypart_core.reasoning.dismissals import (
+    dismissal_still_applies,
+    dismissed_fingerprints,
+    pair_fingerprint,
+    pair_key,
+)
 from whypart_core.reasoning.embeddings import Embedder
-from whypart_core.reasoning.related import Candidate, VerdictSource, relate_decisions
+from whypart_core.reasoning.related import (
+    Candidate,
+    VerdictSource,
+    is_replacement_pair,
+    is_retired,
+    relate_decisions,
+)
 from whypart_core.repo_files import contained_path
 
 VERDICTS_PATH = LEDGER_DIR / "verdicts.yml"
@@ -124,6 +135,52 @@ def write_verdicts(root: Path, verdicts: Mapping[str, StoredVerdict]) -> Path:
     }
     path.write_text(yaml.safe_dump(payload, sort_keys=False, allow_unicode=True), "utf-8")
     return path
+
+
+_SEVERITY_FIRST = (Severity.HIGH, Severity.MEDIUM, Severity.LOW)
+
+
+class ConflictPeer(BaseModel):
+    """The other side of a judged conflict, as seen from one decision."""
+
+    id: str
+    severity: Severity
+    explanation: str
+
+
+def standing_conflicts(
+    root: Path, records: Sequence[DecisionRecord]
+) -> dict[str, list[ConflictPeer]]:
+    """Decision id -> the decisions it is judged to clash with, worst first.
+
+    Reads only the committed verdicts and dismissals, so it needs no model and no embedder and
+    is cheap enough to run on every lookup. A pair drops out when either side left force, one
+    replaces the other, either was edited since it was judged, or the team dismissed it.
+    """
+    by_id = {record.frontmatter.id: record for record in records}
+    dismissed = dismissed_fingerprints(root)
+    found: dict[str, list[ConflictPeer]] = {}
+    for key, stored in effective_verdicts(root).items():
+        a, b = by_id.get(stored.decision_a), by_id.get(stored.decision_b)
+        if not stored.is_conflict or a is None or b is None:
+            continue
+        if is_retired(a) or is_retired(b) or is_replacement_pair(a, b):
+            continue
+        current = pair_fingerprint(a, b)
+        if stored.fingerprint != current:
+            continue
+        if key in dismissed and dismissal_still_applies(dismissed[key], current):
+            continue
+        explanation = stored.to_verdict(score=0.0).explanation
+        for mine, other in ((a, b), (b, a)):
+            found.setdefault(mine.frontmatter.id, []).append(
+                ConflictPeer(
+                    id=other.frontmatter.id, severity=stored.severity, explanation=explanation
+                )
+            )
+    for peers in found.values():
+        peers.sort(key=lambda peer: (_SEVERITY_FIRST.index(peer.severity), peer.id))
+    return found
 
 
 def stored_verdict_source(verdicts: Mapping[str, StoredVerdict]) -> VerdictSource:

@@ -241,6 +241,9 @@ whypart retire dec_dhzm4x --reason "The cache layer was removed"   # nothing rep
 - **Supersede**: have the agent record the replacement with `supersedes: dec_dhzm4x`. The old
   record becomes `superseded` and points at its successor once a person approves the new one.
   Until then both are in force: the new record shows which one it would replace.
+- **Conflicts reach your agent**: once a pair is judged to clash, `decisions_for` and
+  `query_decisions` mark both sides with `conflicts_with`, and the agent rule tells the agent to ask
+  you which to follow. Dismissing the pair removes the mark.
 - **Choose between two that clash**: when both decisions already exist, run
   `whypart supersede dec_dhzm4x --successor dec_9k2m1p --reason "Covers both cases"`, or
   click **Keep** on the one that stands in the conflict on the Conflicts tab. The other becomes

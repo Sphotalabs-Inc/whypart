@@ -31,6 +31,7 @@ from whypart_core.reasoning.symbol_loci import (
     anchor_line_loci,
     symbol_locus_warnings,
 )
+from whypart_core.reasoning.verdicts import standing_conflicts
 from whypart_core.reasoning.why import WhyHit, WhyTarget, match_rank, resolve_why
 
 from whypart_mcp.hits import (
@@ -157,6 +158,7 @@ def call_query_decisions(
     ranked = in_force_first([hit for hit in hits if not is_rejected(hit)])
     shown = ranked[: max(limit, 0)]
     superseded_map = superseded_by_map(records)
+    conflicts = standing_conflicts(repo_root, records)
     return {
         "ok": True,
         "notice": DATA_NOTICE,
@@ -166,7 +168,13 @@ def call_query_decisions(
         "truncated": len(shown) < len(ranked),
         "warnings": warnings,
         "decisions": [
-            compact_hit(r, superseded_map.get(r.frontmatter.id), full=full) for r in shown
+            compact_hit(
+                r,
+                superseded_map.get(r.frontmatter.id),
+                conflicts=conflicts.get(r.frontmatter.id, []),
+                full=full,
+            )
+            for r in shown
         ],
     }
 
@@ -202,13 +210,18 @@ def call_decisions_for(
             elif ident not in best or _precision(hit) < _precision(best[ident]):
                 best[ident] = hit
     ordered = sorted(best.values(), key=_precision)
+    conflicts = standing_conflicts(root, records)
     return {
         "ok": True,
         "notice": DATA_NOTICE,
         "paths": relative,
         "decisions": [
             {
-                **compact_hit(h.record, superseded_map.get(h.record.frontmatter.id)),
+                **compact_hit(
+                    h.record,
+                    superseded_map.get(h.record.frontmatter.id),
+                    conflicts=conflicts.get(h.record.frontmatter.id, []),
+                ),
                 "match": h.match.value,
             }
             for h in ordered
