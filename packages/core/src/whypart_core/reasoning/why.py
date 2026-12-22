@@ -86,6 +86,11 @@ def _matches_symbol(locus: str, target: WhyTarget, symbol: str | None) -> bool:
     path, separator, locus_symbol = locus.partition("::")
     if not separator or path != target.path:
         return False
+    # A whole-file query names no symbol and no line, so every symbol anchor in the file applies,
+    # as every line anchor already does; otherwise the lookup an agent is told to run before
+    # editing would miss decisions anchored to a function.
+    if target.symbol is None and target.line is None:
+        return True
     return locus_symbol == (target.symbol or symbol)
 
 

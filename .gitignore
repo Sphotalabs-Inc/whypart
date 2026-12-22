@@ -49,3 +49,6 @@ dist/
 
 # Local-only material that must never reach a commit or the public repository.
 private/
+
+# Local drafts and confidential working files from Claude sessions. Never commit.
+Claude outputs/
