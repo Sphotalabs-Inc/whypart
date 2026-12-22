@@ -16,13 +16,13 @@ _ENV = {
 }
 
 
-def git(root: Path, *args: str) -> str:
+def git(root: Path, *args: str, env: Mapping[str, str] | None = None) -> str:
     done = subprocess.run(
         ["git", "-C", str(root), "-c", "commit.gpgsign=false", *args],
         capture_output=True,
         text=True,
         check=True,
-        env=_ENV,
+        env={**_ENV, **(env or {})},
     )
     return done.stdout
 
