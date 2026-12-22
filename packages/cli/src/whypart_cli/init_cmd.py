@@ -17,6 +17,7 @@ from whypart_core.reasoning.conflict_config import (
     write_conflict_config,
 )
 from whypart_core.reasoning.embeddings import local_embedder_available
+from whypart_core.repo_files import contained_path
 from whypart_core.sync import is_git_repo, recent_commit_messages
 
 from whypart_cli.agent_targets import (
@@ -109,9 +110,9 @@ def scaffold_repo(*, root: Path, policy: bool = False) -> list[str]:
     The CI policy stub is written only on request (``init --policy``): most repos never use it.
     """
     actions: list[str] = []
-    rl_dir = root / LEDGER_DIR
-    decisions_dir = root / DECISIONS_DIR
-    policy_path = root / POLICY_REL_PATH
+    rl_dir = contained_path(root, root / LEDGER_DIR)
+    decisions_dir = contained_path(root, root / DECISIONS_DIR)
+    policy_path = contained_path(root, root / POLICY_REL_PATH)
 
     rl_dir.mkdir(parents=True, exist_ok=True)
     decisions_dir.mkdir(parents=True, exist_ok=True)

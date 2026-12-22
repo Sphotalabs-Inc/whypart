@@ -31,9 +31,17 @@ from whypart_core.reasoning.symbol_loci import (
     anchor_line_loci,
     symbol_locus_warnings,
 )
+from whypart_core.reasoning.verdicts import standing_conflicts
 from whypart_core.reasoning.why import WhyHit, WhyTarget, match_rank, resolve_why
 
-from whypart_mcp.hits import QUERY_LIMIT, compact_hit, in_force, in_force_first
+from whypart_mcp.hits import (
+    DATA_NOTICE,
+    QUERY_LIMIT,
+    compact_hit,
+    in_force,
+    in_force_first,
+    is_rejected,
+)
 
 _LINE_LOCUS = re.compile(r":\d+(-\d+)?$")
 
@@ -59,6 +67,16 @@ def _proposed_by_warnings(proposed_by: DecisionProposer | None) -> list[str]:
     return [
         "proposed_by is not set: pass 'human' if the user stated or explicitly accepted this "
         "choice in chat, or 'ai' if you chose it, so the ledger shows whose idea it was"
+    ]
+
+
+def _supersede_warnings(supersedes: str | None) -> list[str]:
+    """Say what an agent would otherwise assume wrongly: recording a successor changes nothing."""
+    if not supersedes:
+        return []
+    return [
+        f"{supersedes} stays in force until a person approves this record; tell the user it is "
+        "a proposed replacement, not yet superseded"
     ]
 
 
@@ -104,6 +122,7 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
         "warnings": _verdict_warnings(kwargs)
         + _bare_path_warnings(justifies)
         + symbol_locus_warnings(justifies, sources)
+        + _supersede_warnings(kwargs.get("supersedes"))
         + _proposed_by_warnings(proposed_by),
     }
 
@@ -136,18 +155,26 @@ def call_query_decisions(
             )
     else:
         hits = query_decisions(records, QueryDecisionsInput(query=query, paths=list(paths or [])))
-    ranked = in_force_first(hits)
+    ranked = in_force_first([hit for hit in hits if not is_rejected(hit)])
     shown = ranked[: max(limit, 0)]
     superseded_map = superseded_by_map(records)
+    conflicts = standing_conflicts(repo_root, records)
     return {
         "ok": True,
+        "notice": DATA_NOTICE,
         "semantic": semantic,
         "total": len(ranked),
         "count": len(shown),
         "truncated": len(shown) < len(ranked),
         "warnings": warnings,
         "decisions": [
-            compact_hit(r, superseded_map.get(r.frontmatter.id), full=full) for r in shown
+            compact_hit(
+                r,
+                superseded_map.get(r.frontmatter.id),
+                conflicts=conflicts.get(r.frontmatter.id, []),
+                full=full,
+            )
+            for r in shown
         ],
     }
 
@@ -183,12 +210,18 @@ def call_decisions_for(
             elif ident not in best or _precision(hit) < _precision(best[ident]):
                 best[ident] = hit
     ordered = sorted(best.values(), key=_precision)
+    conflicts = standing_conflicts(root, records)
     return {
         "ok": True,
+        "notice": DATA_NOTICE,
         "paths": relative,
         "decisions": [
             {
-                **compact_hit(h.record, superseded_map.get(h.record.frontmatter.id)),
+                **compact_hit(
+                    h.record,
+                    superseded_map.get(h.record.frontmatter.id),
+                    conflicts=conflicts.get(h.record.frontmatter.id, []),
+                ),
                 "match": h.match.value,
             }
             for h in ordered

@@ -31,6 +31,19 @@ def contained_dir(root: Path, relative: Path) -> Path:
     return path
 
 
+def contained_path(root: Path, path: Path) -> Path:
+    """``path``, refused when it resolves outside ``root``: every write under a repo goes here.
+
+    A committed symlink can stand in for any file the repo writes (``.gitignore``, an agent
+    rule, a cache entry) and point at one elsewhere in the user's home. The check follows the
+    link and also covers a dangling one, whose target does not exist yet.
+    """
+    if not resolves_inside(root.resolve(), path):
+        shown = path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
+        raise RepoBoundaryError(f"{shown} resolves outside the repository; refusing to write there")
+    return path
+
+
 def read_repo_text(root: Path, relative: str) -> str | None:
     """The text of ``relative``, or None when it resolves outside ``root``, is missing or binary."""
     path = root / relative

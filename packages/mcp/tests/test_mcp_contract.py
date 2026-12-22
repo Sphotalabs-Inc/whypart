@@ -70,13 +70,15 @@ def test_record_decision_requires_model_unless_human(tmp_path: Path, model: str 
 
 @pytest.mark.phase_3
 def test_record_decision_warns_on_bare_file_paths_but_saves(tmp_path: Path) -> None:
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app" / "radio.py").write_text("def read_radio():\n    return 1\n")
     result = call_record_decision(
         tmp_path,
         context="c",
         choice="x",
         ai_tool="none",
         proposed_by="human",
-        justifies=["app/radio.py", "app/radio.py:10-20", "app/radio.py::read_radio"],
+        justifies=["app/radio.py", "app/radio.py:1-2", "app/radio.py::read_radio"],
     )
     assert result["ok"] is True
     assert len(result["warnings"]) == 1

@@ -15,9 +15,9 @@ from whypart_core.decisions import load_decisions_from_dir
 from whypart_core.decisions.format import DECISIONS_DIR, decision_filename
 from whypart_core.decisions.identity_check import identity_mismatches
 from whypart_core.models.decision import (
-    OUT_OF_FORCE,
     DecisionOversight,
     DecisionRecord,
+    in_force,
 )
 from whypart_core.models.reasoning import Conflict, Relation, Severity
 from whypart_core.reasoning import CachingEmbedder, relate_in_repo
@@ -75,15 +75,18 @@ def _relevant_conflicts(
     min_severity: Severity,
     dismissed: dict[str, str | None],
 ) -> list[Conflict]:
-    statuses = {record.frontmatter.id: record.frontmatter.status for record in records}
+    live = {
+        record.frontmatter.id: in_force(record.frontmatter.status, record.frontmatter.oversight)
+        for record in records
+    }
     by_id = {record.frontmatter.id: record for record in records}
     return [
         conflict
         for conflict in conflicts
         if (conflict.decision_a in new_ids or conflict.decision_b in new_ids)
         and _SEVERITY_RANK[conflict.severity] >= _SEVERITY_RANK[min_severity]
-        and statuses.get(conflict.decision_a) not in OUT_OF_FORCE
-        and statuses.get(conflict.decision_b) not in OUT_OF_FORCE
+        and live.get(conflict.decision_a, True)
+        and live.get(conflict.decision_b, True)
         # A hint the team dismissed must not fail the build forever. The dismissal
         # is committed, so the reviewer's call travels with the repo.
         and not _is_dismissed(conflict, by_id, dismissed)

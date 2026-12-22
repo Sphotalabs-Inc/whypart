@@ -372,6 +372,13 @@ extractor:
   api_key_env: ANTHROPIC_API_KEY        # env-var name only — value resolved at runtime
 ```
 
+**Without a configured model: let your coding agent backfill.** Ask your agent to call the MCP tools `get_import_task` and `submit_candidates`. It reads the listed docs and commit messages itself and submits proposals, which a person still confirms. The agent only does this when you ask for a backfill.
+
+What the PII/secret check covers here: a doc or commit message that matches is held back whole. A held doc is not listed, a held commit's text is never returned, and each is reported under `held` by path and rule name. Two limits remain:
+
+- The check decides what the task offers, not what the agent can open. Your agent already reads files in your repo, and its provider sees what it reads; a held doc is still on disk. The agent is told not to open held paths, but whypart cannot enforce that.
+- There is no consent prompt on this route, because whypart cannot see which model your agent uses. Consent applies to calls whypart makes itself (`import`, `catchup`, `judge`, `map`).
+
 Example policy and PR contexts: `fixtures/sandbox/pr-workflows/` in this repo.  
 Composite Action: `.github/actions/whypart-check/`.
 

@@ -19,6 +19,7 @@ from whypart_core.reasoning.rust_symbols import (
     extract_rust_symbols,
 )
 from whypart_core.reasoning.ts_symbols import (
+    NO_JSX_EXTENSIONS,
     TS_EXTENSIONS,
     declared_ts_names,
     extract_ts_symbols,
@@ -37,24 +38,30 @@ _BY_EXTENSION: dict[str, Language] = {
     **dict.fromkeys(TS_EXTENSIONS, Language.TYPESCRIPT),
     **dict.fromkeys(RUST_EXTENSIONS, Language.RUST),
 }
-# A script with no extension is Python when its shebang names it (`#!/usr/bin/env python3`).
+# A script with no extension is read by its shebang: `#!/usr/bin/env python3`, `... node`.
 _SHEBANG = "#!"
-_PYTHON_SHEBANG_WORD = "python"
+_SHEBANG_LANGUAGES = (("python", Language.PYTHON), ("node", Language.TYPESCRIPT))
 
 
 def _extension(path: str) -> str:
     return PurePosixPath(path).suffix.lower()
 
 
+def _may_hold_jsx(path: str) -> bool:
+    """A script run directly by node has no extension and cannot hold JSX; nor can plain .ts."""
+    extension = _extension(path)
+    return bool(extension) and extension not in NO_JSX_EXTENSIONS
+
+
 def language_for(path: str, source: str) -> Language | None:
-    """The extractor for ``path``: by extension, or by a Python shebang when it has none."""
+    """The extractor for ``path``: by extension, or by a python or node shebang when it has none."""
     extension = _extension(path)
     if extension:
         return _BY_EXTENSION.get(extension)
     first_line = source.split("\n", 1)[0]
-    if first_line.startswith(_SHEBANG) and _PYTHON_SHEBANG_WORD in first_line:
-        return Language.PYTHON
-    return None
+    if not first_line.startswith(_SHEBANG):
+        return None
+    return next((language for word, language in _SHEBANG_LANGUAGES if word in first_line), None)
 
 
 @dataclass(frozen=True)
@@ -116,7 +123,10 @@ def extract_symbols(source: str, path: str) -> list[SymbolSpan]:
     if language is Language.PYTHON:
         return _python_symbols(source)
     if language is Language.TYPESCRIPT:
-        return [SymbolSpan(t.name, t.start, t.end) for t in extract_ts_symbols(source)]
+        return [
+            SymbolSpan(t.name, t.start, t.end)
+            for t in extract_ts_symbols(source, jsx=_may_hold_jsx(path))
+        ]
     if language is Language.RUST:
         return [SymbolSpan(r.name, r.start, r.end) for r in extract_rust_symbols(source)]
     return []
@@ -148,7 +158,7 @@ def declared_names(source: str, path: str) -> set[str] | None:
     if language is Language.PYTHON:
         return _declared_python_names(source)
     if language is Language.TYPESCRIPT:
-        return declared_ts_names(source)
+        return declared_ts_names(source, jsx=_may_hold_jsx(path))
     if language is Language.RUST:
         return declared_rust_names(source)
     return None

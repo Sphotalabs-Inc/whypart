@@ -14,7 +14,7 @@ from pathlib import Path
 
 from whypart_core.decisions import load_decisions_from_dir
 from whypart_core.decisions.format import DECISIONS_DIR
-from whypart_core.models.decision import OUT_OF_FORCE, DecisionOversight, DecisionRecord
+from whypart_core.models.decision import DecisionOversight, DecisionRecord, in_force
 from whypart_core.models.reasoning import Conflict
 from whypart_core.modules.config import SEARCH_TEXT_CHARS
 from whypart_core.modules.digest import source_files
@@ -77,7 +77,7 @@ def load_map(root: Path, conflicts: Sequence[Conflict] = ()) -> MapData:
 
 
 def _live(record: DecisionRecord) -> bool:
-    return record.frontmatter.status not in OUT_OF_FORCE
+    return in_force(record.frontmatter.status, record.frontmatter.oversight)
 
 
 def _ref(module: Module) -> ModuleRef:

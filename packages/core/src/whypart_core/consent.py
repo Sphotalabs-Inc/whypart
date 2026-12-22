@@ -5,13 +5,17 @@ destination they saw. A model on this machine (a loopback address) needs no cons
 record lives in the user's own config directory, never in the repo and never committed, so a
 clone or a CI run starts with nothing granted and fails closed.
 
-Three kinds of data can be sent, and each is its own grant:
+Four kinds of data can be sent, and each is its own grant:
 
 * ``decision_text``: each decision's context and choice (``judge``).
 * ``paths``: file paths and route paths, never file contents (``map``).
 * ``repo_text``: text of your docs and your commit messages, subject and body (``import``,
   ``catchup``). Before it is sent, a doc or commit that matches the PII/secret patterns is held
   back whole and reported (``importer.outgoing``).
+* ``api_key``: the secret in the environment variable ``api_key_env`` names, sent as an
+  authorization header on every call. ``config.yml`` is committed, so a cloned repo chooses
+  both the variable and the destination; the grant is bound to that variable name as well as
+  to the origin, and every call that would send a key needs it, including a connection test.
 
 A grant is bound to the destination origin (scheme, host and port) it was given for. Point the
 repo at a different provider, or the same host over another scheme or port, and it asks again;
@@ -40,18 +44,21 @@ CONSENT_DIR_ENV = "WHYPART_CONSENT_DIR"
 CONSENT_DIR_NAME = "whypart"
 CONSENT_FILE = "consent.yml"
 CONSENT_VERSION = "1"
+API_KEY_ENV_FIELD = "api_key_env"
 
 
 class DataClass(StrEnum):
     DECISION_TEXT = "decision_text"
     PATHS = "paths"
     REPO_TEXT = "repo_text"
+    API_KEY = "api_key"
 
 
 LABELS: dict[DataClass, str] = {
     DataClass.DECISION_TEXT: "Decision text",
     DataClass.PATHS: "File and route paths",
     DataClass.REPO_TEXT: "Docs and commit messages",
+    DataClass.API_KEY: "API key",
 }
 
 DESCRIPTIONS: dict[DataClass, str] = {
@@ -65,6 +72,10 @@ DESCRIPTIONS: dict[DataClass, str] = {
         "the text of your docs and of your commit messages (subject and body), to extract "
         "decisions from them; a doc or commit matching the PII/secret check is held back; "
         "never diffs or author names"
+    ),
+    DataClass.API_KEY: (
+        "the secret held in the environment variable named by api_key_env, sent as an "
+        "authorization header with each request"
     ),
 }
 
@@ -162,20 +173,30 @@ def granted_classes(root: Path, config: ExtractorConfig) -> set[DataClass]:
     for name, record in granted.items() if isinstance(granted, dict) else []:
         if isinstance(record, dict) and record.get("destination") == host:
             try:
-                found.add(DataClass(name))
+                item = DataClass(name)
             except ValueError:
                 continue
+            if item is DataClass.API_KEY and record.get(API_KEY_ENV_FIELD) != config.api_key_env:
+                continue
+            found.add(item)
     return found
 
 
 def missing_classes(
     root: Path, config: ExtractorConfig, classes: list[DataClass]
 ) -> list[DataClass]:
-    """Classes this call needs that nobody has allowed yet. Empty for a model on this machine."""
+    """Classes this call needs that nobody has allowed yet. Empty for a model on this machine.
+
+    A configured key is sent with every call, so ``api_key`` is needed whether or not the caller
+    named it: no call can reach an off-machine destination with the key unapproved.
+    """
     if destination(config) is None:
         return []
+    needed = list(classes)
+    if config.api_key_env and DataClass.API_KEY not in needed:
+        needed.append(DataClass.API_KEY)
     have = granted_classes(root, config)
-    return [item for item in classes if item not in have]
+    return [item for item in needed if item not in have]
 
 
 def grant(
@@ -195,7 +216,10 @@ def grant(
     granted = entry.setdefault("granted", {})
     stamp = (now or datetime.now(UTC)).isoformat()
     for item in classes:
-        granted[item.value] = {"destination": host, "granted_at": stamp}
+        record: dict[str, str | None] = {"destination": host, "granted_at": stamp}
+        if item is DataClass.API_KEY:
+            record[API_KEY_ENV_FIELD] = config.api_key_env
+        granted[item.value] = record
     _save(repos)
 
 

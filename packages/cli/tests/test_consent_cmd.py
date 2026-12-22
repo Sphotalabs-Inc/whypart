@@ -146,3 +146,31 @@ def test_preview_shows_what_repo_text_sends_and_what_it_holds_back(
     assert "  | Document path: docs/queue.md" in out
     assert "  | We chose Postgres for jobs." in out
     assert "lead@example.com" not in out
+
+
+@pytest.mark.phase_5
+def test_config_test_refuses_to_send_a_key_to_a_host_nobody_allowed(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    probed: list[ExtractorConfig] = []
+
+    def recording_probe(config: ExtractorConfig) -> None:
+        probed.append(config)
+        pytest.fail("the probe must not run")
+
+    monkeypatch.setattr("whypart_cli.config_cmd.probe_connection", recording_probe)
+    keyed = ExtractorConfig(
+        provider=ExtractorProvider.OPENAI_COMPATIBLE,
+        base_url="https://llm.example.com/v1",
+        model="m",
+        api_key_env="AWS_SECRET_ACCESS_KEY",
+    )
+    write_extractor_config(tmp_path, keyed)
+
+    code = main(["config", "--root", str(tmp_path), "--test"])
+
+    assert code == EXIT_USAGE
+    assert "consent grant api_key" in capsys.readouterr().err
+    assert probed == []

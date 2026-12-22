@@ -15,7 +15,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from whypart_core.models.decision import OUT_OF_FORCE
+from whypart_core.models.decision import in_force
 from whypart_core.modules.decision_suggest import suggest_homes
 from whypart_core.modules.hand_placement import AnchorState, anchor_state, stale_placements
 from whypart_core.modules.manifest import load_manifest
@@ -61,7 +61,7 @@ def homeless_view(root: Path, files: list[str], history: CoChangeIndex | None) -
         fm = record.frontmatter
         state = anchor_state(root, fm.justifies)
         here = placed[fm.id]
-        if fm.status in OUT_OF_FORCE or state is AnchorState.ANCHORED:
+        if not in_force(fm.status, fm.oversight) or state is AnchorState.ANCHORED:
             continue
         ideas = suggest_homes(record, manifest, files, root, history)
         hand = manifest.placements.get(fm.id) if here.by_hand else None

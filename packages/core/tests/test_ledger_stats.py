@@ -127,3 +127,28 @@ def test_modules_rank_by_decisions_and_name_the_ones_with_none(repo: Path) -> No
     ]
     assert stats.modules_without_decisions == 1
     assert stats.modules[0].coverage == pytest.approx(1.0)
+
+
+@pytest.mark.phase_5
+def test_a_rejected_decision_is_not_counted_in_force(tmp_path: Path) -> None:
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app" / "f.py").write_text("x = 1\n", encoding="utf-8")
+    _decision(tmp_path, "dec_keep", "app/f.py:1-1", oversight=DecisionOversight.REVIEWED)
+    _decision(tmp_path, "dec_nope", "app/f.py:1-1", oversight=DecisionOversight.REJECTED)
+
+    stats = build_stats(build_ledger_view(tmp_path).decisions, None)
+
+    assert stats.in_force == 1
+    assert stats.judged == 1
+
+
+@pytest.mark.phase_5
+def test_in_force_reads_status_and_a_persons_rejection() -> None:
+    from whypart_core.models.decision import DecisionOversight, DecisionStatus, in_force
+
+    assert in_force(DecisionStatus.ACTIVE, DecisionOversight.PENDING)
+    assert in_force(DecisionStatus.ACTIVE, DecisionOversight.REVIEWED)
+    assert not in_force(DecisionStatus.RETIRED, DecisionOversight.REVIEWED)
+    assert not in_force(DecisionStatus.SUPERSEDED, DecisionOversight.MODIFIED)
+    assert not in_force(DecisionStatus.ACTIVE, DecisionOversight.REJECTED)
+    assert not in_force("active", "rejected")

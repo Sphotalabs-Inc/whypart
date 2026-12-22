@@ -10,15 +10,18 @@ and holds no secret, mirroring ``config.yml``.
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from whypart_core.layout import LEDGER_DIR
+from whypart_core.repo_files import contained_path
 
 STATE_PATH = LEDGER_DIR / "state.yml"
+COMMIT_ID = re.compile(r"[0-9a-fA-F]{4,64}")
 
 
 class SyncState(BaseModel):
@@ -26,6 +29,14 @@ class SyncState(BaseModel):
 
     last_synced_commit: str | None = None
     last_synced_at: datetime | None = None
+
+    @field_validator("last_synced_commit")
+    @classmethod
+    def _is_a_commit_id(cls, value: str | None) -> str | None:
+        """state.yml is committed, so the watermark is untrusted input that is passed to git."""
+        if value is not None and not COMMIT_ID.fullmatch(value):
+            raise ValueError("last_synced_commit must be a hexadecimal commit id")
+        return value
 
 
 class SyncStateError(ValueError):
@@ -54,7 +65,7 @@ def load_sync_state(root: Path, *, state_path: Path | None = None) -> SyncState:
 
 def write_sync_state(root: Path, state: SyncState, *, state_path: Path | None = None) -> Path:
     """Persist the watermark. Only ever called after a scan actually completed."""
-    path = root / (state_path or STATE_PATH)
+    path = contained_path(root, root / (state_path or STATE_PATH))
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"sync": state.model_dump(mode="json", exclude_none=True)}
     path.write_text(

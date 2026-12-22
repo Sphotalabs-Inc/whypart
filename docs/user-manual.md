@@ -239,7 +239,13 @@ whypart retire dec_dhzm4x --reason "The cache layer was removed"   # nothing rep
 - **Retire** (the command above, or **No longer applies** on the card in the UI): status becomes `retired`,
   with who, when and the reason you must give.
 - **Supersede**: have the agent record the replacement with `supersedes: dec_dhzm4x`. The old
-  record becomes `superseded` and points at its successor.
+  record becomes `superseded` and points at its successor once a person approves the new one.
+  Until then both are in force: the new record shows which one it would replace.
+- **Conflicts reach your agent**: once a pair is judged to clash, `decisions_for` and
+  `query_decisions` mark both sides with `conflicts_with`, and the agent rule tells the agent to ask
+  you which to follow. Telling the agent your answer records nothing: it gives you the command, and
+  you run it. `whypart dismiss` removes the mark for a pair that does not really clash;
+  `whypart supersede` retires the one that lost.
 - **Choose between two that clash**: when both decisions already exist, run
   `whypart supersede dec_dhzm4x --successor dec_9k2m1p --reason "Covers both cases"`, or
   click **Keep** on the one that stands in the conflict on the Conflicts tab. The other becomes
@@ -419,6 +425,11 @@ data, per repo:
 | `decision_text` | `judge` | The context and choice of your decisions |
 | `paths` | `map` | File and route paths; never file contents |
 | `repo_text` | `import`, `catchup` | Your docs, and your commit messages with their bodies; never diffs or authors |
+| `api_key` | every call and `config --test`, when `api_key_env` is set | The secret in the named environment variable, sent as an auth header |
+
+The key is allowed for one address and one variable name together. `.whypart/config.yml` is
+committed, so a repo you cloned can name any variable and any host; whypart shows both and asks
+before it sends the key, including for **Test connection**.
 
 The first time a command needs a kind you have not allowed, it shows what it would send and
 asks. In CI it refuses instead. Manage this with `whypart consent` or in **Settings**. The

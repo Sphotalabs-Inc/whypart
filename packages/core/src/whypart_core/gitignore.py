@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from whypart_core.repo_files import contained_path
+
 GITIGNORE = ".gitignore"
 
 
@@ -14,7 +16,7 @@ def has_ignore_rule(root: Path, rule: str) -> bool:
 
 def append_ignore_rule(root: Path, rule: str) -> str | None:
     """Add ``rule`` to ``root``/.gitignore when absent; say what was done, else None."""
-    path = root / GITIGNORE
+    path = contained_path(root, root / GITIGNORE)
     if path.is_file():
         contents = path.read_text(encoding="utf-8")
         if rule in contents.splitlines():

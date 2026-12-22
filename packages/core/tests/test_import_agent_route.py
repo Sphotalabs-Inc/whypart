@@ -133,3 +133,66 @@ def test_the_last_batch_points_the_user_at_the_review_screen(tmp_path: Path) -> 
 
     assert "1 proposal(s) staged" in result["summary"]
     assert "whypart ui" in result["summary"]
+
+
+SECRET_DOC = "docs/owners.md"
+SECRET_PROSE = "Ask ops-lead@example.com before changing the queue.\n"
+
+
+@pytest.mark.phase_3
+def test_a_doc_that_matches_the_pii_screen_is_held_back_and_named(tmp_path: Path) -> None:
+    (tmp_path / "docs").mkdir()
+    (tmp_path / DOC).write_text(PROSE, encoding="utf-8")
+    (tmp_path / SECRET_DOC).write_text(SECRET_PROSE, encoding="utf-8")
+
+    task = import_task(tmp_path)
+
+    assert [source["path"] for source in task["sources"]] == [DOC]
+    assert task["held"] == [{"path": SECRET_DOC, "rules": ["email"]}]
+    assert task["total"] == 1 and task["pending"] == 1
+    assert "ops-lead" not in str(task)
+
+
+@pytest.mark.phase_3
+def test_a_commit_message_that_matches_the_pii_screen_is_never_handed_over(
+    tmp_path: Path,
+) -> None:
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "config", "user.email", "test@example.com")
+    _git(tmp_path, "config", "user.name", "Test")
+    (tmp_path / "readme.md").write_text("hello\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(
+        tmp_path,
+        "commit",
+        "-qm",
+        "use postgres for sessions\n\nChose it over SQLite; page ops-lead@example.com "
+        "when it locks, since two processes write sessions.\n",
+    )
+
+    task = import_task(tmp_path)
+
+    assert [s for s in task["sources"] if s["kind"] == "commit"] == []
+    assert [item["rules"] for item in task["held"] if item["path"].startswith("git:")] == [
+        ["email"]
+    ]
+    assert "ops-lead" not in str(task)
+
+
+@pytest.mark.phase_3
+def test_a_held_source_cannot_be_submitted_and_does_not_block_the_queue(tmp_path: Path) -> None:
+    (tmp_path / "docs").mkdir()
+    (tmp_path / DOC).write_text(PROSE, encoding="utf-8")
+    (tmp_path / SECRET_DOC).write_text(SECRET_PROSE, encoding="utf-8")
+
+    result = submit_candidates(
+        tmp_path,
+        [_candidate(), _candidate(f"{SECRET_DOC}#owners")],
+        "cursor/test",
+        covered=[DOC, SECRET_DOC],
+        extracted_at=WHEN,
+    )
+
+    assert result["created"] == 1
+    assert len(result["rejected"]) == 1 and SECRET_DOC in result["rejected"][0]
+    assert result["remaining"] == 0

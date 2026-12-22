@@ -76,6 +76,7 @@ Copy into the release PR. The one-time setup is done: the three names are claime
 
 - [ ] The three `pyproject.toml` versions and the sibling pins in `packages/cli` and `packages/mcp` all move together, and `CHANGELOG.md` has an entry for the version
 - [ ] `./scripts/release_gate.sh` (ruff, mypy, phases 1–5, `check_dists.sh`) is green on a clean tree, with no untracked file under `packages/` — `uv build` packages what is on disk, not what is committed. The gate checks both.
+- [ ] If the TS/JS symbol extractor changed: `uv run python scripts/js_extractor_report.py --baseline <list from the last release>` reports no newly failing files. Then save this run's list with `--out`, outside the repo (it holds paths from your machine). Not part of the gate, because the gate also runs in CI where there is no corpus.
 - [ ] The release PR is merged to `main`; the tag will point at a commit `main` contains
 
 **Upload, by the Release workflow only (`publish-core` → `publish-mcp` → `publish-app`):**

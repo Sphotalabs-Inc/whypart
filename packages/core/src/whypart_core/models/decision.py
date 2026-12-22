@@ -77,6 +77,16 @@ class DecisionStatus(StrEnum):
 OUT_OF_FORCE = frozenset({DecisionStatus.SUPERSEDED, DecisionStatus.RETIRED})
 
 
+def in_force(status: str, oversight: str) -> bool:
+    """Whether a decision is current guidance.
+
+    Superseded and retired are lifecycle ``status`` values. A person's rejection is an
+    ``oversight`` verdict and leaves ``status`` active, so both must be read: a refused
+    decision is not a position to follow, to count, or to report a conflict against.
+    """
+    return status not in OUT_OF_FORCE and oversight != DecisionOversight.REJECTED
+
+
 class DecisionSource(StrEnum):
     """How a decision record originated."""
 

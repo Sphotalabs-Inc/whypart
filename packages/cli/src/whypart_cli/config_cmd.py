@@ -14,6 +14,8 @@ from whypart_core.importer.config import (
 )
 from whypart_core.importer.probe import probe_connection
 
+from whypart_cli.consent_cmd import ensure_consent
+
 EXIT_PASS = 0
 EXIT_FAIL = 1
 EXIT_USAGE = 2
@@ -99,6 +101,9 @@ def run_config(
             print(f"wrote {path}")
 
         if test:
+            denied = ensure_consent(root, config, [], command="config --test")
+            if denied is not None:
+                return denied
             result = probe_connection(config)
             print(result.message)
             return EXIT_PASS if result.ok else EXIT_FAIL

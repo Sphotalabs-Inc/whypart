@@ -11,7 +11,7 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel
 
-from whypart_core.models.decision import OUT_OF_FORCE, DecisionOversight, DecisionProposer
+from whypart_core.models.decision import DecisionOversight, DecisionProposer, in_force
 from whypart_core.views.ledger import DecisionSummary
 from whypart_core.views.map_models import MapView
 
@@ -60,8 +60,7 @@ def _module_stats(map_view: MapView) -> list[ModuleStat]:
 
 def build_stats(decisions: Sequence[DecisionSummary], map_view: MapView | None) -> LedgerStats:
     """Count the ledger's decisions in force, and per module when a map exists."""
-    out_of_force = {status.value for status in OUT_OF_FORCE}
-    live = [d for d in decisions if d.status not in out_of_force]
+    live = [d for d in decisions if in_force(d.status, d.oversight)]
     pending = sum(1 for d in live if d.oversight == DecisionOversight.PENDING.value)
     human = sum(1 for d in live if d.proposed_by == DecisionProposer.HUMAN.value)
     ai = sum(1 for d in live if d.proposed_by == DecisionProposer.AI.value)

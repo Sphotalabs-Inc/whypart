@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from whypart_core.decisions.fingerprint import parse_line_locus
-from whypart_core.models.decision import OUT_OF_FORCE, DecisionRecord
+from whypart_core.models.decision import DecisionRecord, in_force
 from whypart_core.reasoning.why import MatchKind, WhyTarget, resolve_why, target_exists
 
 
@@ -60,7 +60,8 @@ def retire_impact(
     others = [
         r
         for r in records
-        if r.frontmatter.id != decision_id and r.frontmatter.status not in OUT_OF_FORCE
+        if r.frontmatter.id != decision_id
+        and in_force(r.frontmatter.status, r.frontmatter.oversight)
     ]
     impacts: list[LocusImpact] = []
     for locus in record.frontmatter.justifies:
