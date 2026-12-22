@@ -42,6 +42,7 @@ from whypart_mcp.hits import (
     in_force_first,
     is_rejected,
 )
+from whypart_mcp.review import review_status
 
 _LINE_LOCUS = re.compile(r":\d+(-\d+)?$")
 
@@ -114,8 +115,10 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
         record, path = record_decision_to_path(inp, root=repo_root, recorded_at=datetime.now(UTC))
     except (PiiLintError, RetireError, DecisionIdError) as exc:
         return {"ok": False, "error": str(exc)}
+    status, status_warnings = review_status(repo_root, record.frontmatter.id, _conflict_embedder)
     return {
         "ok": True,
+        **status,
         "path": path.relative_to(repo_root).as_posix(),
         "decision_id": record.frontmatter.id,
         "markdown": render_decision_markdown(record),
@@ -123,7 +126,8 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
         + _bare_path_warnings(justifies)
         + symbol_locus_warnings(justifies, sources)
         + _supersede_warnings(kwargs.get("supersedes"))
-        + _proposed_by_warnings(proposed_by),
+        + _proposed_by_warnings(proposed_by)
+        + status_warnings,
     }
 
 
@@ -290,18 +294,28 @@ def call_get_judging_task(
     limit: int = 10,
     decision_a: str | None = None,
     decision_b: str | None = None,
+    decision_id: str | None = None,
 ) -> dict[str, Any]:
-    """The next batch of related pairs for the agent to judge, or one named pair.
+    """The next batch of related pairs for the agent to judge, one named pair, or one record's.
 
     Decision text only. Naming both ``decision_a`` and ``decision_b`` narrows the task to that
-    pair; naming only one is an error, since a pair needs both sides.
+    pair; naming only one is an error, since a pair needs both sides. ``decision_id`` narrows it
+    to the pairs involving that record.
     """
     from whypart_core.reasoning.agent_judge import judging_task
 
     if (decision_a is None) != (decision_b is None):
         return {"ok": False, "error": "name both decision_a and decision_b, or neither"}
+    if decision_id is not None and decision_a is not None:
+        return {"ok": False, "error": "name one pair or one decision_id, not both"}
     pair = (decision_a, decision_b) if decision_a and decision_b else None
-    return judging_task(repo_root, embedder=_conflict_embedder(repo_root), limit=limit, pair=pair)
+    return judging_task(
+        repo_root,
+        embedder=_conflict_embedder(repo_root),
+        limit=limit,
+        pair=pair,
+        decision_id=decision_id,
+    )
 
 
 def call_submit_verdicts(

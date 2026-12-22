@@ -18,7 +18,15 @@ from whypart_core.models.decision import (
 from whypart_core.models.reasoning import Severity
 from whypart_core.reasoning.dismissals import add_dismissal, pair_fingerprint, pair_key
 from whypart_core.reasoning.verdicts import StoredVerdict, write_verdicts
-from whypart_core.views.review_need import SENSITIVE_PATHS, ReviewKind, review_reasons
+from whypart_core.review_level import ReviewLevel
+from whypart_core.views.review_need import (
+    SENSITIVE_PATHS,
+    ReviewKind,
+    ReviewReason,
+    asked_at,
+    reasons_when_recorded,
+    review_reasons,
+)
 
 pytestmark = pytest.mark.phase_5
 
@@ -261,3 +269,54 @@ def test_the_built_in_list_is_pinned() -> None:
         "*migration*",
         ".github/workflows/*",
     )
+
+
+_ALL_REASONS = [ReviewReason(kind=kind, detail="x") for kind in ReviewKind]
+
+
+@pytest.mark.parametrize(
+    ("level", "asked"),
+    [
+        (ReviewLevel.ALL, set(ReviewKind) | {None}),
+        (ReviewLevel.STANDARD, set(ReviewKind)),
+        (
+            ReviewLevel.MINIMAL,
+            {
+                ReviewKind.POLICY_UNREADABLE,
+                ReviewKind.REPLACES,
+                ReviewKind.POLICY_PATH,
+                ReviewKind.CONFLICT,
+            },
+        ),
+    ],
+)
+def test_each_level_asks_about_its_own_reasons(
+    level: ReviewLevel, asked: set[ReviewKind | None]
+) -> None:
+    assert asked_at(level, []) == (None in asked)
+    for reason in _ALL_REASONS:
+        assert asked_at(level, [reason]) == (reason.kind in asked), reason.kind
+
+
+@given(reasons=st.lists(st.sampled_from(_ALL_REASONS), unique_by=lambda r: r.kind))
+def test_a_higher_level_asks_about_all_that_a_lower_one_does(
+    reasons: list[ReviewReason],
+) -> None:
+    minimal, standard, everything = (
+        asked_at(level, reasons)
+        for level in (ReviewLevel.MINIMAL, ReviewLevel.STANDARD, ReviewLevel.ALL)
+    )
+    assert minimal <= standard <= everything
+
+
+def test_the_reasons_at_record_time_do_not_read_history(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(*args: object) -> dict[str, str]:
+        raise AssertionError("a record just written cannot have been built on")
+
+    monkeypatch.setattr("whypart_core.views.review_need.built_on", refuse)
+    records = [_record("dec_a", "app/auth.py::login"), _record("dec_b", "app/auth.py::logout")]
+    reasons = reasons_when_recorded(tmp_path, records, "dec_b")
+    assert [reason.kind for reason in reasons] == [ReviewKind.SENSITIVE_PATH]
+    assert reasons_when_recorded(tmp_path, records, "dec_missing") == []

@@ -18,6 +18,7 @@ from pydantic import ValidationError
 from whypart_core.reasoning.dismissals import pair_fingerprint, pair_key
 from whypart_core.reasoning.embeddings import Embedder
 from whypart_core.reasoning.judge import JUDGE_SYSTEM_PROMPT, pending_pairs
+from whypart_core.reasoning.related import Candidate
 from whypart_core.reasoning.verdicts import (
     JudgeAnswer,
     StoredVerdict,
@@ -42,6 +43,21 @@ _ONE_PAIR = (
     "This is the one pair the user asked about: judge it, submit the verdict and stop. "
     "Tell the user in a line what you found."
 )
+_ONE_DECISION = (
+    "These are the pairs involving {decision_id}. If you recorded {decision_id} yourself, submit "
+    "only the pairs that clash (the same question, and choices that cannot both hold) and leave "
+    "the rest unsubmitted, so you do not clear your own work. Then stop and tell the user what "
+    "you found."
+)
+
+
+def _involving(candidates: Sequence[Candidate], decision_id: str) -> list[Candidate]:
+    return [c for c in candidates if decision_id in (c.a.frontmatter.id, c.b.frontmatter.id)]
+
+
+def pairs_waiting_for(root: Path, *, embedder: Embedder, decision_id: str) -> int:
+    """How many related pairs involving ``decision_id`` have no verdict yet."""
+    return len(_involving(pending_pairs(root, embedder=embedder).pending, decision_id))
 
 
 def judging_task(
@@ -50,18 +66,27 @@ def judging_task(
     embedder: Embedder,
     limit: int = DEFAULT_BATCH,
     pair: tuple[str, str] | None = None,
+    decision_id: str | None = None,
 ) -> dict[str, Any]:
     """The next batch of pairs to judge, the rubric, and how many are left.
 
-    ``pair`` narrows the task to those two decisions. A pair that is not waiting for a verdict
-    (judged, dismissed or not related) comes back with no pairs and a ``note`` saying so.
+    ``pair`` narrows the task to those two decisions, ``decision_id`` to the pairs involving one.
+    When none is waiting for a verdict (judged, dismissed or not related) the task comes back
+    with no pairs and a ``note`` saying so.
     """
     batch_size = max(1, min(limit, MAX_BATCH))
     queue = pending_pairs(root, embedder=embedder)
     note = None
-    if pair is None:
+    after = _NEXT_BATCH
+    if decision_id is not None:
+        after = _ONE_DECISION.format(decision_id=decision_id)
+        batch = _involving(queue.pending, decision_id)[:batch_size]
+        if not batch:
+            note = f"no pair involving {decision_id} is waiting for a verdict"
+    elif pair is None:
         batch = queue.pending[:batch_size]
     else:
+        after = _ONE_PAIR
         wanted = pair_key(*pair)
         batch = [
             c for c in queue.pending if pair_key(c.a.frontmatter.id, c.b.frontmatter.id) == wanted
@@ -88,9 +113,7 @@ def judging_task(
         for candidate in batch
     ]
     task: dict[str, Any] = {
-        "instructions": JUDGE_SYSTEM_PROMPT
-        + _ANSWER
-        + (_NEXT_BATCH if pair is None else _ONE_PAIR),
+        "instructions": JUDGE_SYSTEM_PROMPT + _ANSWER + after,
         "pairs": pairs,
         "returned": len(pairs),
         "pending": len(queue.pending),

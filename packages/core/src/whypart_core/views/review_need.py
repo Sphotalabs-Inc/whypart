@@ -32,6 +32,7 @@ from whypart_core.reasoning.anchors import split_locus
 from whypart_core.reasoning.built_on import built_on
 from whypart_core.reasoning.verdicts import standing_conflicts
 from whypart_core.repo_files import read_repo_text
+from whypart_core.review_level import ReviewLevel
 
 # Matched against the file part of each anchor, lower-cased. Adds to the team's rules.
 SENSITIVE_PATHS = (
@@ -63,6 +64,18 @@ class ReviewKind(StrEnum):
     SENSITIVE_PATH = "sensitive_path"
     CONFLICT = "conflict"
     BUILT_ON = "built_on"
+
+
+# What no review level leaves out: a replacement, a clash, and whatever the team asks for.
+# Sensitive paths and "built on" are the two a person can turn off.
+_ALWAYS_ASKED = frozenset(
+    {
+        ReviewKind.POLICY_UNREADABLE,
+        ReviewKind.REPLACES,
+        ReviewKind.POLICY_PATH,
+        ReviewKind.CONFLICT,
+    }
+)
 
 
 class ReviewReason(BaseModel):
@@ -129,15 +142,22 @@ def _path_reasons(paths: list[str], rules: list[PolicyRule]) -> list[ReviewReaso
     return reasons
 
 
-def review_reasons(root: Path, records: Sequence[DecisionRecord]) -> dict[str, list[ReviewReason]]:
-    """Decision id -> why a person is asked about it. A record with no reason is left out."""
-    waiting = [record for record in records if awaiting_verdict(record)]
-    if not waiting:
-        return {}
+def asked_at(level: ReviewLevel, reasons: Sequence[ReviewReason]) -> bool:
+    """Whether a record awaiting a verdict, with these reasons, is put to a person."""
+    if level == ReviewLevel.ALL:
+        return True
+    if level == ReviewLevel.STANDARD:
+        return bool(reasons)
+    return any(reason.kind in _ALWAYS_ASKED for reason in reasons)
+
+
+def _standing_reasons(
+    root: Path, records: Sequence[DecisionRecord], waiting: Sequence[DecisionRecord]
+) -> dict[str, list[ReviewReason]]:
+    """The reasons that hold as soon as a record exists: everything but "built on"."""
     rules, policy_error = _review_rules(root)
     by_id = {record.frontmatter.id: record.frontmatter for record in records}
     conflicts = standing_conflicts(root, records)
-    using = built_on(root, waiting)
     found: dict[str, list[ReviewReason]] = {}
     for record in waiting:
         fm = record.frontmatter
@@ -152,8 +172,28 @@ def review_reasons(root: Path, records: Sequence[DecisionRecord]) -> dict[str, l
             ReviewReason(kind=ReviewKind.CONFLICT, detail=peer.id)
             for peer in conflicts.get(fm.id, [])
         ]
-        if fm.id in using:
-            reasons.append(ReviewReason(kind=ReviewKind.BUILT_ON, detail=using[fm.id]))
         if reasons:
             found[fm.id] = reasons
     return found
+
+
+def review_reasons(root: Path, records: Sequence[DecisionRecord]) -> dict[str, list[ReviewReason]]:
+    """Decision id -> why a person is asked about it. A record with no reason is left out."""
+    waiting = [record for record in records if awaiting_verdict(record)]
+    if not waiting:
+        return {}
+    found = _standing_reasons(root, records, waiting)
+    for decision_id, path in built_on(root, waiting).items():
+        reason = ReviewReason(kind=ReviewKind.BUILT_ON, detail=path)
+        found.setdefault(decision_id, []).append(reason)
+    return found
+
+
+def reasons_when_recorded(
+    root: Path, records: Sequence[DecisionRecord], decision_id: str
+) -> list[ReviewReason]:
+    """Why a record just written is put to a person. Nothing can have built on it yet."""
+    mine = [r for r in records if r.frontmatter.id == decision_id and awaiting_verdict(r)]
+    if not mine:
+        return []
+    return _standing_reasons(root, records, mine).get(decision_id, [])
