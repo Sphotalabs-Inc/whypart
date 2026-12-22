@@ -47,6 +47,14 @@ def default_branch(root: Path) -> str | None:
     return next((ref for ref in candidates if commit_id(root, ref)), None)
 
 
+def history_tips(root: Path) -> tuple[str, str] | None:
+    """The commit ids of the default branch and HEAD, or None when either cannot be found."""
+    branch = default_branch(root)
+    tip = commit_id(root, branch) if branch else None
+    head = commit_id(root, "HEAD") if tip else None
+    return (tip, head) if tip and head else None
+
+
 def first_parent_commits(root: Path, tip: str) -> list[tuple[str, datetime]]:
     """``(id, committer date)`` along the first parent from ``tip``, newest first."""
     out = _git(root, "log", "--first-parent", "--format=%H %cI", tip, "--")

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import fnmatch
 from collections.abc import Sequence
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
@@ -32,7 +33,7 @@ from whypart_core.reasoning.anchors import split_locus
 from whypart_core.reasoning.built_on import built_on
 from whypart_core.reasoning.verdicts import standing_conflicts
 from whypart_core.repo_files import read_repo_text
-from whypart_core.review_level import ReviewLevel
+from whypart_core.review_level import ReviewLevel, read_review_level
 
 # Matched against the file part of each anchor, lower-cased. Adds to the team's rules.
 SENSITIVE_PATHS = (
@@ -83,6 +84,28 @@ class ReviewReason(BaseModel):
     # What to look at: a decision id, a path, a rule and path, or the policy parse error.
     # For built_on, the file that uses what the decision explains.
     detail: str
+
+
+class DescribedReason(ReviewReason):
+    """A reason with the sentence a person reads, so no surface words it differently."""
+
+    text: str
+
+
+def _describe(reason: ReviewReason) -> DescribedReason:
+    detail = reason.detail
+    rule, _, path = detail.partition(": ")
+    text = {
+        ReviewKind.POLICY_UNREADABLE: "the team's policy file cannot be read",
+        ReviewKind.REPLACES: f"replaces {detail}",
+        ReviewKind.POLICY_PATH: (
+            f"touches {path} (your rule {rule})" if path else f"asked for by your rule {rule}"
+        ),
+        ReviewKind.SENSITIVE_PATH: f"touches {detail} (sensitive path)",
+        ReviewKind.CONFLICT: f"conflicts with {detail}",
+        ReviewKind.BUILT_ON: f"built on by {detail}",
+    }[reason.kind]
+    return DescribedReason(kind=reason.kind, detail=detail, text=text)
 
 
 def awaiting_verdict(record: DecisionRecord) -> bool:
@@ -197,3 +220,26 @@ def reasons_when_recorded(
     if not mine:
         return []
     return _standing_reasons(root, records, mine).get(decision_id, [])
+
+
+@dataclass(frozen=True)
+class ReviewQueue:
+    """One checkout's pending decisions: the ones its person is asked about, and the rest."""
+
+    level: ReviewLevel
+    warning: str | None  # set when the level file could not be understood
+    reasons: dict[str, list[DescribedReason]]
+    asked: frozenset[str]
+    unreviewed: frozenset[str]
+
+
+def review_queue(root: Path, records: Sequence[DecisionRecord]) -> ReviewQueue:
+    """Split the records awaiting a verdict at the level set here. Reads git history once."""
+    level, warning = read_review_level(root)
+    reasons = {
+        decision_id: [_describe(reason) for reason in found]
+        for decision_id, found in review_reasons(root, records).items()
+    }
+    waiting = {r.frontmatter.id for r in records if awaiting_verdict(r)}
+    asked = frozenset(i for i in waiting if asked_at(level, reasons.get(i, [])))
+    return ReviewQueue(level, warning, reasons, asked, frozenset(waiting - asked))

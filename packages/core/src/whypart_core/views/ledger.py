@@ -1,7 +1,8 @@
 """Read-only projections of a repo's ``.whypart/`` state (S13).
 
 ``build_ledger_view`` is the single projection the status CLI, the local UI
-(S14), and the org panel (S16) all consume. Views never mutate files: staleness
+(S14), and the org panel (S16) all consume. Views never mutate ledger files (finding what
+later code built on keeps a rebuildable cache under ``.whypart/cache/``): staleness
 derived from ``watch_values`` is display-level only, and related decisions are
 read from committed verdicts — the view never calls a model (see ``reasoning.judge``).
 """
@@ -43,8 +44,10 @@ from whypart_core.reasoning.embeddings import Embedder
 from whypart_core.reasoning.related import VerdictSource
 from whypart_core.reasoning.verdicts import relate_in_repo
 from whypart_core.reasoning.watchers import WatcherConditionError, rebuild_watchers
+from whypart_core.review_level import LEVEL_MEANINGS, ReviewLevel
 from whypart_core.sync.repo import first_commit_dates
 from whypart_core.views.related_view import project_related, with_details
+from whypart_core.views.review_need import review_queue
 from whypart_core.views.summaries import (
     DecisionSummary,
     ProposalSummary,
@@ -93,6 +96,10 @@ class LedgerView(BaseModel):
     related: list[Conflict] = []
     related_with_details: list[ConflictWithDetails] = []
     counts: dict[str, int]
+    # This checkout's review level, the warning if its file is unreadable, and what each asks.
+    review_level: ReviewLevel
+    review_warning: str | None = None
+    review_levels: dict[ReviewLevel, str]
     # Set only when this build resolved the embedder from repo config; a caller that
     # injects its own embedder already knows what it is running on.
     embedder: EmbedderStatus | None = None
@@ -208,7 +215,7 @@ def build_ledger_view(
     embedder: Embedder | None = None,
     verdicts: VerdictSource | None = None,
 ) -> LedgerView:
-    """Project the repo's decision lifecycle. Read-only — never writes a file."""
+    """Project the repo's decision lifecycle. Writes no ledger file."""
     proposal_records = _load_sorted(root / PROPOSED_DIR)
     ledger_records = _load_sorted(root / DECISIONS_DIR)
 
@@ -240,7 +247,17 @@ def build_ledger_view(
     undated = any(record.frontmatter.recorded_at is None for record in ledger_records)
     git_dates = first_commit_dates(root, DECISIONS_DIR) if undated else {}
     successors = superseded_by_map(ledger_records)
-    decisions = [decision_summary(record, git_dates, successors) for record in ledger_records]
+    queue = review_queue(root, ledger_records)
+    decisions = [
+        decision_summary(
+            record,
+            git_dates,
+            successors,
+            reasons=queue.reasons.get(record.frontmatter.id, []),
+            needs_review=record.frontmatter.id in queue.asked,
+        )
+        for record in ledger_records
+    ]
 
     # Build set of proposal IDs involved in conflicts for UI marking
     conflicted_ids: set[str] = set()
@@ -264,6 +281,8 @@ def build_ledger_view(
             if r.frontmatter.oversight is DecisionOversight.PENDING
             and r.frontmatter.status not in OUT_OF_FORCE
         ),
+        "needs_review": len(queue.asked),
+        "unreviewed": len(queue.unreviewed),
         "agreed": _count_proposed_by(ledger_records, DecisionProposer.HUMAN),
         "recommended": _count_proposed_by(ledger_records, DecisionProposer.AI),
         "stale": len(stale_records),
@@ -281,7 +300,10 @@ def build_ledger_view(
         generated_at=datetime.now(UTC),
         proposals=[proposal_summary(record, conflicted_ids) for record in proposal_records],
         decisions=decisions,
-        stale=[decision_summary(record) for record in stale_records],
+        stale=[
+            decision_summary(record, reasons=queue.reasons.get(record.frontmatter.id, []))
+            for record in stale_records
+        ],
         orphaned=orphan_views,
         watchers=watcher_views,
         conflicts=conflicts,
@@ -289,5 +311,8 @@ def build_ledger_view(
         related=projection.related,
         related_with_details=with_details(projection.related, all_records),
         counts=counts,
+        review_level=queue.level,
+        review_warning=queue.warning,
+        review_levels=LEVEL_MEANINGS,
         embedder=embedder_status,
     )

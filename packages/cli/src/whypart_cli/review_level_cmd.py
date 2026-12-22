@@ -7,21 +7,14 @@ import sys
 from pathlib import Path
 
 from whypart_core.repo_files import RepoBoundaryError
-from whypart_core.review_level import ReviewLevel, read_review_level, write_review_level
+from whypart_core.review_level import (
+    LEVEL_MEANINGS,
+    ReviewLevel,
+    read_review_level,
+    write_review_level,
+)
 
 from whypart_cli.approve_cmd import EXIT_PASS, EXIT_USAGE
-
-MEANING = {
-    ReviewLevel.ALL: "you are asked about every pending decision",
-    ReviewLevel.STANDARD: (
-        "you are asked when a decision replaces another, touches a sensitive or policy path, "
-        "conflicts, or later code builds on it"
-    ),
-    ReviewLevel.MINIMAL: (
-        "you are asked only about replacements, conflicts and your team's policy rules; a "
-        "sensitive change that no team rule names is not asked about"
-    ),
-}
 
 
 def add_review_level_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -53,5 +46,5 @@ def run_review_level_cmd(*, root: Path, level: str | None) -> int:
             return EXIT_USAGE
         if ignored:
             print(f"{ignored}: your review level stays on this machine")
-    print(f"review level: {current.value}; {MEANING[current]}")
+    print(f"review level: {current.value}; {LEVEL_MEANINGS[current]}")
     return EXIT_PASS

@@ -15,9 +15,12 @@ from pathlib import Path
 from whypart_core.decisions.format import DECISIONS_DIR
 from whypart_core.importer.propose import PROPOSED_DIR
 from whypart_core.modules.config import MANIFEST_PATH
+from whypart_core.policy.parse import DEFAULT_POLICY_PATH
 from whypart_core.reasoning.conflict_config import CONFLICT_CONFIG_PATH
 from whypart_core.reasoning.dismissals import DISMISSED_PATH
 from whypart_core.reasoning.verdicts import VERDICTS_PATH
+from whypart_core.review_level import REVIEW_LEVEL_PATH
+from whypart_core.sync.history import history_tips
 from whypart_core.views.ledger import LedgerView, build_ledger_view
 
 _VIEW_CACHE_LIMIT = 8
@@ -61,19 +64,38 @@ def ledger_fingerprint(root: Path) -> tuple[int, float]:
     return count, max_mtime
 
 
+def _review_stamp(root: Path) -> str:
+    """What decides who is asked about a decision, beyond the ledger files.
+
+    The policy and the personal level are stat'ed one by one, so removing either shows too.
+    "Built on" comes from git history, so the two commit ids it is worked out from are asked
+    of git: a new caller arrives in a commit and touches no ledger file.
+    """
+    parts: list[str] = []
+    for relative in (DEFAULT_POLICY_PATH, REVIEW_LEVEL_PATH):
+        try:
+            stat = (root / relative).stat()
+        except OSError:
+            parts.append("-")
+        else:
+            parts.append(f"{stat.st_mtime_ns}/{stat.st_size}")
+    parts.extend(history_tips(root) or ())
+    return ",".join(parts)
+
+
 def ledger_change_stamp(root: Path) -> str:
     """A short token that changes whenever anything the review UI shows may have changed.
 
-    The ledger fingerprint plus the module map's mtime: a page that polls this and redraws when it
-    moves stays current without re-fetching every view each time. Cheap by the same rule as
-    ``ledger_fingerprint``: file stats only, no content reads.
+    The ledger fingerprint, the module map's mtime and what decides who is asked: a page that
+    polls this and redraws when it moves stays current without re-fetching every view each
+    time. No file contents are read: file stats, and git for the two commit ids.
     """
     count, max_mtime = ledger_fingerprint(root)
     try:
         map_mtime = (root / MANIFEST_PATH).stat().st_mtime
     except OSError:
         map_mtime = 0.0
-    return f"{count}:{max_mtime!r}:{map_mtime!r}"
+    return f"{count}:{max_mtime!r}:{map_mtime!r}:{_review_stamp(root)}"
 
 
 def build_ledger_view_cached(
@@ -84,7 +106,12 @@ def build_ledger_view_cached(
     """Cached wrapper for interactive callers. Recomputes only when the ledger changes."""
     resolved = root.resolve()
     watch_key = tuple(sorted((watch_values or {}).items()))
-    key: tuple[object, ...] = (str(resolved), ledger_fingerprint(resolved), watch_key)
+    key: tuple[object, ...] = (
+        str(resolved),
+        ledger_fingerprint(resolved),
+        _review_stamp(resolved),
+        watch_key,
+    )
     hit = _view_cache.get(key)
     if hit is not None:
         return hit

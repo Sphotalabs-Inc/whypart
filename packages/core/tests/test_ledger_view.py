@@ -107,6 +107,8 @@ def test_ledger_view_projects_lifecycle(tmp_path: Path) -> None:
         "conflicts": 0,
         "related": 0,
         "pending_approval": 0,
+        "needs_review": 0,
+        "unreviewed": 0,
         "agreed": 0,
         "recommended": 0,
         "unverified": 0,

@@ -28,6 +28,19 @@ class ReviewLevel(StrEnum):
 
 DEFAULT_REVIEW_LEVEL = ReviewLevel.STANDARD
 
+# What each level asks, in the words every surface shows beside the choice.
+LEVEL_MEANINGS = {
+    ReviewLevel.ALL: "you are asked about every pending decision",
+    ReviewLevel.STANDARD: (
+        "you are asked when a decision replaces another, touches a sensitive or policy path, "
+        "conflicts, or later code builds on it"
+    ),
+    ReviewLevel.MINIMAL: (
+        "you are asked only about replacements, conflicts and your team's policy rules; a "
+        "sensitive change that no team rule names is not asked about"
+    ),
+}
+
 
 def read_review_level(root: Path) -> tuple[ReviewLevel, str | None]:
     """The level for this checkout, and a warning when its file could not be understood."""

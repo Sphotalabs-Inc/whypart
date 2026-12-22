@@ -37,11 +37,10 @@ from whypart_core.sync.history import (
     Change,
     branch_change,
     changes_between,
-    commit_id,
-    default_branch,
     files_added_by,
     files_at,
     first_parent_commits,
+    history_tips,
 )
 from whypart_core.sync.repo import file_at_ref
 
@@ -273,11 +272,10 @@ def _write_cache(root: Path, key: str, found: dict[str, str]) -> None:
 
 def built_on(root: Path, records: Sequence[DecisionRecord]) -> dict[str, str]:
     """Decision id -> a file whose later change uses what the decision explains."""
-    branch = default_branch(root) if records else None
-    tip = commit_id(root, branch) if branch else None
-    head = commit_id(root, "HEAD") if tip else None
-    if tip is None or head is None:
+    tips = history_tips(root) if records else None
+    if tips is None:
         return {}
+    tip, head = tips
     asked = sorted(
         (r.frontmatter.id, sorted(r.frontmatter.justifies), str(r.frontmatter.recorded_at))
         for r in records

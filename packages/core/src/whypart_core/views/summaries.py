@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 
 from pydantic import BaseModel
 
 from whypart_core.decisions.format import decision_filename
 from whypart_core.models.decision import DecisionRecord
+from whypart_core.views.review_need import DescribedReason
 
 
 class ProposalSummary(BaseModel):
@@ -54,6 +55,9 @@ class DecisionSummary(BaseModel):
     # them at the moment of approval instead of sending the reviewer to the file.
     assumptions: list[str] = []
     alternatives_rejected: list[str] = []
+    # Why a person would be asked; kept at every level. ``needs_review`` follows the level.
+    review_reasons: list[DescribedReason] = []
+    needs_review: bool = False
 
 
 def proposal_summary(
@@ -76,6 +80,9 @@ def decision_summary(
     record: DecisionRecord,
     git_dates: Mapping[str, datetime] | None = None,
     successors: Mapping[str, str] | None = None,
+    *,
+    reasons: Sequence[DescribedReason] = (),
+    needs_review: bool = False,
 ) -> DecisionSummary:
     fm = record.frontmatter
     git_date = None if fm.recorded_at else (git_dates or {}).get(decision_filename(fm.id))
@@ -105,4 +112,6 @@ def decision_summary(
         watchers=list(fm.watchers),
         assumptions=list(fm.assumptions),
         alternatives_rejected=list(fm.alternatives_rejected),
+        review_reasons=list(reasons),
+        needs_review=needs_review,
     )
