@@ -34,6 +34,7 @@ from whypart_cli.ui_judge import JudgeSession
 from whypart_cli.ui_map import handle_get_map, handle_get_module
 from whypart_cli.ui_organize import OrganizeSession
 from whypart_cli.ui_proposals import handle_confirm, handle_dismiss, handle_reject
+from whypart_cli.ui_review_level import handle_post_review_level
 from whypart_cli.ui_setup import (
     handle_get_consent,
     handle_get_setup,
@@ -246,6 +247,11 @@ def make_ui_handler(*, root: Path, token: str, origin: str) -> type[BaseHTTPRequ
                 if body is None:
                     return
                 self._send_json(*handle_post_config(root, body))
+                return
+            if path == "/api/review-level":
+                body = self._read_json_body()
+                if body is not None:
+                    self._send_json(*handle_post_review_level(root, body))
                 return
             if path == "/api/conflict-config":
                 body = self._read_json_body()

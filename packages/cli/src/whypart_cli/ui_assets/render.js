@@ -217,7 +217,10 @@
       "</span>" +
       proposerBadge(d) +
       pendingBadge(d) +
-      '</p><p class="item-body"><strong>' +
+      global.WpReasons.badges(d) +
+      "</p>" +
+      global.WpReasons.detail(d) +
+      '<p class="item-body"><strong>' +
       escapeHtml(d.context || "") +
       '</strong></p><p class="item-body">' +
       escapeHtml(d.choice || "") +

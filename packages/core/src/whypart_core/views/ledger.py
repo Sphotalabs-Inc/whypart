@@ -96,13 +96,33 @@ class LedgerView(BaseModel):
     related: list[Conflict] = []
     related_with_details: list[ConflictWithDetails] = []
     counts: dict[str, int]
-    # This checkout's review level, the warning if its file is unreadable, and what each asks.
+    # This checkout's review level, what could not be read, and what each level asks.
     review_level: ReviewLevel
-    review_warning: str | None = None
+    review_warnings: list[str] = []
     review_levels: dict[ReviewLevel, str]
     # Set only when this build resolved the embedder from repo config; a caller that
     # injects its own embedder already knows what it is running on.
     embedder: EmbedderStatus | None = None
+
+
+def shared_dump(view: LedgerView) -> dict[str, object]:
+    """The view as JSON data for a file that will be passed around.
+
+    Why a decision is flagged is the same for everyone and stays. What follows from one
+    person's review level is left out, so the file does not depend on who made it.
+    """
+    mine = {"needs_review": True}
+    return view.model_dump(
+        mode="json",
+        exclude={
+            "review_level": True,
+            "review_warnings": True,
+            "review_levels": True,
+            "counts": {"needs_review", "unreviewed"},
+            "decisions": {"__all__": mine},
+            "stale": {"__all__": mine},
+        },
+    )
 
 
 def _count_proposed_by(records: list[DecisionRecord], proposer: DecisionProposer) -> int:
@@ -312,7 +332,7 @@ def build_ledger_view(
         related_with_details=with_details(projection.related, all_records),
         counts=counts,
         review_level=queue.level,
-        review_warning=queue.warning,
+        review_warnings=list(queue.warnings),
         review_levels=LEVEL_MEANINGS,
         embedder=embedder_status,
     )

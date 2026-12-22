@@ -203,8 +203,17 @@
         showTab("ask");
       },
     });
+    const onLevel = document.activeElement && document.activeElement.name === "review-level";
     root.innerHTML = '<div class="layout">' + window.WpLedger.queueHtml(view) + "</div>";
     window.WpSetup.bindCopy(root);
+    window.WpLevel.mount(root, {
+      request: apiFetch,
+      done: async function (level) {
+        await refresh();
+        announce("Review level set to " + level + ".");
+      },
+    });
+    if (onLevel) window.WpLevel.selected(root).focus();
     window.WpAsk.render(byId("ask-pane"), view, { request: apiFetch, verdict: openVerdict });
     const conflictsPane = byId("conflicts-pane");
     conflictsPane.innerHTML = '<div class="layout">' + window.WpConflicts.html(view) + "</div>";
@@ -235,7 +244,8 @@
   function busyEditing() {
     if (document.querySelector("dialog[open]")) return true;
     const el = document.activeElement;
-    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+    // A radio holds nothing half-typed, and render() hands it the focus back.
+    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== "radio") return true;
     return activeTab() === "map" && mapMode === "organize";
   }
 

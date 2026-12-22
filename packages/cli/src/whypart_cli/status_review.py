@@ -5,7 +5,6 @@ from __future__ import annotations
 from datetime import datetime
 
 from whypart_core.views import DecisionSummary, LedgerView
-from whypart_core.views.review_need import ReviewKind
 
 # A terminal note, not the queue: `whypart ui` holds the whole list.
 REVIEW_LINES_SHOWN = 10
@@ -16,22 +15,9 @@ def _longest_waiting_first(decision: DecisionSummary) -> tuple[bool, datetime | 
     return (decision.recorded_at is None, decision.recorded_at, decision.id)
 
 
-def _policy_errors(view: LedgerView) -> list[str]:
-    """Why the policy could not be read: said once, not on every line."""
-    return sorted(
-        {
-            reason.detail
-            for decision in view.decisions
-            for reason in decision.review_reasons
-            if reason.kind is ReviewKind.POLICY_UNREADABLE
-        }
-    )
-
-
 def print_review_note(view: LedgerView) -> None:
-    for warning in [view.review_warning, *_policy_errors(view)]:
-        if warning:
-            print(f"warning: {warning}")
+    for warning in view.review_warnings:
+        print(f"warning: {warning}")
     needed, unreviewed = view.counts["needs_review"], view.counts["unreviewed"]
     if not needed and not unreviewed:
         return

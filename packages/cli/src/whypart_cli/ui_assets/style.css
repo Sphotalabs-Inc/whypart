@@ -627,6 +627,20 @@ button:disabled {
   color: var(--color-warn);
 }
 
+/* Why a decision is flagged for review: the badge on its line, the sentence on its card. */
+.badge.reason-badge {
+  border-color: var(--color-warn);
+  background: var(--color-warn-soft);
+  color: var(--color-warn);
+}
+
+.item-flags {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--color-warn);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
 /* A proposal that retires an existing decision is a heavier action than a plain
    confirm, so it is marked before the reviewer reaches the buttons. */
 .item.supersede {

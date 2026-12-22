@@ -20,6 +20,7 @@ from whypart_core.views import (
     build_ledger_view_cached,
     clear_view_cache,
     ledger_change_stamp,
+    shared_dump,
 )
 from whypart_core.views import ledger as ledger_module
 from whypart_core.views.review_need import ReviewKind, review_reasons
@@ -66,7 +67,7 @@ def test_each_decision_carries_its_reasons_in_words(tmp_path: Path) -> None:
 
 def test_counts_split_what_is_asked_from_what_is_not(tmp_path: Path) -> None:
     view = build_ledger_view(_ledger(tmp_path))
-    assert view.review_level is ReviewLevel.STANDARD and view.review_warning is None
+    assert view.review_level is ReviewLevel.STANDARD and view.review_warnings == []
     assert (view.counts["needs_review"], view.counts["unreviewed"]) == (1, 1)
     assert view.counts["pending_approval"] == 2
 
@@ -92,7 +93,21 @@ def test_a_level_file_that_cannot_be_read_asks_about_all_and_says_so(tmp_path: P
     path.write_text("level: loud\n", encoding="utf-8")
     view = build_ledger_view(tmp_path)
     assert view.review_level is ReviewLevel.ALL and view.counts["needs_review"] == 2
-    assert view.review_warning is not None and "review level" in view.review_warning
+    assert len(view.review_warnings) == 1 and "review level" in view.review_warnings[0]
+
+
+def test_a_shared_dump_keeps_the_reasons_and_drops_the_level(tmp_path: Path) -> None:
+    write_review_level(_ledger(tmp_path), ReviewLevel.ALL)
+    first = shared_dump(build_ledger_view(tmp_path))
+    for key in ("review_level", "review_warnings", "review_levels"):
+        assert key not in first
+    assert "needs_review" not in first["counts"] and "unreviewed" not in first["counts"]
+    assert all("needs_review" not in d for d in first["decisions"])
+    assert any(d["review_reasons"] for d in first["decisions"])
+
+    write_review_level(tmp_path, ReviewLevel.MINIMAL)
+    second = shared_dump(build_ledger_view(tmp_path))
+    assert {**first, "generated_at": None} == {**second, "generated_at": None}
 
 
 def test_the_view_says_what_each_level_asks(tmp_path: Path) -> None:

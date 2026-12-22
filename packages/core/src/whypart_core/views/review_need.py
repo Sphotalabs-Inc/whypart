@@ -227,7 +227,7 @@ class ReviewQueue:
     """One checkout's pending decisions: the ones its person is asked about, and the rest."""
 
     level: ReviewLevel
-    warning: str | None  # set when the level file could not be understood
+    warnings: tuple[str, ...]  # a level or policy file that could not be read
     reasons: dict[str, list[DescribedReason]]
     asked: frozenset[str]
     unreviewed: frozenset[str]
@@ -240,6 +240,16 @@ def review_queue(root: Path, records: Sequence[DecisionRecord]) -> ReviewQueue:
         decision_id: [_describe(reason) for reason in found]
         for decision_id, found in review_reasons(root, records).items()
     }
+    warnings = [warning] if warning else []
+    # Said once here, not once per decision.
+    warnings += sorted(
+        {
+            f"the policy file cannot be read, so every pending decision is asked about: {r.detail}"
+            for found in reasons.values()
+            for r in found
+            if r.kind == ReviewKind.POLICY_UNREADABLE
+        }
+    )
     waiting = {r.frontmatter.id for r in records if awaiting_verdict(r)}
     asked = frozenset(i for i in waiting if asked_at(level, reasons.get(i, [])))
-    return ReviewQueue(level, warning, reasons, asked, frozenset(waiting - asked))
+    return ReviewQueue(level, tuple(warnings), reasons, asked, frozenset(waiting - asked))

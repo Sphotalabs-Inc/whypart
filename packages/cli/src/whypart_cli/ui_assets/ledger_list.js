@@ -35,6 +35,7 @@
       '<details class="item-row"><summary><code>' +
       esc(d.id) +
       "</code>" +
+      global.WpReasons.badges(d) +
       R.proposerBadge(d) +
       waitingBadge(d) +
       ' <span class="item-row-what">' +
@@ -54,9 +55,14 @@
     return !(view.decisions || []).length && !(view.proposals || []).length;
   }
 
-  /** How many approvals wait on a person: the number on the Review tab. */
+  /** The decisions a person is asked about, or the other pending ones, longest-waiting first. */
+  function pending(view, keep) {
+    return global.WpNeeds.oldestFirst((view.decisions || []).filter(keep));
+  }
+
+  /** What waits on a person at their review level: the number on the Review tab. */
   function waitingCount(view) {
-    return (view.decisions || []).filter(global.WpNeeds.isPending).length + (view.proposals || []).length;
+    return pending(view, global.WpNeeds.needsReview).length + (view.proposals || []).length;
   }
 
   function isInForce(d) {
@@ -68,41 +74,73 @@
     return "<h3>" + esc(title) + " (" + count + ")</h3>" + bodyHtml;
   }
 
-  /** The Review tab: every pending decision and proposal, and nothing else. */
-  function queueHtml(view) {
-    const waiting = global.WpNeeds.oldestFirst((view.decisions || []).filter(global.WpNeeds.isPending));
+  function card(title, bodyHtml) {
+    return (
+      '<section class="setup-card needs-card"><h2>' + esc(title) + "</h2>" + bodyHtml + "</section>"
+    );
+  }
+
+  /** What is asked of the person: decisions with a reason at their level, and proposals. */
+  function waitingHtml(view, unreviewedCount) {
+    const waiting = pending(view, global.WpNeeds.needsReview);
     const proposals = view.proposals || [];
     const peersById = global.WpConflicts.peerMap(view);
+    if (!waitingCount(view)) {
+      if (!unreviewedCount) {
+        return card(
+          "Nothing is waiting on you",
+          '<p class="hint">Every decision has been judged by a person, and there is no ' +
+            "proposal to confirm.</p>"
+        );
+      }
+      const are = unreviewedCount === 1 ? " decision is" : " decisions are";
+      return card("Nothing needs you. " + unreviewedCount + are + " unreviewed.", "");
+    }
+    return card(
+      "Waiting on you",
+      '<p class="hint">Longest-waiting first. Review opens the whole decision; approving there says you read it ' +
+        "and agree the reasoning should stand. Approving never changes your code.</p>" +
+        group("Decisions to approve", waiting.length, waiting.map(decisionRow).join("")) +
+        group(
+          "Proposals to confirm",
+          proposals.length,
+          proposals
+            .map(function (p) {
+              return R.proposalItem(p, proposalActions(p), peersById[p.id] || []);
+            })
+            .join("")
+        )
+    );
+  }
+
+  /** Closed until asked for, and not counted: nobody has to get through these. */
+  function unreviewedHtml(rows) {
+    if (!rows.length) return "";
+    return (
+      '<details class="setup-card needs-card unreviewed-group"><summary>Unreviewed (' +
+      rows.length +
+      ")</summary>" +
+      '<p class="hint">Nothing here is waiting on you. Each still guides your agent, marked as ' +
+      "unreviewed, and you can review any of them.</p>" +
+      rows.map(decisionRow).join("") +
+      "</details>"
+    );
+  }
+
+  /** The Review tab: the level, what waits at it, and the rest of the pending decisions. */
+  function queueHtml(view) {
     if (isEmpty(view)) {
       return (
-        '<section class="setup-card needs-card"><h2>Nothing to review yet</h2>' +
-        '<p class="hint">Decisions your agent records show up here for you to approve. ' +
-        "The Overview tab shows how to record the first one.</p></section>"
+        global.WpLevel.html(view) +
+        card(
+          "Nothing to review yet",
+          '<p class="hint">Decisions your agent records show up here for you to approve. ' +
+            "The Overview tab shows how to record the first one.</p>"
+        )
       );
     }
-    if (!waitingCount(view)) {
-      return (
-        '<section class="setup-card needs-card"><h2>Nothing is waiting on you</h2>' +
-        '<p class="hint">Every decision has been judged by a person, and there is no ' +
-        "proposal to confirm.</p></section>"
-      );
-    }
-    return (
-      '<section class="setup-card needs-card"><h2>Waiting on you</h2>' +
-      '<p class="hint">Longest-waiting first. Review opens the whole decision; approving there says you read it ' +
-      "and agree the reasoning should stand. Approving never changes your code.</p>" +
-      group("Decisions to approve", waiting.length, waiting.map(decisionRow).join("")) +
-      group(
-        "Proposals to confirm",
-        proposals.length,
-        proposals
-          .map(function (p) {
-            return R.proposalItem(p, proposalActions(p), peersById[p.id] || []);
-          })
-          .join("")
-      ) +
-      "</section>"
-    );
+    const unreviewed = pending(view, global.WpNeeds.isUnreviewed);
+    return global.WpLevel.html(view) + waitingHtml(view, unreviewed.length) + unreviewedHtml(unreviewed);
   }
 
   function decisionsById(view) {

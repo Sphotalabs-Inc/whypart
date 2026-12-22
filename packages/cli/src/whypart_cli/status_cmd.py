@@ -20,7 +20,7 @@ from whypart_core.metrics import (
 from whypart_core.models.decision import DecisionStatus
 from whypart_core.models.reasoning import ConflictStatus
 from whypart_core.sync import commit_author_for_path, decision_files_changed_since
-from whypart_core.views import LedgerView, build_ledger_view
+from whypart_core.views import LedgerView, build_ledger_view, shared_dump
 
 from whypart_cli.stats_cmd import run_stats
 from whypart_cli.status_review import print_review_note
@@ -90,7 +90,7 @@ def run_status_cmd(
 
     if html_path is not None:
         try:
-            write_status_html(html_path, view.model_dump(mode="json"))
+            write_status_html(html_path, shared_dump(view))
         except OSError as exc:
             print(f"error: could not write HTML export: {exc}", file=sys.stderr)
             return EXIT_USAGE
