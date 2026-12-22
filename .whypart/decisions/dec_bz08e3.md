@@ -2,9 +2,11 @@
 id: dec_bz08e3
 ai_tool: claude-code
 model: claude-sonnet-5-6
-oversight: pending
+oversight: reviewed
 status: active
 proposed_by: ai
+approved_by: iharpreet
+approved_at: '2026-12-22T04:52:18.965933Z'
 recorded_at: '2026-12-22T04:45:30.957337Z'
 justifies:
 - packages/cli/src/whypart_cli/agent_targets.py:30-48
