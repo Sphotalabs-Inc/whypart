@@ -8,14 +8,13 @@ from whypart_core.views.cache import (
 )
 from whypart_core.views.ledger import (
     WATCHER_STATUS_UNKNOWN,
-    DecisionSummary,
     LedgerView,
     OrphanView,
-    ProposalSummary,
     WatcherView,
     build_ledger_view,
 )
 from whypart_core.views.stats import LedgerStats, ModuleStat, build_stats
+from whypart_core.views.summaries import DecisionSummary, ProposalSummary
 
 __all__ = [
     "WATCHER_STATUS_UNKNOWN",

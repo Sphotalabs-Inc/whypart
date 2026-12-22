@@ -12,8 +12,8 @@ from collections.abc import Sequence
 from pydantic import BaseModel
 
 from whypart_core.models.decision import DecisionOversight, DecisionProposer, in_force
-from whypart_core.views.ledger import DecisionSummary
 from whypart_core.views.map_models import MapView
+from whypart_core.views.summaries import DecisionSummary
 
 
 class ModuleStat(BaseModel):
