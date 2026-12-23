@@ -259,7 +259,7 @@ rules:
 
 If the file already has a `rules:` list, add the item to it. A rule with no `paths` asks about
 every decision, but only when it has `on_violation: fail`. A `provenance` condition does not
-narrow who is asked. `whypart check --policy` reads the same file: a rule like the one above
+narrow who is asked. `whypart check` reads the same file: a rule like the one above
 warns there without failing the check.
 
 ### 4.4 What your verdicts do, and when a decision stops applying
