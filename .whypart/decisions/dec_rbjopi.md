@@ -2,9 +2,11 @@
 id: dec_rbjopi
 ai_tool: claude-code
 model: claude-sonnet-5-6
-oversight: pending
+oversight: reviewed
 status: active
 proposed_by: ai
+approved_by: iharpreet
+approved_at: '2026-12-23T04:26:50.768127Z'
 recorded_at: '2026-12-22T23:21:32.838962Z'
 justifies:
 - packages/cli/src/whypart_cli/ui_assets/level.js:25-44

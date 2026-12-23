@@ -2,9 +2,11 @@
 id: dec_ltqwc3
 ai_tool: claude-code
 model: claude-sonnet-5-6
-oversight: pending
+oversight: reviewed
 status: active
 proposed_by: human
+approved_by: iharpreet
+approved_at: '2026-12-23T04:27:42.057677Z'
 recorded_at: '2026-12-22T23:11:48.104609Z'
 justifies:
 - packages/core/src/whypart_core/views/ledger.py::shared_dump
