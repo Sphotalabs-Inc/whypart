@@ -12,6 +12,7 @@ from whypart_core.decisions.format import DECISIONS_DIR
 from whypart_core.reasoning.agent_judge import pairs_waiting_for
 from whypart_core.reasoning.embeddings import Embedder
 from whypart_core.review_level import read_review_level
+from whypart_core.views.review_metrics import note_flagged
 from whypart_core.views.review_need import ReviewReason, asked_at, reasons_when_recorded
 
 
@@ -31,6 +32,7 @@ def review_status(
         records = load_decisions_from_dir(repo_root / DECISIONS_DIR)
         reasons = reasons_when_recorded(repo_root, records, decision_id)
         needed = asked_at(level, reasons)
+        note_flagged(repo_root, {decision_id: reasons}, level)
         unjudged = pairs_waiting_for(
             repo_root, embedder=embedder_for(repo_root), decision_id=decision_id
         )

@@ -15,7 +15,6 @@ from __future__ import annotations
 import fnmatch
 from collections.abc import Sequence
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -27,6 +26,7 @@ from whypart_core.models.decision import (
     in_force,
 )
 from whypart_core.models.policy import PolicyRule, ViolationAction
+from whypart_core.models.review import ReviewKind
 from whypart_core.policy.evaluate import paths_match
 from whypart_core.policy.parse import DEFAULT_POLICY_PATH, PolicyParseError, parse_policy_yaml
 from whypart_core.reasoning.anchors import split_locus
@@ -56,15 +56,6 @@ SENSITIVE_PATHS = (
 
 # Proposals are not in force yet and have their own step (`confirm`).
 _NOT_IN_LEDGER = frozenset({DecisionStatus.PROPOSED, DecisionStatus.CONFIRMED})
-
-
-class ReviewKind(StrEnum):
-    POLICY_UNREADABLE = "policy_unreadable"
-    REPLACES = "replaces"
-    POLICY_PATH = "policy_path"
-    SENSITIVE_PATH = "sensitive_path"
-    CONFLICT = "conflict"
-    BUILT_ON = "built_on"
 
 
 # What no review level leaves out: a replacement, a clash, and whatever the team asks for.

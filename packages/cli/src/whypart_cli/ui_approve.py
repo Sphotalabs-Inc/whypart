@@ -20,17 +20,18 @@ from whypart_core.decisions.lifecycle import (
     retire_decision,
     supersede_decision,
 )
-from whypart_core.decisions.service import ApproveError, approve_decision
+from whypart_core.decisions.service import ApproveError
 from whypart_core.models.decision import DecisionOversight
 from whypart_core.privacy.pii_linter import PiiLintError
 from whypart_core.reasoning.impact import UnknownDecisionError, retire_impact
+from whypart_core.views.review_metrics import give_verdict
 
 from whypart_cli.ui_identity import JsonResponse, NoIdentityError, acting_as
 
 
 def _approve(root: Path, decision_id: str, _body: dict[str, Any]) -> JsonResponse:
     """A person's `reviewed` verdict on a pending record."""
-    record = approve_decision(
+    record = give_verdict(
         decision_id,
         root=root,
         verdict=DecisionOversight.REVIEWED,

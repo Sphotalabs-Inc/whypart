@@ -47,6 +47,7 @@ from whypart_core.reasoning.watchers import WatcherConditionError, rebuild_watch
 from whypart_core.review_level import LEVEL_MEANINGS, ReviewLevel
 from whypart_core.sync.repo import first_commit_dates
 from whypart_core.views.related_view import project_related, with_details
+from whypart_core.views.review_metrics import note_flagged
 from whypart_core.views.review_need import review_queue
 from whypart_core.views.summaries import (
     DecisionSummary,
@@ -268,6 +269,7 @@ def build_ledger_view(
     git_dates = first_commit_dates(root, DECISIONS_DIR) if undated else {}
     successors = superseded_by_map(ledger_records)
     queue = review_queue(root, ledger_records)
+    note_flagged(root, queue.reasons, queue.level)
     decisions = [
         decision_summary(
             record,

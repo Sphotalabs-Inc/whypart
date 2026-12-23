@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 from whypart_core.decisions.format import DECISIONS_DIR
+from whypart_core.metrics import load_metrics
 from whypart_core.reasoning.verdicts import VERDICTS_PATH
 from whypart_core.review_level import ReviewLevel, write_review_level
 from whypart_mcp.server import create_mcp_server
@@ -96,3 +97,15 @@ def test_the_server_tools_carry_the_new_fields(tmp_path: Path) -> None:
         assert saved["review"]["level"] == "standard"
     task = json.loads(judge.fn(decision_id="dec_loc001"))
     assert task["returned"] == 1
+
+
+def test_a_flag_reported_to_the_agent_is_counted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("WHYPART_METRICS", "1")
+    _record(tmp_path, "dec_utc001", "Store UTC", "src/auth.py:1-2")
+
+    flagged = [e for e in load_metrics(tmp_path) if e["event"] == "review_flagged"]
+    assert [(e["decision"], e["reason"], e["level"]) for e in flagged] == [
+        ("dec_utc001", "sensitive_path", "standard")
+    ]
