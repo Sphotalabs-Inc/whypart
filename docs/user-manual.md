@@ -16,7 +16,8 @@ This manual gets you from nothing to a working loop in about ten minutes. Deeper
   chose, what it rejected, and which code the choice explains.
 - **Keeps them in git.** One markdown file per decision in `.whypart/decisions/`. No
   database, no server, no account. `cat` and `git log` work.
-- **Waits for you.** A decision an agent records is `pending` until a person approves it.
+- **Waits for you.** A decision an agent records is `pending` until a person approves it. You are
+  asked about the ones with a reason to look (§4.3).
 - **Answers "why".** `whypart why path/to/file.py:42` returns the decision behind that line, and `why` also
   takes a function (`file.py::name`) or a whole file.
 - **Flags contradictions.** Two decisions that answer the same question differently can be
@@ -27,7 +28,7 @@ and allow it (§7).
 
 **whypart records reasoning; it never touches your code.** Approving, retiring or
 superseding a decision updates that decision's file and nothing else. It does not change, merge,
-revert or block any source file. Think `git blame`, not `git revert` (§4.3 spells out each verdict).
+revert or block any source file. Think `git blame`, not `git revert` (§4.4 spells out each verdict).
 
 ---
 
@@ -106,11 +107,12 @@ The quickest way to see the whole loop is to make one real decision and follow i
 2. **See what it recorded.**
 
    ```bash
-   whypart status      # one decision should be waiting for you
+   whypart status      # one pending decision: either it needs your review, or it is unreviewed
    ```
 
 3. **Review it.** Run `whypart ui`, open the **Review** tab and press **Review** on the
-   decision. You see the whole record: the question, the choice, the alternatives it rejected,
+   decision. If there was no reason to ask you about it, it is in the closed **Unreviewed**
+   group (§4.3). You see the whole record: the question, the choice, the alternatives it rejected,
    and the code it explains. Press **Approve reasoning** if you agree. This writes your name and
    the time into the decision file under `.whypart/decisions/`. Your code is not touched.
 4. **Ask why.** Pick a line the agent wrote:
@@ -182,7 +184,7 @@ Three fields are worth knowing:
 ### 4.2 You review it
 
 ```bash
-whypart status                          # lists what is waiting for a verdict
+whypart status                          # lists what needs your review, and why
 whypart approve dec_dhzm4x              # add --as modified or --as rejected if that is the honest verdict
 ```
 
@@ -194,7 +196,73 @@ has for this checkout, the same name your commit of the decision file carries, a
 time. The browser cannot send a different name; with no `user.name` set the UI refuses and tells
 you to run `git config user.name "Your Name"`. On the command line `--by <name>` overrides it.
 
-### 4.3 What your verdicts do, and when a decision stops applying
+### 4.3 What needs your review
+
+Approving every record one by one turns into a chore, and then into a rubber stamp. So whypart
+asks you only about pending decisions where it can say why:
+
+| Reason shown | When |
+|---|---|
+| `replaces dec_…` | It replaces a decision that is still in force |
+| `touches <path> (your rule <id>)` | Code it explains matches one of your team's rules (below) |
+| `touches <path> (sensitive path)` | A file it explains has one of these in its path: `auth`, `login`, `password`, `secret`, `credential`, `token`, `crypt`, `consent`, `privacy`, `security`, `permission`, `payment`, `billing`, `migration`; or it is under `.github/workflows/` |
+| `conflicts with dec_…` | It was judged to clash with another decision (§5.2) |
+| `built on by <path>` | Later code uses the function or class it explains |
+| `the team's policy file cannot be read` | Every pending decision is asked about until the file is fixed |
+
+Everything else is **unreviewed**. It is still `pending`, your agent is still given it, labelled
+pending, and you can review it whenever you like. "Unreviewed" is not a verdict and nothing is
+written to the file. The price of the shorter list is that a risky decision with none of these
+reasons is not put in front of you.
+
+```text
+note: 2 decision(s) need your review (level: standard); 5 more are unreviewed
+  dec_abc123  replaces dec_def456
+  dec_ghi789  touches src/auth/session.py (sensitive path)
+```
+
+**Built on** works for Python, TypeScript and JavaScript, and only for a decision anchored to a
+function or class (`path::name`, not a line range or a method). The use must come in a later
+commit on your default branch, or in a commit on your current branch, from a file that imports
+that name; tests do not count. It is approximate and errs toward staying quiet, so do not rely on
+it to catch everything.
+
+**Your review level** sets how much you are asked:
+
+| Level | You are asked about |
+|---|---|
+| `all` | Every pending decision |
+| `standard` (default) | Every pending decision with one of the reasons above |
+| `minimal` | Only replacements, conflicts, your team's rules and an unreadable policy file. A sensitive change that no team rule names is not asked about, and neither is one that was built on |
+
+```bash
+whypart review-level            # show your level
+whypart review-level minimal    # change it
+```
+
+The **Review** tab has the same choice. The level is yours alone, for this checkout: it is kept in
+`.whypart/review.local.yml`, which git ignores. It changes who is asked and nothing else: not the
+records, and not `whypart check`. If the file cannot be understood, you are asked about
+everything and told so.
+
+**Adding a team rule.** To have your own paths asked about, at every level and for everyone, add a
+rule that requires `oversight` to `.whypart/policy.yml` and commit it:
+
+```yaml
+rules:
+  - id: reports-need-review
+    when:
+      paths: ["src/reports/**"]
+    require:
+      oversight: reviewed
+```
+
+If the file already has a `rules:` list, add the item to it. A rule with no `paths` asks about
+every decision, but only when it has `on_violation: fail`. A `provenance` condition does not
+narrow who is asked. `whypart check --policy` reads the same file: a rule like the one above
+warns there without failing the check.
+
+### 4.4 What your verdicts do, and when a decision stops applying
 
 Every verdict is about the *reasoning*, not the code. This is what each one writes, and what it
 leaves alone:
@@ -254,7 +322,7 @@ whypart retire dec_dhzm4x --reason "The cache layer was removed"   # nothing rep
 Retired and superseded decisions stay visible, labelled, and drop out of conflicts, coverage and
 the waiting list.
 
-### 4.4 Ask why
+### 4.5 Ask why
 
 `why` works on a file, a line, or a function:
 
@@ -400,7 +468,7 @@ whypart ui      # serves on 127.0.0.1 until you press Ctrl+C
 | Tab | Shows | Fills in when |
 |---|---|---|
 | **Overview** | How many decisions are judged and pending, whose idea each was, coverage by module, and a box to ask why about a file or line | Any time |
-| **Review** | A getting-started checklist, then proposals and decisions waiting for you | Your agent records a decision, or you `import` |
+| **Review** | A getting-started checklist, your review level, the proposals and decisions waiting on you with the reason for each, and a closed **Unreviewed** group (§4.3) | Your agent records a decision, or you `import` |
 | **Conflicts** | Pairs of decisions that may disagree, and your verdicts on them | Related decisions exist (§5.2) |
 | **Ask** | Search for a decision, or browse them by folder; the place to choose **No longer applies** | Any time |
 | **Map** | Your modules and the decisions that cover them. **Edit map** switches this tab to a workbench: confirm, merge and rename modules, move files, place decisions (§5.4) | A map exists (§5.3) |
@@ -446,6 +514,11 @@ your API key only ever goes to the address you configured.
 
 Embeddings are always computed on your machine; decision text is never sent anywhere to embed it.
 
+**Local counts (optional).** With `metrics: true` in `.whypart/config.yml`, whypart appends counts
+to `.whypart/metrics.jsonl` on your machine and never sends them. Among them: each record flagged
+for review, with its id, the reason and your level, and each verdict, with its id, the verdict and
+your level. No decision text or file paths.
+
 **What is and is not checked.** Decision text is free text that people and agents write, and
 `repo_text` is your docs and commit messages as they are. whypart checks both for common
 patterns only (email addresses, phone numbers, US SSNs, card-like numbers, private-key headers
@@ -469,7 +542,8 @@ the agent sees only what it can already see in your repo.
 |---|---|
 | `whypart init` | Set up `.whypart/` and the MCP config in a repo |
 | `whypart ui` | Review in the browser |
-| `whypart status` | What is waiting, stale, related or in conflict |
+| `whypart status` | What needs your review, and what is stale, related or in conflict |
+| `whypart review-level [all\|standard\|minimal]` | Show or change how much you are asked to review (§4.3) |
 | `whypart approve <id>` | Give a pending decision a verdict, as your git identity |
 | `whypart retire <id> --reason <why>` | Take a decision that no longer applies out of force |
 | `whypart supersede <id> --successor <id> --reason <why>` | Settle two decisions that clash: the first is kept as history and points at the one that stands |
@@ -506,7 +580,7 @@ The agent's pull request carries decision files next to the code. As reviewer yo
 reasoning before the diff:
 
 ```bash
-whypart status        # what is waiting for a verdict
+whypart status        # what needs your review, and why
 whypart ui            # Review tab: read each record, then Approve reasoning
 ```
 
