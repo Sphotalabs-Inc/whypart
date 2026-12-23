@@ -10,7 +10,7 @@ a line, function, or file, and checks changes against a policy in CI.
 Everything it manages lives in a `.whypart/` directory inside your own repo. There
 is no database, no daemon, no account, and nothing runs in the background.
 
-> **Alpha (`0.3.0a14`).** Expect rough edges. Found one? [Open an issue](https://github.com/Sphotalabs-Inc/whypart/issues/new/choose) with `whypart --version`,
+> **Alpha (`0.3.0a15`).** Expect rough edges. Found one? [Open an issue](https://github.com/Sphotalabs-Inc/whypart/issues/new/choose) with `whypart --version`,
 > your OS and your coding agent.
 
 ## Watch the demo
