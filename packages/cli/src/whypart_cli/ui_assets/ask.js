@@ -15,7 +15,7 @@
       // What it replaced rides on its card; replaced and retired ones are under History.
       keep: global.WpLedger.isInForce,
     },
-    { key: "pending", label: "Needs review", keep: global.WpNeeds.isPending },
+    { key: "pending", label: "Pending review", keep: global.WpNeeds.isPending },
     {
       key: "judged",
       label: "Judged by a person",

@@ -78,22 +78,37 @@ def template_text_end(source: str, i: int) -> tuple[int, bool] | None:
     return None
 
 
-def skip_element(source: str, i: int) -> int | None:
-    """Index just past the element or fragment opening at ``source[i]``; None when unsure."""
+def skip_element(
+    source: str, i: int, expressions: list[tuple[int, int]] | None = None
+) -> int | None:
+    """Index just past the element or fragment opening at ``source[i]``; None when unsure.
+
+    ``expressions`` collects the span inside each ``{ }`` of the element's tags and children.
+    """
     open_names: list[str] = []
+    found = [] if expressions is None else expressions
     while True:
-        after_tag = _skip_tag(source, i, open_names)
+        after_tag = _skip_tag(source, i, open_names, found)
         if after_tag is None:
             return None
         if not open_names:
             return after_tag
-        next_tag = _skip_children(source, after_tag)
+        next_tag = _skip_children(source, after_tag, found)
         if next_tag is None:
             return None
         i = next_tag
 
 
-def _skip_tag(source: str, i: int, open_names: list[str]) -> int | None:
+def _skip_container(source: str, i: int, expressions: list[tuple[int, int]]) -> int | None:
+    after = skip_braces(source, i)
+    if after is not None:
+        expressions.append((i + 1, after - 1))
+    return after
+
+
+def _skip_tag(
+    source: str, i: int, open_names: list[str], expressions: list[tuple[int, int]]
+) -> int | None:
     closing = _CLOSE_TAG.match(source, i)
     if closing is not None:
         if not open_names or open_names.pop() != (closing["name"] or ""):
@@ -111,7 +126,7 @@ def _skip_tag(source: str, i: int, open_names: list[str]) -> int | None:
             open_names.append(name)
             return i + 1
         if c == "{":
-            after = skip_braces(source, i)
+            after = _skip_container(source, i, expressions)
         elif c == "/" and source[i + 1 : i + 2] in ("/", "*"):
             after = _skip_comment(source, i)  # comments are legal between attributes
         elif c in _QUOTES:
@@ -127,13 +142,13 @@ def _skip_tag(source: str, i: int, open_names: list[str]) -> int | None:
     return None
 
 
-def _skip_children(source: str, i: int) -> int | None:
+def _skip_children(source: str, i: int, expressions: list[tuple[int, int]]) -> int | None:
     """Past JSX text and expression containers, to the ``<`` of the next tag."""
     while i < len(source):
         c = source[i]
         if c == "<":
             return i
-        after = skip_braces(source, i) if c == "{" else i + 1
+        after = _skip_container(source, i, expressions) if c == "{" else i + 1
         if after is None:
             return None
         i = after

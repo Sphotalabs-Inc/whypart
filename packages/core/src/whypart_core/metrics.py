@@ -13,7 +13,10 @@ from pathlib import Path
 import yaml
 
 from whypart_core.layout import LEDGER_DIR
+from whypart_core.models.decision import DecisionOversight
+from whypart_core.models.review import ReviewKind
 from whypart_core.repo_files import RepoBoundaryError, contained_path
+from whypart_core.review_level import ReviewLevel
 
 METRICS_PATH = LEDGER_DIR / "metrics.jsonl"
 METRICS_CONFIG_PATH = LEDGER_DIR / "config.yml"
@@ -23,11 +26,17 @@ _ALLOWED_VALUES = {
     "source": frozenset({"recorded", "harvested", "doc-import", "commit-import"}),
     "match": frozenset({"symbol", "line", "moved", "file", "lost", "near", "miss"}),
     "severity": frozenset({"low", "medium", "high"}),
+    "reason": frozenset(ReviewKind),
+    "verdict": frozenset(DecisionOversight) - {DecisionOversight.PENDING},
+    "level": frozenset(ReviewLevel),
 }
-# `pair` cannot be an enumerated allow-list, so it is shape-constrained instead:
-# two decision ids and nothing else. Decision ids are generated hashes, never
-# user text, so this stays inside the "no free text in metrics" rule.
-_PAIR_RE = re.compile(r"^dec_[a-z0-9]+::dec_[a-z0-9]+$")
+# Ids cannot be an enumerated allow-list, so they are shape-constrained instead: a
+# decision id, or for `pair` two of them, and nothing else. Ids are generated hashes,
+# never user text, so this stays inside the "no free text in metrics" rule.
+_ID_RES = {
+    "pair": re.compile(r"^dec_[a-z0-9]+::dec_[a-z0-9]+$"),
+    "decision": re.compile(r"^dec_[a-z0-9_]+$"),
+}
 
 
 class MetricEvent(StrEnum):
@@ -35,6 +44,8 @@ class MetricEvent(StrEnum):
     WHY_INVOKED = "why_invoked"
     CONFLICT_SURFACED = "conflict_surfaced"
     CONFLICT_DISMISSED = "conflict_dismissed"
+    REVIEW_FLAGGED = "review_flagged"
+    VERDICT_GIVEN = "verdict_given"
 
 
 def metrics_enabled_in_repo(root: Path) -> bool:
@@ -75,8 +86,8 @@ def _payload(event: MetricEvent, fields: Mapping[str, MetricValue]) -> dict[str,
     for key, value in fields.items():
         allowed_value = key in _ALLOWED_VALUES and value in _ALLOWED_VALUES[key]
         is_count = key == "count" and isinstance(value, int) and not isinstance(value, bool)
-        is_pair = key == "pair" and isinstance(value, str) and bool(_PAIR_RE.match(value))
-        if allowed_value or is_count or is_pair:
+        is_id = key in _ID_RES and isinstance(value, str) and bool(_ID_RES[key].match(value))
+        if allowed_value or is_count or is_id:
             payload[key] = value
     return payload
 
@@ -103,7 +114,8 @@ def emit(root: Path, event: MetricEvent, **fields: MetricValue) -> None:
 def load_metrics(root: Path) -> list[dict[str, MetricValue]]:
     """Read valid local metric events; corrupt lines are ignored."""
     try:
-        lines = (root / METRICS_PATH).read_text(encoding="utf-8").splitlines()
+        # A line of junk bytes must fail its own parse, not the whole read.
+        lines = (root / METRICS_PATH).read_text(encoding="utf-8", errors="replace").splitlines()
     except OSError:
         return []
     events: list[dict[str, MetricValue]] = []
@@ -117,7 +129,7 @@ def load_metrics(root: Path) -> list[dict[str, MetricValue]]:
                 {
                     key: value
                     for key, value in payload.items()
-                    if key in {"event", "count", "pair"} or key in _ALLOWED_VALUES
+                    if key in {"event", "count"} or key in _ID_RES or key in _ALLOWED_VALUES
                 }
             )
     return events
@@ -137,7 +149,17 @@ def emit_once(root: Path, event: MetricEvent, *, pair: str, **fields: MetricValu
 def emit_once_many(
     root: Path, event: MetricEvent, entries: Iterable[tuple[str, Mapping[str, MetricValue]]]
 ) -> None:
-    """`emit_once` for many ``(pair, fields)`` entries, reading the log once.
+    """`emit_once` for many ``(pair, fields)`` entries, reading the log once."""
+    emit_new(root, event, ("pair",), [{**fields, "pair": pair} for pair, fields in entries])
+
+
+def emit_new(
+    root: Path,
+    event: MetricEvent,
+    key: tuple[str, ...],
+    entries: Iterable[Mapping[str, MetricValue]],
+) -> None:
+    """Emit each entry unless one with the same values for ``key`` was already logged.
 
     The log is the source of truth for "already emitted", so a one-off scan per call
     was the original design. Called once per surfaced pair from a view build, that scan
@@ -150,14 +172,17 @@ def emit_once_many(
     if not pending or not metrics_enabled(root):
         return
     seen = {
-        existing.get("pair") for existing in load_metrics(root) if existing["event"] == event.value
+        tuple(existing.get(name) for name in key)
+        for existing in load_metrics(root)
+        if existing["event"] == event.value
     }
     payloads: list[dict[str, MetricValue]] = []
-    for pair, fields in pending:
-        if pair in seen:
+    for fields in pending:
+        identity = tuple(fields.get(name) for name in key)
+        if identity in seen:
             continue
-        seen.add(pair)
-        payloads.append(_payload(event, {**fields, "pair": pair}))
+        seen.add(identity)
+        payloads.append(_payload(event, fields))
     if payloads:
         _append(root, payloads)
 

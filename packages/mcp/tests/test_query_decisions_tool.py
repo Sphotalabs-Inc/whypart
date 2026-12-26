@@ -126,6 +126,7 @@ def test_semantic_recall_uses_the_embedder_the_repo_configures(
 ) -> None:
     requested = _select_embedders(monkeypatch, local=ConceptEmbedder())
     _seed_cache_and_api(tmp_path)
+    requested.clear()  # recording embeds too; only the queries are pinned here
     query = _query_tool(tmp_path)
 
     default = json.loads(query(query=CACHE_QUESTION, semantic=True))
@@ -166,13 +167,14 @@ def test_semantic_recall_embeds_each_decision_once_across_queries(
     _seed_cache_and_api(tmp_path)
     write_conflict_config(tmp_path, ConflictConfig(embedding_provider="local"))
     query = _query_tool(tmp_path)
+    cached_by_recording = set((tmp_path / CACHE_DIR).glob("*.json"))
 
     query(query=CACHE_QUESTION, semantic=True)
     assert len(concept.embedded) == 3  # two decisions and the query
     query(query="which interface do clients get", semantic=True)
 
     assert len(concept.embedded) == 4  # only the new query: decisions came from the cache
-    assert len(list((tmp_path / CACHE_DIR).glob("*.json"))) == 4
+    assert len(set((tmp_path / CACHE_DIR).glob("*.json")) - cached_by_recording) == 4
 
 
 @pytest.mark.phase_4

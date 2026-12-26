@@ -7,8 +7,9 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from whypart_core.decisions.service import ApproveError, approve_decision
+from whypart_core.decisions.service import ApproveError
 from whypart_core.models.decision import DecisionOversight
+from whypart_core.views.review_metrics import give_verdict
 
 from whypart_cli.identity import BY_HELP, acting_identity
 
@@ -34,7 +35,7 @@ def run_approve_cmd(*, root: Path, decision_id: str, verdict: str, approved_by: 
     if who is None:
         return EXIT_USAGE
     try:
-        record = approve_decision(
+        record = give_verdict(
             decision_id,
             root=root,
             verdict=DecisionOversight(verdict),

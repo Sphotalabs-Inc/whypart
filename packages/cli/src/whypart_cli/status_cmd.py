@@ -20,9 +20,10 @@ from whypart_core.metrics import (
 from whypart_core.models.decision import DecisionStatus
 from whypart_core.models.reasoning import ConflictStatus
 from whypart_core.sync import commit_author_for_path, decision_files_changed_since
-from whypart_core.views import LedgerView, build_ledger_view
+from whypart_core.views import LedgerView, build_ledger_view, shared_dump
 
 from whypart_cli.stats_cmd import run_stats
+from whypart_cli.status_review import print_review_note
 from whypart_cli.ui_html import write_status_html
 
 EXIT_PASS = 0
@@ -32,6 +33,7 @@ _DECISION_ID_RE = re.compile(r"^dec_[a-z0-9]+$")
 
 _HINT = (
     "hint: `whypart ui` to review interactively; "
+    "`whypart approve <id>` to give a verdict; "
     "`whypart confirm <id> | --all` to promote proposals; "
     "`whypart reject <id>` to drop one."
 )
@@ -88,7 +90,7 @@ def run_status_cmd(
 
     if html_path is not None:
         try:
-            write_status_html(html_path, view.model_dump(mode="json"))
+            write_status_html(html_path, shared_dump(view))
         except OSError as exc:
             print(f"error: could not write HTML export: {exc}", file=sys.stderr)
             return EXIT_USAGE
@@ -127,11 +129,7 @@ def run_status_cmd(
         f"stale: {c['stale']}  orphaned: {c['orphaned']}  "
         f"conflicts: {c['conflicts']}  related: {c['related']}{dismissed_note}"
     )
-    if c.get("pending_approval"):
-        print(
-            f"note: {c['pending_approval']} decision(s) await a human verdict — "
-            "run `whypart approve <id>`"
-        )
+    print_review_note(view)
     if c.get("unverified"):
         print(
             f"note: {c['unverified']} related pair(s) not judged yet — "

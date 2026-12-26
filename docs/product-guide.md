@@ -145,7 +145,8 @@ A decision can name a condition it depends on — `queue_depth < 100`. When you 
 | `whypart config [--test]` | Set (and test) the BYOM extractor provider |
 | `whypart import` | Extract proposed decisions from existing docs; reports conflicts first |
 | `whypart catchup [--dry-run]` | What changed since the last sync — scans only the delta |
-| `whypart status [--json\|--html]` | Show proposals / decisions / stale / orphaned / conflicts |
+| `whypart status [--json\|--html]` | Show proposals / decisions needing review / stale / orphaned / conflicts |
+| `whypart review-level [all\|standard\|minimal]` | How much you are asked to review ([user manual §4.3](user-manual.md#43-what-needs-your-review)) |
 | `whypart ui` | Interactive browser review (confirm / reject / refresh / why) |
 | `whypart confirm <id>\|--all` | Promote proposals into the ledger |
 | `whypart reject <id>` | Drop a proposal |

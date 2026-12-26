@@ -28,6 +28,7 @@ _SCRIPTS = [
     "consent.js",
     "judge.js",
     "ledger_list.js",
+    "level.js",
     "map.js",
     "map_actions.js",
     "map_page.js",
@@ -40,6 +41,7 @@ _SCRIPTS = [
     "organize_ui.js",
     "overview.js",
     "provenance.js",
+    "reasons.js",
     "render.js",
     "review.js",
     "setup.js",
@@ -163,6 +165,7 @@ def test_live_only_scripts_load_after_what_they_need_and_the_export_keeps_none()
     assert order.index("needs.js") < order.index("app.js")  # app.js renders it on first load
     assert order.index("needs.js") < order.index("review.js") < order.index("app.js")
     assert order.index("review.js") < order.index("ledger_list.js") < order.index("app.js")
+    assert order.index("level.js") < order.index("app.js")  # the queue is headed by the level
     # Ask and Overview are drawn by app.js from the lists and the search they sit on.
     assert order.index("ledger_list.js") < order.index("ask.js") < order.index("app.js")
     assert order.index("browse.js") < order.index("ask.js")

@@ -141,7 +141,7 @@ rules:
 
 @pytest.mark.phase_2
 def test_paths_match_empty_patterns() -> None:
-    from whypart_core.policy.evaluate import _paths_match
+    from whypart_core.policy.evaluate import paths_match
 
-    assert _paths_match(["a.py"], []) is True
-    assert _paths_match([], ["payments/**"]) is False
+    assert paths_match(["a.py"], []) is True
+    assert paths_match([], ["payments/**"]) is False

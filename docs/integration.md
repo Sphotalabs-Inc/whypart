@@ -249,7 +249,14 @@ Call **after** a meaningful choice is made (and before or with the PR).
 | `body` | no | Optional markdown body |
 | `decision_id` | no | Stable id; auto-generated if omitted |
 
-**Output:** writes `.whypart/decisions/<id>.md` in the app repo. Commit it with the change.
+**Output:** writes `.whypart/decisions/<id>.md` in the app repo. Commit it with the change. The
+result also carries:
+
+- `review`: `{"needed": bool, "level": "all"|"standard"|"minimal", "reasons": [{"kind", "detail"}]}`,
+  whether to ask the user about this record now, at their review level
+  ([user manual §4.3](user-manual.md#43-what-needs-your-review)).
+- `unjudged_related`: how many related pairs involving the new record have no conflict verdict.
+  `get_judging_task` accepts `decision_id` to fetch just those.
 
 PII in the decision text is **rejected** by the linter (emails/phones/SSNs/keys in prose).
 
@@ -275,8 +282,14 @@ When making a non-trivial architectural or behavioral choice:
    the verdict with `whypart approve` or in `whypart ui`.
    Set `proposed_by`: `human` only if the user stated or explicitly accepted the choice in
    chat before you acted, `ai` if you chose or recommended it. Never claim `human` to be safe.
-4. Commit `.whypart/decisions/*.md` in the same PR as the code change.
-5. Do not put secrets, customer PII, or source code dumps into decision bodies.
+4. If the `record_decision` result has `review.needed`, ask the user to review it before you
+   finish: show its context, choice and rejected alternatives as written, say why from
+   `review.reasons`, and give `whypart approve <id>` (`--as rejected` to refuse it). Do not run
+   it, and do not change the review level (`whypart review-level`): both are the user's.
+5. If `unjudged_related` is above 0, call `get_judging_task` with `decision_id` set to the new
+   record, submit only the pairs that clash, and tell the user about each one.
+6. Commit `.whypart/decisions/*.md` in the same PR as the code change.
+7. Do not put secrets, customer PII, or source code dumps into decision bodies.
 ```
 
 Where `init` puts it: Claude Code → `CLAUDE.md`, Cursor → `.cursor/rules/whypart.mdc`,
@@ -399,6 +412,9 @@ rules:
       oversight: reviewed
     on_violation: fail
 ```
+
+The same file decides which pending decisions a person is asked to review
+([user manual §4.3](user-manual.md#43-what-needs-your-review)).
 
 Keys under `when` are `provenance` (`ai_assisted`, `likely_ai`, `human` or `unknown`) and `paths`; keys under `require` are `oversight` (one of `reviewed`, `modified`, `merged_unreviewed`, `n/a`), `approver: codeowner` and `approver_not: author`. **Any other key is an error, not ignored**: `whypart check` exits `2` and names the rule, the key and the keys allowed there, so a condition you meant can never be silently dropped.
 

@@ -15,7 +15,7 @@ from whypart_core.models.decision import (
     DecisionStatus,
 )
 from whypart_core.reasoning import DeterministicEmbedder
-from whypart_core.reasoning.agent_judge import judging_task, submit_verdicts
+from whypart_core.reasoning.agent_judge import judging_task, pairs_waiting_for, submit_verdicts
 from whypart_core.reasoning.judge import pending_pairs
 from whypart_core.reasoning.verdicts import load_verdicts
 
@@ -202,3 +202,19 @@ def test_a_verdict_in_the_view_says_who_judged_it_and_when(tmp_path: Path) -> No
     assert [(c.judged_by, c.judged_at) for c in judged] == [("cursor/test-model", WHEN)]
     unjudged = [c for c in view.related if c.judged_by is None]
     assert all(c.judged_at is None for c in unjudged)
+
+
+@pytest.mark.phase_5
+def test_a_task_for_one_decision_holds_only_its_pairs(tmp_path: Path) -> None:
+    _seed(tmp_path)
+    embedder = DeterministicEmbedder()
+    task = judging_task(tmp_path, embedder=embedder, decision_id="dec_utc")
+    ids = [{p["decision_a"], p["decision_b"]} for p in task["pairs"]]  # type: ignore[index]
+    assert len(ids) == 2 and all("dec_utc" in pair for pair in ids)
+    assert "submit only the pairs that clash" in str(task["instructions"])
+    assert pairs_waiting_for(tmp_path, embedder=embedder, decision_id="dec_utc") == 2
+
+    submit_verdicts(tmp_path, [_answer(task, 0)], "agent/model", embedder=embedder)
+    assert pairs_waiting_for(tmp_path, embedder=embedder, decision_id="dec_utc") == 1
+    empty = judging_task(tmp_path, embedder=embedder, decision_id="dec_missing")
+    assert empty["pairs"] == [] and "dec_missing" in str(empty["note"])

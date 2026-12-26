@@ -18,7 +18,7 @@ from whypart_core.models.policy import (
 )
 
 
-def _paths_match(changed_paths: list[str], patterns: list[str]) -> bool:
+def paths_match(changed_paths: list[str], patterns: list[str]) -> bool:
     if not patterns:
         return True
     if not changed_paths:
@@ -33,7 +33,7 @@ def _paths_match(changed_paths: list[str], patterns: list[str]) -> bool:
 def rule_matches(when: PolicyWhen, change: ChangePolicyContext) -> bool:
     if when.provenance is not None and change.provenance != when.provenance:
         return False
-    return not (when.paths and not _paths_match(change.changed_paths, when.paths))
+    return not (when.paths and not paths_match(change.changed_paths, when.paths))
 
 
 def _check_oversight(require: PolicyRequire, change: ChangePolicyContext) -> str | None:

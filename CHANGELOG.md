@@ -2,6 +2,32 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
+## 0.3.0a15 — pre-release
+
+**The Review tab and `whypart status` now list fewer records.** They used to list every pending
+decision, which turned reviewing into a chore. Now they list the ones with a reason to look: it
+replaces another decision, touches a sensitive path or one your team's policy names, conflicts
+with another, or later code is built on it. The rest are shown as **unreviewed**: still pending,
+still given to your agent, and reviewable any time. To be asked about everything as before, run
+`whypart review-level all`.
+
+Run `whypart init` again after upgrading, to update the agent rule.
+
+### Added
+
+- Each decision that needs review says why, in `status`, the Review tab and the HTML export.
+- `whypart review-level [all|standard|minimal]` and a selector on the Review tab set how much you
+  are asked. It is personal and git-ignored; your team's policy rules apply at every level.
+- `record_decision` returns `review` and `unjudged_related`, so your agent asks you about a
+  record that needs it and checks it for clashes. `get_judging_task` accepts `decision_id`.
+- With `metrics: true`, flagged records and verdicts are counted on your machine: ids, reasons,
+  verdicts and levels only.
+
+### Changed
+
+- The Ask tab's **Needs review** filter is now **Pending review**, since it lists every pending
+  decision.
+
 ## 0.3.0a14 — pre-release
 
 Most of this release comes from a tester's notes and review. Thank you.

@@ -87,6 +87,10 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
             unset only when you cannot tell.
         supersedes: id of the ledger decision this one replaces. That record is kept and
             marked superseded; use it instead of silently contradicting a prior decision.
+
+        The result says whether the user should be asked to review this record
+        (``review.needed``, by the level they set, with ``review.reasons``) and how many
+        related pairs involving it have no verdict yet (``unjudged_related``).
         """
         if oversight is not None and oversight not in {v.value for v in DecisionOversight}:
             allowed = ", ".join(v.value for v in DecisionOversight)
@@ -206,19 +210,29 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
 
     @mcp.tool()
     def get_judging_task(
-        limit: int = 10, decision_a: str | None = None, decision_b: str | None = None
+        limit: int = 10,
+        decision_a: str | None = None,
+        decision_b: str | None = None,
+        decision_id: str | None = None,
     ) -> str:
         """Get the next related decision pairs to judge for contradictions, with the rubric.
 
         limit: how many pairs to hand out (1 to 25). decision_a and decision_b: pass both ids to
-        judge exactly that pair and nothing else.
+        judge exactly that pair and nothing else. decision_id: only the pairs involving that
+        record, to check one you have just recorded.
 
         Each pair is two recorded decisions (id, context, choice). Decide whether both answer
         the same question and whether both choices can hold at once, then answer with
         submit_verdicts. Use this instead of `whypart judge` when no model is configured.
         """
         return json.dumps(
-            call_get_judging_task(root, limit=limit, decision_a=decision_a, decision_b=decision_b)
+            call_get_judging_task(
+                root,
+                limit=limit,
+                decision_a=decision_a,
+                decision_b=decision_b,
+                decision_id=decision_id,
+            )
         )
 
     @mcp.tool()

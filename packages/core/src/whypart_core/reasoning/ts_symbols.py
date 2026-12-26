@@ -62,15 +62,26 @@ def _blank(text: str) -> str:
     return "".join(c if c == "\n" else " " for c in text)
 
 
-def _mask(source: str, *, jsx: bool) -> str | None:
+def _jsx_blanked(source: str, start: int, end: int, spans: list[tuple[int, int]]) -> str:
+    """An element blanked, except the code in the ``spans`` of its ``{ }`` containers."""
+    out = list(_blank(source[start:end]))
+    for first, last in spans:
+        code = _mask(source[first:last], jsx=True, keep_jsx_code=True)
+        if code is not None:
+            out[first - start : last - start] = code
+    return "".join(out)
+
+
+def _mask(source: str, *, jsx: bool, keep_jsx_code: bool = False) -> str | None:
     """``source`` with comments, strings, templates, regexes and (with ``jsx``) JSX elements
-    blanked; None when unsure.
+    blanked; None when unsure. ``keep_jsx_code`` leaves the expressions inside an element.
     """
     out: list[str] = []
     i, n = 0, len(source)
     templates: list[int] = []  # open ${ } depth per nested template expression
     last = ""  # last significant (non-space, non-comment) code character
     word = ""
+    spans: list[tuple[int, int]]  # the { } containers of the element being skipped
     while i < n:
         c = source[i]
         nxt = source[i + 1] if i + 1 < n else ""
@@ -111,9 +122,10 @@ def _mask(source: str, *, jsx: bool) -> str | None:
             and jsx
             and starts_expression(last, word)
             and starts_element(source, i)
-            and (element_end := skip_element(source, i)) is not None
+            and (element_end := skip_element(source, i, spans := [])) is not None
         ):
-            out.append(_blank(source[i:element_end]))
+            kept = spans if keep_jsx_code else []
+            out.append(_jsx_blanked(source, i, element_end, kept))
             i, last, word = element_end, ")", ""
         elif c == "/":
             if starts_expression(last, word):
@@ -135,6 +147,11 @@ def _mask(source: str, *, jsx: bool) -> str | None:
                 word, last = extend_word(source, i, word), c
             i += 1
     return "".join(out)
+
+
+def mask_ts(source: str, *, jsx: bool) -> str | None:
+    """``source`` with everything that is not code blanked, offsets kept; None when unsure."""
+    return _mask(source, jsx=jsx, keep_jsx_code=True)
 
 
 def _match(text: str, open_at: int) -> int | None:

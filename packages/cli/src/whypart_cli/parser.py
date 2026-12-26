@@ -18,6 +18,7 @@ from whypart_cli.judge_cmd import add_judge_parser
 from whypart_cli.map_cmd import add_map_parser
 from whypart_cli.modules_cmd import add_modules_parser
 from whypart_cli.retire_cmd import add_retire_parser
+from whypart_cli.review_level_cmd import add_review_level_parser
 from whypart_cli.supersede_cmd import add_supersede_parser
 
 # A command with no group here still works and still shows in the list above.
@@ -25,7 +26,7 @@ COMMAND_GROUPS = """\
 command groups:
   everyday   init, ui, why, status
   review     confirm, reject, approve, retire, supersede, dismiss
-  setup      config, consent, conflict-config
+  setup      config, consent, conflict-config, review-level
   advanced   import, catchup, judge, map, modules, check, mcp
 
 Run `whypart` with no command for a short getting-started guide."""
@@ -236,6 +237,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_approve_parser(sub)
     add_retire_parser(sub)
     add_supersede_parser(sub)
+    add_review_level_parser(sub)
 
     reject = sub.add_parser("reject", help="Delete a staged proposal (does not touch the ledger)")
     reject.add_argument("decision_id", help="Proposed decision id, e.g. dec_1a2b3c")

@@ -61,6 +61,11 @@
           it, then approve it here or run <code>whypart approve</code>. Approving records
           your judgment of the reasoning; it never changes your code.
         </dd>
+        <dt>unreviewed</dt>
+        <dd>
+          A pending decision you are not asked about at your review level. It still guides
+          your agent, marked as unreviewed, and you can review it at any time.
+        </dd>
         <dt>agreed</dt>
         <dd>
           Whose idea the choice was: a person stated it or explicitly accepted it before
@@ -116,12 +121,14 @@
       __WP_BOOTSTRAP_JSON__
     </script>
     <script src="/provenance.js"></script>
+    <script src="/reasons.js"></script>
     <script src="/render.js"></script>
     <script src="/api.js"></script>
     <script src="/browse_refs.js"></script>
     <script src="/browse.js"></script>
     <script src="/needs.js"></script>
     <script src="/review.js"></script>
+    <script src="/level.js"></script>
     <script src="/ledger_list.js"></script>
     <script src="/conflicts.js"></script>
     <script src="/stats.js"></script>

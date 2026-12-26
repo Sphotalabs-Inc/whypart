@@ -227,6 +227,20 @@ def test_init_marked_block_appended_then_replaced(
     assert "6. New step." in second and second.count(RULE_BEGIN) == 1
 
 
+@pytest.mark.phase_5
+def test_the_rule_says_what_to_do_with_a_record_that_needs_review() -> None:
+    text = " ".join(AGENT_RULE.split())
+    for told in (
+        "`review.needed`",
+        "rejected alternatives as written",
+        "`whypart approve <id>`",
+        "Do not run it, and do not change the review level",
+        "`unjudged_related`",
+        "submit only the pairs that clash",
+    ):
+        assert told in text, told
+
+
 @pytest.mark.phase_3
 def test_init_second_run_is_byte_identical(tmp_path: Path) -> None:
     run_init(agents="all", root=tmp_path, whypart_root=WHYPART_ROOT, scan=False)

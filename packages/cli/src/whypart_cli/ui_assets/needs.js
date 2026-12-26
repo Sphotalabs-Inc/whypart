@@ -10,6 +10,16 @@
     return d.oversight === "pending" && d.status !== "retired" && d.status !== "superseded";
   }
 
+  /** Pending, and asked of this person at their review level: the server says which. */
+  function needsReview(d) {
+    return isPending(d) && Boolean(d.needs_review);
+  }
+
+  /** Pending but not asked: it can be reviewed, and is not counted as waiting. */
+  function isUnreviewed(d) {
+    return isPending(d) && !d.needs_review;
+  }
+
   function clip(text) {
     const flat = String(text || "").replace(/\s+/g, " ").trim();
     return flat.length > TITLE_MAX ? flat.slice(0, TITLE_MAX - 1) + "…" : flat;
@@ -42,6 +52,8 @@
 
   global.WpNeeds = {
     isPending: isPending,
+    needsReview: needsReview,
+    isUnreviewed: isUnreviewed,
     clip: clip,
     waitingDays: waitingDays,
     waitingLabel: waitingLabel,

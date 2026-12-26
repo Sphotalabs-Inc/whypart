@@ -146,6 +146,8 @@ STATIC_NAMES = frozenset(
         "render.js",
         "review.css",
         "review.js",
+        "level.js",
+        "reasons.js",
         "setup.js",
         "stats.css",
         "stats.js",
@@ -195,7 +197,7 @@ def write_status_html(path: Path, view_dump: dict[str, Any]) -> None:
         '<link rel="stylesheet" href="/style.css" />',
         f"<style>\n{css}\n</style>",
     )
-    for pure in ("provenance.js", "render.js"):
+    for pure in ("provenance.js", "reasons.js", "render.js"):
         source = (_ASSETS_DIR / pure).read_text(encoding="utf-8")
         html = html.replace(f'<script src="/{pure}"></script>', f"<script>\n{source}\n</script>")
     html = html.replace(
@@ -214,6 +216,7 @@ def write_status_html(path: Path, view_dump: dict[str, Any]) -> None:
     html = html.replace('\n    <script src="/consent.js"></script>', "")
     html = html.replace('\n    <script src="/needs.js"></script>', "")
     html = html.replace('\n    <script src="/review.js"></script>', "")
+    html = html.replace('\n    <script src="/level.js"></script>', "")
     for name in ("ledger_list", "conflicts", "ask", "overview", "judge"):
         html = html.replace(f'\n    <script src="/{name}.js"></script>', "")
     html = html.replace('\n    <link rel="stylesheet" href="/review.css" />', "")
