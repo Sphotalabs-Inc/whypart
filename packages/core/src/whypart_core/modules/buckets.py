@@ -48,14 +48,21 @@ def new_bucket(bucket_id: str, paths: Iterable[str] = ()) -> Module:
 def bucket_modules(
     files: Sequence[str], universe: Collection[str], tiers: Tiers, existing: Sequence[Module] = ()
 ) -> list[Module]:
-    """The buckets that hold ``files``; a bucket that already exists grows, it is not replaced."""
+    """The buckets that hold ``files``; one that already exists grows, it is not replaced.
+
+    A scan proposes a tooling module under the tooling bucket's id, so a module holding a bucket's
+    id takes that bucket's files. A confirmed one is a person's and stays as it is, which leaves
+    the files unplaced.
+    """
     grouped: dict[str, set[str]] = defaultdict(set)
     for path in files:
         grouped[bucket_of(path, tiers)].add(path)
-    prior = {m.id: m for m in existing if m.kind is ModuleKind.BUCKET}
+    held = {m.id: m for m in existing}
     buckets: list[Module] = []
     for bucket_id, members in sorted(grouped.items()):
-        old = prior.get(bucket_id)
+        old = held.get(bucket_id)
+        if old and old.kind is not ModuleKind.BUCKET and old.status is ModuleStatus.CONFIRMED:
+            continue
         paths = {*compress_paths(members, universe), *(old.paths if old else ())}
         buckets.append((old or new_bucket(bucket_id)).model_copy(update={"paths": sorted(paths)}))
     return buckets

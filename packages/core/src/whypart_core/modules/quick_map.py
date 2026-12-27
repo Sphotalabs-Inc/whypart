@@ -38,7 +38,7 @@ def quick_map(root: Path) -> QuickMapOutcome:
     write_manifest(root, written)
     placed = sum(result.files_per_module.values())
     return QuickMapOutcome(
-        proposed=len(proposals),
+        proposed=sum(m.status is ModuleStatus.PROPOSED for m in written.capabilities),
         files_total=result.files_total,
         placed=placed,
         unplaced=result.unplaced_files,
