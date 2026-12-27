@@ -248,6 +248,7 @@
   var ORPHAN_NOTES = {
     anchor_moved: ", which moved: the code is still in the file at other lines",
     anchor_lost: ", whose code can no longer be found; it matches the whole file",
+    past_end: ", which runs past the last line of the file",
   };
 
   /** One line of a decision's answer, for places that must not send the reader elsewhere. */

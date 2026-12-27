@@ -149,7 +149,7 @@ def run_status_cmd(
     if view.orphaned:
         print(
             "anchors to check (orphaned: a missing file or symbol, counted above; "
-            "moved and lost anchors are listed too):"
+            "moved, lost and past-the-end ranges are listed too):"
         )
         for orphan in view.orphaned:
             print(f"  {orphan.decision_id} -> {orphan.locus} ({orphan.reason})")

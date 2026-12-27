@@ -187,3 +187,16 @@ def test_ts_symbol_extraction() -> None:
 )
 def test_ts_symbol_unsure_returns_none(source: str) -> None:
     assert extract_ts_symbols(source) == []
+
+
+@pytest.mark.phase_2
+@pytest.mark.parametrize("locus", ["store.py:40-50", "store.py:1-40"])
+def test_status_lists_a_range_past_the_end_of_its_file(tmp_path: Path, locus: str) -> None:
+    (tmp_path / "store.py").write_text("x = 1\ny = 2\n", encoding="utf-8")
+    record_decision_to_path(
+        RecordDecisionInput(context="c", choice="x", ai_tool="none", justifies=[locus]),
+        root=tmp_path,
+    )
+    view = build_ledger_view(tmp_path)
+    assert [(o.locus, o.reason) for o in view.orphaned] == [(locus, "past_end")]
+    assert view.counts["orphaned"] == 0
