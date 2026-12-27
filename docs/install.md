@@ -92,6 +92,17 @@ Prefer pipx? `pipx install whypart` gives the same isolation; it brings `whypart
 
 The command is `whypart`; there is no short alias. Every published version is still a pre-release (`0.3.0a15`), and `uvx`, `uv tool install` and `pipx install` all pick it up without a flag because no stable release exists to prefer. If one of them skips it anyway (an index or config that excludes pre-releases), add `--prerelease allow` (uv) or `--pip-args=--pre` (pipx). whypart runs on macOS, Linux and Windows.
 
+### Pin a version
+
+Without a version, `uvx whypart` and `uv tool install whypart` take the newest release there is when they resolve it. To stay on one you have tried, name it:
+
+```bash
+uv tool install 'whypart==<version>'
+uvx 'whypart==<version>' status
+```
+
+`init` run through `uvx` writes the server command without a version. To pin that too, edit the MCP config it wrote so that `"args"` starts with `"whypart==<version>"` instead of `"whypart"`; `init` leaves an existing entry alone.
+
 ## Contributors: install from a checkout
 
 Working on whypart itself, or running an unreleased commit? Install from a clone. You never have to `cd` back into it afterwards.
@@ -303,6 +314,10 @@ Working from a checkout instead? Run `whypart init --whypart-root /absolute/path
 `--repo-root` is the **app** repo — where decisions get written — not the whypart checkout. Restart the editor after saving. This is a **stdio** server: the editor spawns it, it talks over stdin/stdout, and it exits with the editor. It never opens a port.
 
 See [`integration.md`](integration.md) §A for the tool signatures and a suggested agent rule.
+
+### Git worktrees
+
+Run `whypart init` in each worktree. The MCP config holds that checkout's absolute path and is git-ignored, so a new worktree starts without it, and a config copied from another checkout would write decisions there.
 
 ## What lands in your app repo
 

@@ -4,11 +4,33 @@ Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
 ## Unreleased
 
+These come from a tester's notes. Thank you.
+
+### Changed
+
+- `query_decisions` without `semantic` now keeps records that contain every word of the query, in
+  any order. It used to look for the whole query as one string.
+- The MCP server logs warnings and errors only, no longer a line for every request.
+
 ### Fixed
 
 - `decisions_for` and `query_decisions` now work in Claude Code's plan mode, which refused them.
   The six MCP tools that only read are marked read-only, so a client may also run them without
   asking first. The tools that record or submit are unchanged.
+- A whole-file `decisions_for` or `why` labels an anchor to a symbol the file does not declare as
+  *lost*, not as a `symbol` match.
+- `whypart status` and the UI list a line range that runs past the end of its file.
+- `whypart catchup` gives the reason for each anchor it lists, instead of saying every one names a
+  file that no longer exists.
+- The warning for a bare method name suggests the dotted form, such as `Router.route`.
+- `whypart map --scan` no longer drops its `tooling` module, which left that module's files
+  unplaced and made `map --drift` report them. A confirmed `tooling` module is no longer replaced
+  either. Run `whypart map --scan` again to repair a proposed map.
+- `whypart map --scan` counts proposed modules as `whypart modules` does, without buckets.
+
+### Docs
+
+- How to pin a version, and that each git worktree needs its own `whypart init`.
 
 ## 0.3.0a15 — pre-release
 

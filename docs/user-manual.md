@@ -345,7 +345,9 @@ it is safe to run speculatively.
 lines it pointed at (never the code itself). Insert 20 lines above them and `why` on the new
 line still finds the decision, labelled *anchor moved*. If the code was rewritten, or two
 identical copies exist, the decision still matches the file and is labelled *anchor lost*.
-`whypart status` and the UI list moved and lost anchors beside orphaned ones. Reading
+A `path::name` anchor whose name the file no longer declares is labelled *anchor lost* too.
+`whypart status` and the UI list moved and lost anchors, and line ranges that run past the end
+of their file, beside orphaned ones. Reading
 never rewrites a decision file. Symbols (`path::name`) work for Python, TypeScript and
 JavaScript; other languages use fingerprinted line ranges.
 

@@ -207,7 +207,7 @@ Call **before** a non-trivial design choice.
 |---|---|---|
 | `query` | string | Natural language or keywords |
 | `paths` | string[]? | Optional path filters, e.g. `["payments/**"]`. Ignored when `semantic` is `true` |
-| `semantic` | bool? | `true` = rank by embedding similarity, so a paraphrase finds the record; default is substring match |
+| `semantic` | bool? | `true` = rank by embedding similarity, so a paraphrase finds the record; default keeps records that contain every word of the query, in any order |
 | `limit` | int? | Most hits to return (default 10) |
 | `full` | bool? | `true` adds each record's `markdown`; default is compact |
 
@@ -226,7 +226,7 @@ Call **before editing a file**: it returns the decisions that cover it.
 | `paths` | string[] | Repo-relative files about to change. A path outside the repo is refused |
 | `line` | int? | Narrow to the code at this line |
 
-**Output:** the decisions in force (compact, as above) each with `match` — `symbol`, `line`, `moved`, `file` or `lost` — and `out_of_force`, how many retired or superseded decisions also touch these files. No file contents are returned.
+**Output:** the decisions in force (compact, as above) each with `match` — `symbol`, `line`, `moved`, `file` or `lost` (the anchored code or symbol is no longer there) — and `out_of_force`, how many retired or superseded decisions also touch these files. No file contents are returned.
 
 #### `record_decision`
 
