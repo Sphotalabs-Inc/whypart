@@ -7,6 +7,7 @@ import json
 import os
 from importlib.metadata import version as package_version
 from pathlib import Path
+from typing import Final
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.server import Settings as FastMCPSettings
@@ -34,6 +35,8 @@ DIST_NAME = "whypart-mcp"
 # client can run them where writing is off, as in Claude Code's plan mode. Some clients also stop
 # asking before such a tool runs, so never put this on one that writes the ledger.
 READ_ONLY = ToolAnnotations(readOnlyHint=True)
+# The SDK logs a line per request at INFO, which fills the agent's MCP log with nothing.
+LOG_LEVEL: Final = "WARNING"
 
 
 def _repo_root() -> Path:
@@ -55,7 +58,7 @@ def _ignore_dotenv() -> None:
 def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
     root = repo_root or _repo_root()
     _ignore_dotenv()
-    mcp = FastMCP(SERVER_NAME, json_response=True)
+    mcp = FastMCP(SERVER_NAME, json_response=True, log_level=LOG_LEVEL)
     # FastMCP takes no version, so `initialize` would report the SDK's own; agents and bug
     # reports read this one. The stdio contract test fails if the SDK moves the attribute.
     mcp._mcp_server.version = package_version(DIST_NAME)
