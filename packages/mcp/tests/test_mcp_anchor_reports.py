@@ -85,3 +85,27 @@ def test_a_replacement_says_the_old_decision_is_still_in_force(repo: Path) -> No
     found = call_decisions_for(repo, paths=["src/a.js"], line=2)["decisions"]
     linked = {hit["id"]: hit.get("supersedes") for hit in found}
     assert linked == {"dec_old001": None, "dec_new001": "dec_old001"}
+
+
+@pytest.mark.phase_3
+@pytest.mark.parametrize(
+    ("name", "source", "dotted"),
+    [
+        ("router.js", "class Router {\n  route(a) {\n    return a;\n  }\n}\n", "Router.route"),
+        ("router.py", "class Router:\n    def route(self):\n        return 1\n", "Router.route"),
+    ],
+)
+def test_a_bare_method_name_is_answered_with_the_dotted_form(
+    tmp_path: Path, name: str, source: str, dotted: str
+) -> None:
+    (tmp_path / name).write_text(source, encoding="utf-8")
+    result = call_record_decision(
+        tmp_path,
+        context="c",
+        choice="x",
+        ai_tool="none",
+        proposed_by="human",
+        justifies=[f"{name}::route"],
+    )
+    assert [w for w in result["warnings"] if f"{name}::{dotted}" in w]
+    assert not any("does not declare" in w for w in result["warnings"])
