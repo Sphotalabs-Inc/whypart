@@ -10,6 +10,7 @@ from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.server import Settings as FastMCPSettings
+from mcp.types import ToolAnnotations
 from whypart_core.models.decision import DecisionOversight, DecisionProposer
 
 from whypart_mcp.hits import QUERY_LIMIT
@@ -29,6 +30,10 @@ from whypart_mcp.tools import (
 SERVER_NAME = "whypart"
 REPO_ROOT_ENV = "WHYPART_MCP_REPO_ROOT"
 DIST_NAME = "whypart-mcp"
+# For the tools that change nothing a person keeps (the embedding cache is rebuilt at will), so a
+# client can run them where writing is off, as in Claude Code's plan mode. Some clients also stop
+# asking before such a tool runs, so never put this on one that writes the ledger.
+READ_ONLY = ToolAnnotations(readOnlyHint=True)
 
 
 def _repo_root() -> Path:
@@ -118,7 +123,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
             )
         )
 
-    @mcp.tool()
+    @mcp.tool(annotations=READ_ONLY)
     def query_decisions(
         query: str,
         paths: list[str] | None = None,
@@ -147,7 +152,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
             )
         )
 
-    @mcp.tool()
+    @mcp.tool(annotations=READ_ONLY)
     def decisions_for(paths: list[str], line: int | None = None) -> str:
         """Before editing a file, ask which recorded decisions cover it.
 
@@ -161,7 +166,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
         """
         return json.dumps(call_decisions_for(root, paths=paths, line=line))
 
-    @mcp.tool()
+    @mcp.tool(annotations=READ_ONLY)
     def get_import_task(limit: int = 8) -> str:
         """Get the next docs and commit messages that may contain decisions, so you can
         backfill proposals without a separate model key.
@@ -187,7 +192,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
         """
         return json.dumps(call_submit_candidates(root, candidates, extracted_by, covered))
 
-    @mcp.tool()
+    @mcp.tool(annotations=READ_ONLY)
     def get_mapping_task(delta: bool = False) -> str:
         """Get what you need to propose the application's module map: instructions, the answer
         format and a digest of file paths and route paths (never file contents).
@@ -208,7 +213,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
         """
         return json.dumps(call_submit_module_map(root, modules, mapped_by, delta=delta))
 
-    @mcp.tool()
+    @mcp.tool(annotations=READ_ONLY)
     def get_judging_task(
         limit: int = 10,
         decision_a: str | None = None,
@@ -243,7 +248,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
         """
         return json.dumps(call_submit_verdicts(root, verdicts, judged_by))
 
-    @mcp.tool()
+    @mcp.tool(annotations=READ_ONLY)
     def get_modules() -> str:
         """The module map so far (ids, kinds, status) and what no module accounts for yet."""
         return json.dumps(call_get_modules(root))

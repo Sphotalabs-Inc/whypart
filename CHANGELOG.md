@@ -2,6 +2,14 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
+## Unreleased
+
+### Fixed
+
+- `decisions_for` and `query_decisions` now work in Claude Code's plan mode, which refused them.
+  The six MCP tools that only read are marked read-only, so a client may also run them without
+  asking first. The tools that record or submit are unchanged.
+
 ## 0.3.0a15 — pre-release
 
 **The Review tab and `whypart status` now list fewer records.** They used to list every pending
