@@ -2,13 +2,55 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
-## Unreleased
+## 0.3.0a16 — pre-release
+
+These come from the testing notes of Jason Brown (@jasonbrown02). Thank you.
+
+Run `whypart init` again after upgrading, to update the agent rule.
+
+### Security
+
+- `map --allow-cloud` no longer sends your API key without consent: it now covers file paths
+  only. Scripts that relied on it need `whypart consent grant api_key` once.
+- Only `localhost`, `127.0.0.1` and `::1` count as this machine. A `*.localhost` address now
+  needs `https` and your consent.
+- More writes and deletes refuse a link that leaves the repository: `.gitkeep`, the embedding
+  cache and proposal reject. The HTML export does not write through a link.
+- `get_judging_task` marks decision text as data and says which records are unreviewed.
+- One git helper no longer accepts a ref that looks like an option.
+
+### Added
+
+- A decision record can carry `effort`, the reasoning effort your agent ran at, shown in the UI
+  beside the model. It is what the agent reports, and providers name their levels differently.
+  Older versions ignore it, and drop it if they rewrite the record.
+- `whypart init --dry-run` lists what `init` would create or update, and writes nothing.
+
+### Changed
+
+- `query_decisions` without `semantic` now keeps records that contain every word of the query, in
+  any order. It used to look for the whole query as one string.
+- The MCP server logs warnings and errors only, no longer a line for every request.
 
 ### Fixed
 
 - `decisions_for` and `query_decisions` now work in Claude Code's plan mode, which refused them.
   The six MCP tools that only read are marked read-only, so a client may also run them without
   asking first. The tools that record or submit are unchanged.
+- A whole-file `decisions_for` or `why` labels an anchor to a symbol the file does not declare as
+  *lost*, not as a `symbol` match.
+- `whypart status` and the UI list a line range that runs past the end of its file.
+- `whypart catchup` gives the reason for each anchor it lists, instead of saying every one names a
+  file that no longer exists.
+- The warning for a bare method name suggests the dotted form, such as `Router.route`.
+- `whypart map --scan` no longer drops its `tooling` module, which left that module's files
+  unplaced and made `map --drift` report them. A confirmed `tooling` module is no longer replaced
+  either. Run `whypart map --scan` again to repair a proposed map.
+- `whypart map --scan` counts proposed modules as `whypart modules` does, without buckets.
+
+### Docs
+
+- How to pin a version, and that each git worktree needs its own `whypart init`.
 
 ## 0.3.0a15 — pre-release
 
@@ -38,7 +80,7 @@ Run `whypart init` again after upgrading, to update the agent rule.
 
 ## 0.3.0a14 — pre-release
 
-Most of this release comes from a tester's notes and review. Thank you.
+Most of this release comes from the notes and security review of Jason Brown. Thank you.
 
 ### Added
 

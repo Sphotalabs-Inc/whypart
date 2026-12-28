@@ -144,12 +144,12 @@ def test_catchup_reports_orphaned_loci(
 
     assert main(["catchup", "--root", str(repo), "--dry-run"]) == EXIT_PASS
     out = capsys.readouterr().out
-    assert "orphaned (justifies a file that no longer exists)" in out
+    assert "payments/retry.py:40-72 (missing_file)" in out
     assert "payments/retry.py:40-72" in out
 
     # And it is gone once the file exists.
     (repo / "payments").mkdir()
-    (repo / "payments" / "retry.py").write_text("# retry\n", encoding="utf-8")
+    (repo / "payments" / "retry.py").write_text("# retry\n" * 80, encoding="utf-8")
     assert build_ledger_view(repo).orphaned == []
 
 

@@ -71,6 +71,13 @@ def _symbol_warning(locus: str, path: str, symbol: str, sources: LocusSources) -
             f"symbols from, so `whypart why {path}:<line>` will not find it; use "
             f"{path}:START-END instead"
         )
+    spans = sources.spans(path) or []
+    dotted = sorted({span.name for span in spans if span.name.endswith(f".{symbol}")})
+    if dotted and all(span.name != symbol for span in spans):
+        names = " or ".join(f"{path}::{name}" for name in dotted)
+        return (
+            f"justifies {locus!r}: {path} declares {symbol!r} only inside another name; use {names}"
+        )
     source = sources.source(path)
     status = UNVERIFIABLE if source is None else symbol_status(source, symbol, path)
     if status == MISSING_SYMBOL:
@@ -85,7 +92,7 @@ def _symbol_warning(locus: str, path: str, symbol: str, sources: LocusSources) -
             f"declares {symbol!r}, so a typo here would go unnoticed; use {path}:START-END "
             "if it does not resolve in `whypart why`"
         )
-    count = sum(span.name == symbol for span in sources.spans(path) or [])
+    count = sum(span.name == symbol for span in spans)
     if count == 0:
         return (
             f"justifies {locus!r}: {symbol!r} is declared but whypart has no line span for it, "

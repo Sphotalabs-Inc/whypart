@@ -208,7 +208,7 @@ def test_mode_and_consent_follow_where_the_provider_is() -> None:
     assert (
         is_loopback("http://[::1]:8080")
         and not is_loopback(None)
-        and is_loopback("http://x.localhost")
+        and not is_loopback("http://x.localhost")
     )
 
 

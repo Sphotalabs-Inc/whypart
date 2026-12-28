@@ -49,6 +49,7 @@ def build_decision_record(
         id=decision_id,
         ai_tool=inp.ai_tool,
         model=inp.model,
+        effort=inp.effort,
         oversight=inp.resolved_oversight,
         proposed_by=inp.proposed_by,
         approved_by=inp.approved_by,
@@ -163,7 +164,7 @@ def _path_matches(locus: str, path_filter: str) -> bool:
 
 
 def _matches_query(record: DecisionRecord, query: QueryDecisionsInput) -> bool:
-    needle = query.query.strip().lower()
+    words = query.query.lower().split()
     blob = " ".join(
         [
             record.frontmatter.id,
@@ -174,7 +175,7 @@ def _matches_query(record: DecisionRecord, query: QueryDecisionsInput) -> bool:
             record.body,
         ]
     ).lower()
-    text_ok = not needle or needle in blob
+    text_ok = all(word in blob for word in words)
     if not query.paths:
         return text_ok
     path_ok = any(

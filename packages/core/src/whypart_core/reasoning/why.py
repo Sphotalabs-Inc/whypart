@@ -15,6 +15,7 @@ from whypart_core.decisions.fingerprint import (
 )
 from whypart_core.decisions.service import superseded_by_map
 from whypart_core.models.decision import DecisionRecord
+from whypart_core.reasoning.anchors import missing_symbols
 from whypart_core.reasoning.symbols import extract_symbols, symbol_at_line
 from whypart_core.reasoning.why_nearby import find_nearby, nearby_payload
 
@@ -31,7 +32,7 @@ class MatchKind(StrEnum):
     # The anchored code is still in the file, at a different place than the locus says.
     MOVED = "moved"
     FILE = "file"
-    # The anchored code can no longer be found; the decision still covers the file.
+    # The anchored code or symbol can no longer be found; the decision still covers the file.
     LOST = "lost"
 
 
@@ -102,6 +103,23 @@ def _spans_in_target(lines: list[str] | None, target: WhyTarget) -> list[tuple[i
     return [(span.start, span.end) for span in spans if span.name == target.symbol]
 
 
+def _gone_symbols(
+    records: Sequence[DecisionRecord], path: str, lines: list[str] | None
+) -> set[str]:
+    """Symbols that decisions anchor in ``path`` and the file no longer declares, if sure."""
+    if lines is None:
+        return set()
+    named = {
+        symbol
+        for record in records
+        for file_part, _, symbol in (
+            locus.partition("::") for locus in record.frontmatter.justifies
+        )
+        if symbol and file_part == path
+    }
+    return missing_symbols("\n".join(lines), named, path) if named else set()
+
+
 def _line_locus_kind(
     locus: str,
     target: WhyTarget,
@@ -137,13 +155,14 @@ def _record_kind(
     symbol: str | None,
     lines: list[str] | None,
     within: list[tuple[int, int]],
+    gone: set[str],
 ) -> MatchKind | None:
     """The most precise way any of the record's loci matches the target."""
     hashes = record.frontmatter.anchor_hashes or {}
     kinds: list[MatchKind] = []
     for locus in record.frontmatter.justifies:
         if _matches_symbol(locus, target, symbol):
-            kinds.append(MatchKind.SYMBOL)
+            kinds.append(MatchKind.LOST if locus.partition("::")[2] in gone else MatchKind.SYMBOL)
         elif locus == target.path:
             kinds.append(MatchKind.FILE)
         elif (
@@ -167,10 +186,11 @@ def resolve_why(
     lines = read_lines(root, target.path) if root is not None else None
     target_symbol = _symbol_in_target(lines, target)
     within = _spans_in_target(lines, target)
+    gone = _gone_symbols(records, target.path, lines)
     superseded_map = superseded_by_map(records)
     hits: list[WhyHit] = []
     for record in records:
-        kind = _record_kind(record, target, target_symbol, lines, within)
+        kind = _record_kind(record, target, target_symbol, lines, within, gone)
         if kind is not None:
             hits.append(
                 WhyHit(

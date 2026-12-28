@@ -92,6 +92,12 @@ def _verdict_warnings(kwargs: dict[str, Any]) -> list[str]:
     ]
 
 
+def _effort_warnings(given: object, kept: str | None) -> list[str]:
+    if not given or kept:
+        return []
+    return ["effort was left out: pass a short level such as 'low', 'medium' or 'high'"]
+
+
 def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
     proposed_by_raw = kwargs.get("proposed_by")
     proposed_by = DecisionProposer(proposed_by_raw) if proposed_by_raw else None
@@ -105,6 +111,7 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
         confidence=kwargs.get("confidence"),
         ai_tool=kwargs.get("ai_tool", AiTool.NONE),
         model=kwargs.get("model"),
+        effort=kwargs.get("effort"),
         proposed_by=proposed_by,
         justifies=justifies,
         body=kwargs.get("body"),
@@ -127,6 +134,7 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
         + symbol_locus_warnings(justifies, sources)
         + _supersede_warnings(kwargs.get("supersedes"))
         + _proposed_by_warnings(proposed_by)
+        + _effort_warnings(kwargs.get("effort"), inp.effort)
         + status_warnings,
     }
 
@@ -309,13 +317,14 @@ def call_get_judging_task(
     if decision_id is not None and decision_a is not None:
         return {"ok": False, "error": "name one pair or one decision_id, not both"}
     pair = (decision_a, decision_b) if decision_a and decision_b else None
-    return judging_task(
+    task = judging_task(
         repo_root,
         embedder=_conflict_embedder(repo_root),
         limit=limit,
         pair=pair,
         decision_id=decision_id,
     )
+    return {"notice": DATA_NOTICE, **task}
 
 
 def call_submit_verdicts(

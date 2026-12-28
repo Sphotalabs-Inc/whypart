@@ -94,3 +94,20 @@ def test_query_never_returns_a_decision_a_person_rejected(tmp_path: Path) -> Non
         found = call_query_decisions(tmp_path, query="cache catalog", semantic=semantic)
         assert [h["id"] for h in found["decisions"]] == ["dec_keep001"]
         assert found["total"] == 1
+
+
+@pytest.mark.phase_3
+def test_a_plain_query_matches_its_words_in_any_order(tmp_path: Path) -> None:
+    call_record_decision(
+        tmp_path,
+        context="How should results be cached?",
+        choice="An in-memory store",
+        ai_tool="none",
+        decision_id="dec_cache1",
+    )
+
+    def ids(query: str) -> list[str]:
+        return [d["id"] for d in call_query_decisions(tmp_path, query=query)["decisions"]]
+
+    assert ids("memory cached") == ids("STORE  results") == ["dec_cache1"]
+    assert ids("memory queue") == []

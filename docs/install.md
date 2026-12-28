@@ -92,6 +92,17 @@ Prefer pipx? `pipx install whypart` gives the same isolation; it brings `whypart
 
 The command is `whypart`; there is no short alias. Every published version is still a pre-release (`0.3.0a15`), and `uvx`, `uv tool install` and `pipx install` all pick it up without a flag because no stable release exists to prefer. If one of them skips it anyway (an index or config that excludes pre-releases), add `--prerelease allow` (uv) or `--pip-args=--pre` (pipx). whypart runs on macOS, Linux and Windows.
 
+### Pin a version
+
+Without a version, `uvx whypart` and `uv tool install whypart` take the newest release there is when they resolve it. To stay on one you have tried, name it:
+
+```bash
+uv tool install 'whypart==<version>'
+uvx 'whypart==<version>' status
+```
+
+`init` run through `uvx` writes the server command without a version. To pin that too, edit the MCP config it wrote so that `"args"` starts with `"whypart==<version>"` instead of `"whypart"`; `init` leaves an existing entry alone.
+
 ## Contributors: install from a checkout
 
 Working on whypart itself, or running an unreleased commit? Install from a clone. You never have to `cd` back into it afterwards.
@@ -275,7 +286,7 @@ You can do the same from the **Model settings** panel in `whypart ui`, which als
 
 **About the key:** `.whypart/config.yml` stores the provider, model, base URL, and the *name* of an environment variable — never the key itself. There is no code path in whypart that writes a key to disk, and the UI refuses a request that tries to send one.
 
-**About consent:** a model on this machine (a `localhost` base URL) needs no permission. A model anywhere else, including Anthropic, gets nothing until you allow each kind of data, and your API key (tied to the variable name and the address), for this repo: the first command that needs it shows what it would send and asks `[y/N]`, `whypart consent --preview repo_text` shows one message exactly as it would be sent, and `whypart consent` (or **Settings → Data sent to your model**) shows and changes your choices. Any base URL that is not on this machine must use `https`. Where a command can't ask (CI), it refuses and names the grant command. The record lives in your user config directory, never in the repo.
+**About consent:** a model on this machine (a `localhost` base URL) needs no permission. A model anywhere else, including Anthropic, gets nothing until you allow each kind of data, and your API key (tied to the variable name and the address), for this repo: the first command that needs it shows what it would send and asks `[y/N]`, `whypart consent --preview repo_text` shows one message exactly as it would be sent, and `whypart consent` (or **Settings → Data sent to your model**) shows and changes your choices. Any base URL that is not on this machine must use `https`. `whypart map --allow-cloud` allows the file paths for that one run; an API key still needs its own grant. Where a command can't ask (CI), it refuses and names the grant command. The record lives in your user config directory, never in the repo.
 
 **About billing:** an Anthropic **Console API key is separate from a Claude Pro/Max subscription** — different product, separate billing. A subscription does not give you API access.
 
@@ -284,6 +295,8 @@ You can do the same from the **Model settings** panel in `whypart ui`, which als
 ## Wire up MCP (optional)
 
 Only needed for *live* capture — your agent calling `record_decision` / `query_decisions` mid-session. The entire `import → review → confirm → why` loop above works with no MCP server at all.
+
+To see what would be written first, run `whypart init --dry-run`: it lists each file `init` would create or update, and writes nothing.
 
 `whypart init` writes the MCP config for the agents your repo already uses — Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`), Codex (`.codex/config.toml`) — detected from their files or their CLI on `PATH` (Codex also by its `~/.codex` folder), and prints every file it wrote. With none detected it sets up every one; `--agents all` forces that, `--agents cursor,vscode` picks. It lists the agents it skipped with the command that adds each. It writes `policy.yml` only for `whypart init --policy`. It writes the config in your app repo for you, filled in with that repo's absolute path (it never overwrites an existing file, and adds each to `.gitignore` because the path is machine-specific). It also writes each agent's rule, so there is nothing to paste. Cursor reads `.cursor/mcp.json` only from the folder you open, so open the app repo itself (`cursor /path/to/repo`), not a parent folder, then check Settings > MCP shows `whypart` switched on. Codex reads `.codex/config.toml` only in a project you have trusted: open the repo in Codex, accept the trust prompt, then `codex mcp list` should show `whypart`. Keep the absolute `--repo-root` path `init` writes; a relative `.` follows whatever folder Cursor opened. For another editor, the entry is the one below. With the tool installed, `whypart` is on `PATH` and needs no wrapper; without it, `init` writes `uvx whypart mcp …` instead:
 
@@ -303,6 +316,10 @@ Working from a checkout instead? Run `whypart init --whypart-root /absolute/path
 `--repo-root` is the **app** repo — where decisions get written — not the whypart checkout. Restart the editor after saving. This is a **stdio** server: the editor spawns it, it talks over stdin/stdout, and it exits with the editor. It never opens a port.
 
 See [`integration.md`](integration.md) §A for the tool signatures and a suggested agent rule.
+
+### Git worktrees
+
+Run `whypart init` in each worktree. The MCP config holds that checkout's absolute path and is git-ignored, so a new worktree starts without it, and a config copied from another checkout would write decisions there.
 
 ## What lands in your app repo
 

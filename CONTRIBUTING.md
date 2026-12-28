@@ -33,6 +33,14 @@ be asked to add the sign-off.
 - If you chose between real alternatives, record the decision (AGENTS.md section 10). This project
   uses whypart on itself.
 
+## Thank-you credits
+
+We thank people who test whypart and report problems or ideas, for example in the changelog.
+A credit is a public thank-you only. It does not make anyone an author or owner of any part of
+whypart, including a fix or solution that followed from a report, and it grants no licence,
+payment or other rights. Licensing of what people submit is covered above and in
+[`LICENSE`](LICENSE). Ask us to leave your name out and we will.
+
 ## Reporting a security problem
 
 Do not open a public issue. Follow [`SECURITY.md`](SECURITY.md).

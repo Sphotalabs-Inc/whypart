@@ -250,4 +250,6 @@ def write_status_html(path: Path, view_dump: dict[str, Any]) -> None:
         '\n    <div id="settings-pane" class="settings-pane" hidden></div>',
         "",
     )
+    if path.is_symlink():  # the path is the user's, but a repository can commit a link there
+        raise OSError(f"{path} is a symbolic link; refusing to write through it")
     path.write_text(html, encoding="utf-8")

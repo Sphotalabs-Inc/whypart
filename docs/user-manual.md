@@ -181,6 +181,8 @@ Three fields are worth knowing:
 | `oversight` | `pending` until a person looks; then `reviewed`, `modified` or `rejected`. An agent cannot set it: a record written through MCP is always `pending`, whatever the agent passes. |
 | `proposed_by` | `ai` if the agent chose it, `human` if you stated or accepted the choice before the agent acted. |
 
+A record can also carry `effort`, the reasoning effort the agent says it ran at.
+
 ### 4.2 You review it
 
 ```bash
@@ -345,7 +347,9 @@ it is safe to run speculatively.
 lines it pointed at (never the code itself). Insert 20 lines above them and `why` on the new
 line still finds the decision, labelled *anchor moved*. If the code was rewritten, or two
 identical copies exist, the decision still matches the file and is labelled *anchor lost*.
-`whypart status` and the UI list moved and lost anchors beside orphaned ones. Reading
+A `path::name` anchor whose name the file no longer declares is labelled *anchor lost* too.
+`whypart status` and the UI list moved and lost anchors, and line ranges that run past the end
+of their file, beside orphaned ones. Reading
 never rewrites a decision file. Symbols (`path::name`) work for Python, TypeScript and
 JavaScript; other languages use fingerprinted line ranges.
 
@@ -540,7 +544,7 @@ the agent sees only what it can already see in your repo.
 
 | Command | Does |
 |---|---|
-| `whypart init` | Set up `.whypart/` and the MCP config in a repo |
+| `whypart init` | Set up `.whypart/` and the MCP config in a repo (`--dry-run` to preview) |
 | `whypart ui` | Review in the browser |
 | `whypart status` | What needs your review, and what is stale, related or in conflict |
 | `whypart review-level [all\|standard\|minimal]` | Show or change how much you are asked to review (§4.3) |

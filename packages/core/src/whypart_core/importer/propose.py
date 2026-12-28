@@ -33,7 +33,7 @@ from whypart_core.models.decision import (
     DecisionStatus,
 )
 from whypart_core.privacy.pii_linter import PiiLintError, lint_decision_text
-from whypart_core.repo_files import contained_dir
+from whypart_core.repo_files import contained_dir, contained_path
 
 # Proposed records stage here until a human confirms them into DECISIONS_DIR.
 PROPOSED_DIR = LEDGER_DIR / "proposed"
@@ -198,6 +198,11 @@ def propose_decisions(
         result.records.append(record)
 
     return result
+
+
+def proposed_path(root: Path, decision_id: str) -> Path:
+    """Where a proposal is staged; refused when a link takes it outside the repository."""
+    return contained_path(root, root / PROPOSED_DIR / decision_filename(decision_id))
 
 
 def confirm_proposed(

@@ -74,7 +74,7 @@ def test_task_hands_out_pairs_with_the_rubric_and_counts(tmp_path: Path) -> None
     )
     first = task["pairs"][0]  # type: ignore[index]
     assert set(first) == {"decision_a", "decision_b", "fingerprint", "a", "b"}
-    assert set(first["a"]) == {"context", "choice"}
+    assert set(first["a"]) == {"context", "choice", "oversight"}
 
 
 @pytest.mark.phase_5

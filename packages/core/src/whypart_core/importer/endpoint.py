@@ -27,8 +27,8 @@ def _host(url: str) -> str:
 
 
 def is_loopback(base_url: str | None) -> bool:
-    host = _host(base_url or "")
-    return host in LOOPBACK_HOSTS or host.endswith(".localhost")
+    # Literal names only: whether `x.localhost` stays on this machine depends on the resolver.
+    return _host(base_url or "") in LOOPBACK_HOSTS
 
 
 def validate_base_url(url: str) -> str:

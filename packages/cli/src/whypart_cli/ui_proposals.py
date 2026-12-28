@@ -10,17 +10,19 @@ from pathlib import Path
 from typing import Any
 
 from whypart_core.decisions import load_decisions_from_dir
-from whypart_core.decisions.format import DECISIONS_DIR, decision_filename
+from whypart_core.decisions.format import DECISIONS_DIR
 from whypart_core.importer.propose import (
     PROPOSED_DIR,
     ImportConfirmError,
     confirm_proposed,
+    proposed_path,
 )
 from whypart_core.reasoning.dismissals import (
     DismissalError,
     add_dismissal,
     pair_fingerprint,
 )
+from whypart_core.repo_files import RepoBoundaryError
 from whypart_core.sync.repo import git_user_name
 
 from whypart_cli.ui_identity import JsonResponse, NoIdentityError, acting_as
@@ -44,7 +46,10 @@ def handle_confirm(root: Path, decision_id: str) -> JsonResponse:
 
 def handle_reject(root: Path, decision_id: str) -> JsonResponse:
     """POST /api/proposals/<id>/reject — delete a staged proposal."""
-    path = root / PROPOSED_DIR / decision_filename(decision_id)
+    try:
+        path = proposed_path(root, decision_id)
+    except RepoBoundaryError as exc:
+        return 400, {"error": str(exc)}
     if not path.is_file():
         return 404, {"error": "unknown id"}
     path.unlink()

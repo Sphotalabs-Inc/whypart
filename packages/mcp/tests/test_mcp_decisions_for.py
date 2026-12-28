@@ -138,3 +138,15 @@ def test_the_server_never_opens_a_dotenv_from_the_working_directory(
     create_mcp_server(repo_root=tmp_path)
 
     assert [path for path in _OPENED if str(tmp_path) in path or path == ".env"] == []
+
+
+@pytest.mark.phase_4
+def test_decisions_for_marks_an_anchor_to_a_missing_symbol_as_lost(tmp_path: Path) -> None:
+    (tmp_path / "retry.py").write_text("def retry():\n    return 1\n", encoding="utf-8")
+    _record(tmp_path, "dec_gone01", ["retry.py::nothere"])
+    _record(tmp_path, "dec_real01", ["retry.py::retry"])
+    found = call_decisions_for(tmp_path, paths=["retry.py"])
+    assert [(d["id"], d["match"]) for d in found["decisions"]] == [
+        ("dec_real01", "symbol"),
+        ("dec_gone01", "lost"),
+    ]

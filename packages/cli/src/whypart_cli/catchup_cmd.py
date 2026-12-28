@@ -132,9 +132,9 @@ def _print_orphans(root: Path) -> None:
     view = build_ledger_view(root)
     if not view.orphaned:
         return
-    print("orphaned (justifies a file that no longer exists):")
+    print("anchors to check:")
     for orphan in view.orphaned:
-        print(f"  {orphan.decision_id} -> {orphan.locus}")
+        print(f"  {orphan.decision_id} -> {orphan.locus} ({orphan.reason})")
 
 
 def run_catchup_cmd(

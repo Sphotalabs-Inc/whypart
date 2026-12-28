@@ -62,7 +62,9 @@ def add_map_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
         "--dry-run", action="store_true", help="Show what would be sent; call nothing"
     )
     parser.add_argument(
-        "--allow-cloud", action="store_true", help="Allow a provider off this machine"
+        "--allow-cloud",
+        action="store_true",
+        help="Send file paths off this machine for this run (an API key still needs consent)",
     )
     parser.add_argument("--accept-suggestions", action="store_true", help="Add suggested files")
     parser.add_argument(
@@ -170,11 +172,12 @@ def run_map_cmd(args: argparse.Namespace) -> int:
             f"sends: {len(digest.source_files)} file paths and {digest.route_count} route paths "
             f"({len(digest.text):,} characters); never file contents"
         )
-    if mapper.sends_off_machine and not args.allow_cloud:
+    if mapper.sends_off_machine:
+        # --allow-cloud covers the paths shown above, never the API key: that needs a grant.
         denied = ensure_consent(
             root,
             load_extractor_config(root),
-            [DataClass.PATHS],
+            [] if args.allow_cloud else [DataClass.PATHS],
             command="map",
             extra_hint=" (or add --allow-cloud to send the above for this run only)",
         )

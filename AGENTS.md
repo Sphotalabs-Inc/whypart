@@ -126,7 +126,7 @@ noise is what killed a decade of ADR adoption.
 3. **`alternatives_rejected` must be non-empty.** If nothing was rejected, there was no
    decision — see the trigger above.
 
-Always set `model` to the exact model id. Do not pass `oversight` or `approved_by`: a record written through MCP is always `pending`, and the server ignores both (with a warning). Only a person at a checkout closes it, with `whypart approve <id>` or in `whypart ui`, under their git identity. Never claim `reviewed` for a human who has not looked.
+Always set `model` to the exact model id, and `effort` to your reasoning effort level if you can tell. Do not pass `oversight` or `approved_by`: a record written through MCP is always `pending`, and the server ignores both (with a warning). Only a person at a checkout closes it, with `whypart approve <id>` or in `whypart ui`, under their git identity. Never claim `reviewed` for a human who has not looked.
 
 Set `proposed_by` on every record: `human` only when the user stated or explicitly accepted the choice in chat before you acted, `ai` when you chose or recommended it. It is a separate claim from `oversight` — an AI-recommended choice a person later approves is `proposed_by: ai`, `oversight: reviewed`. If unsure, say `ai`; the UI shows `human` as "agreed", and wrongly claiming it is the same kind of false evidence as claiming `reviewed`.
 Never put a name, email, or any PII in free-text fields; the PII linter will reject the

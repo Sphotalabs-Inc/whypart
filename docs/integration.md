@@ -207,7 +207,7 @@ Call **before** a non-trivial design choice.
 |---|---|---|
 | `query` | string | Natural language or keywords |
 | `paths` | string[]? | Optional path filters, e.g. `["payments/**"]`. Ignored when `semantic` is `true` |
-| `semantic` | bool? | `true` = rank by embedding similarity, so a paraphrase finds the record; default is substring match |
+| `semantic` | bool? | `true` = rank by embedding similarity, so a paraphrase finds the record; default keeps records that contain every word of the query, in any order |
 | `limit` | int? | Most hits to return (default 10) |
 | `full` | bool? | `true` adds each record's `markdown`; default is compact |
 
@@ -226,7 +226,7 @@ Call **before editing a file**: it returns the decisions that cover it.
 | `paths` | string[] | Repo-relative files about to change. A path outside the repo is refused |
 | `line` | int? | Narrow to the code at this line |
 
-**Output:** the decisions in force (compact, as above) each with `match` — `symbol`, `line`, `moved`, `file` or `lost` — and `out_of_force`, how many retired or superseded decisions also touch these files. No file contents are returned.
+**Output:** the decisions in force (compact, as above) each with `match` — `symbol`, `line`, `moved`, `file` or `lost` (the anchored code or symbol is no longer there) — and `out_of_force`, how many retired or superseded decisions also touch these files. No file contents are returned.
 
 #### `record_decision`
 
@@ -242,6 +242,7 @@ Call **after** a meaningful choice is made (and before or with the PR).
 | `watchers` | no | Machine conditions, e.g. `postgres_version >= 15` (frontmatter) |
 | `confidence` | no | e.g. `high` |
 | `model` | yes unless `ai_tool` is `none` | Exact model id, e.g. `claude-sonnet-4-5` or `grok-4` |
+| `effort` | no | The reasoning effort the agent ran at, as a short label such as `low`, `medium` or `high`. Anything else is left out with a warning |
 | `oversight` | no | **Ignored.** A record written through MCP is always `pending`; a person gives the verdict with `whypart approve <id> [--as modified\|rejected]` or in the UI. Kept in the signature for one release so older rule files still work; passing it adds a warning |
 | `proposed_by` | no, but warned if missing | `human` (the user stated or explicitly accepted the choice before it was made) \| `ai` (the agent chose or recommended it). Shown in the UI as **agreed** / **recommended**. Independent of `oversight`, which records whether a person reviewed the record afterwards |
 | `approved_by` | no | **Ignored**, like `oversight`. The approver is the git `user.name` of the person who runs `approve` |
@@ -278,6 +279,8 @@ When making a non-trivial architectural or behavioral choice:
 3. After deciding, call `record_decision` with `ai_tool` set to the active tool (e.g.
    `claude-code`, `cursor`, `copilot`), `model` set to the exact model id, and `justifies`
    loci as `path::symbol` or `path:START-END`.
+   Set `effort` to the reasoning effort you are running at, if you can tell (in Claude Code,
+   `echo $CLAUDE_EFFORT`); leave it out rather than guess.
    Never pass `oversight` or `approved_by`: the record is saved `pending` and a person gives
    the verdict with `whypart approve` or in `whypart ui`.
    Set `proposed_by`: `human` only if the user stated or explicitly accepted the choice in

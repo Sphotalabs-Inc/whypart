@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from importlib.metadata import version as package_version
 from pathlib import Path
 
@@ -309,3 +311,36 @@ def test_the_server_offers_no_network_transport(flag: str) -> None:
         main([flag, "streamable-http"])
 
     assert exit_info.value.code == 2
+
+
+@pytest.mark.phase_3
+def test_mcp_stdio_does_not_log_each_request(tmp_path: Path) -> None:
+    messages = [
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": "test", "version": "1"},
+            },
+        },
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+    ]
+    with subprocess.Popen(
+        [sys.executable, "-m", "whypart_mcp", "--repo-root", str(tmp_path)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    ) as server:
+        assert server.stdin and server.stdout
+        server.stdin.write("".join(json.dumps(m) + "\n" for m in messages))
+        server.stdin.flush()
+        # Wait for the answer to the second request before closing, so it was handled.
+        answered = [json.loads(server.stdout.readline())["id"] for _ in range(2)]
+        _, errors = server.communicate(timeout=30)
+    assert answered == [1, 2]
+    assert "Processing request" not in errors

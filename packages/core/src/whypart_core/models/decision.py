@@ -60,6 +60,15 @@ def normalize_ai_tool(value: object) -> str:
 
 AiToolName = Annotated[str, BeforeValidator(normalize_ai_tool)]
 
+# Providers name their levels differently, so the value is any short label and not a fixed set.
+_EFFORT_LABEL = re.compile(r"[a-z0-9][a-z0-9_-]{0,15}")
+
+
+def normalize_effort(value: object) -> str | None:
+    """The reasoning effort as a lowercase label, or None when there is no usable one."""
+    label = str(value or "").strip().lower()
+    return label if _EFFORT_LABEL.fullmatch(label) else None
+
 
 class DecisionStatus(StrEnum):
     ACTIVE = "active"
@@ -100,6 +109,7 @@ class DecisionFrontmatter(BaseModel):
     id: str = Field(description="Stable decision id, e.g. dec_8f3k2x")
     ai_tool: AiToolName
     model: str | None = None
+    effort: str | None = None
     oversight: DecisionOversight
     status: DecisionStatus = Field(
         default=DecisionStatus.ACTIVE,
@@ -227,6 +237,10 @@ class RecordDecisionInput(BaseModel):
     model: str | None = Field(
         default=None,
         description="Exact model id, e.g. claude-sonnet-4-5; required unless ai_tool is none",
+    )
+    effort: Annotated[str | None, BeforeValidator(normalize_effort)] = Field(
+        default=None,
+        description="Reasoning effort the agent ran at, as it reports it, e.g. medium",
     )
     oversight: DecisionOversight | None = Field(
         default=None,
