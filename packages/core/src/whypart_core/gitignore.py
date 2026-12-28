@@ -14,15 +14,20 @@ def has_ignore_rule(root: Path, rule: str) -> bool:
     return path.is_file() and rule in path.read_text(encoding="utf-8").splitlines()
 
 
-def append_ignore_rule(root: Path, rule: str) -> str | None:
-    """Add ``rule`` to ``root``/.gitignore when absent; say what was done, else None."""
+def append_ignore_rule(root: Path, rule: str, *, dry_run: bool = False) -> str | None:
+    """Add ``rule`` to ``root``/.gitignore when absent; say what was done, else None.
+
+    ``dry_run`` says what would be done and writes nothing.
+    """
     path = contained_path(root, root / GITIGNORE)
     if path.is_file():
         contents = path.read_text(encoding="utf-8")
         if rule in contents.splitlines():
             return None
         separator = "" if not contents or contents.endswith("\n") else "\n"
-        path.write_text(f"{contents}{separator}{rule}\n", encoding="utf-8")
+        if not dry_run:
+            path.write_text(f"{contents}{separator}{rule}\n", encoding="utf-8")
         return f"updated {GITIGNORE}"
-    path.write_text(f"{rule}\n", encoding="utf-8")
+    if not dry_run:
+        path.write_text(f"{rule}\n", encoding="utf-8")
     return f"created {GITIGNORE}"

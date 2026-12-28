@@ -542,7 +542,7 @@ the agent sees only what it can already see in your repo.
 
 | Command | Does |
 |---|---|
-| `whypart init` | Set up `.whypart/` and the MCP config in a repo |
+| `whypart init` | Set up `.whypart/` and the MCP config in a repo (`--dry-run` to preview) |
 | `whypart ui` | Review in the browser |
 | `whypart status` | What needs your review, and what is stale, related or in conflict |
 | `whypart review-level [all\|standard\|minimal]` | Show or change how much you are asked to review (§4.3) |

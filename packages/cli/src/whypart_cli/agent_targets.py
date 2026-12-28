@@ -259,6 +259,7 @@ def write_mcp_config(
     whypart_root: Path | None,
     actions: list[str],
     notes: list[str],
+    dry_run: bool = False,
 ) -> bool:
     """Write the agent's MCP config when absent; True when a file was created.
 
@@ -274,8 +275,9 @@ def write_mcp_config(
         if not has_server(path, target.mcp_root_key, SERVER_NAME):
             notes.append(f"{target.mcp_path} exists; add this entry yourself:\n{text.rstrip()}")
         return False
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    if not dry_run:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
     actions.append(f"created {target.mcp_path} (MCP server for {target.label})")
     return True
 
@@ -295,7 +297,9 @@ def _merge_block(existing: str) -> str:
     return f"{existing}{gap}{block}\n"
 
 
-def write_rule(root: Path, target: AgentTarget, actions: list[str]) -> None:
+def write_rule(
+    root: Path, target: AgentTarget, actions: list[str], *, dry_run: bool = False
+) -> None:
     """Write the agent rule: the whole file when ours, else a marked block in a shared one.
 
     Bytes are read and written raw so a file's own line endings survive a rewrite.
@@ -306,7 +310,8 @@ def write_rule(root: Path, target: AgentTarget, actions: list[str]) -> None:
     wanted = MDC_FRONTMATTER + AGENT_RULE if target.owns_rule_file else _merge_block(current)
     if existed and wanted == current:
         return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(wanted.encode("utf-8"))
+    if not dry_run:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(wanted.encode("utf-8"))
     verb = "updated" if existed else "created"
     actions.append(f"{verb} {target.rule_path} (decision-capture rule for {target.label})")

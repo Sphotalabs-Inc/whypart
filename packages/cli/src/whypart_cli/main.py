@@ -60,6 +60,7 @@ def main(argv: list[str] | None = None) -> int:
                 agents=args.agents,
                 rules=not args.no_rules,
                 policy=args.policy,
+                dry_run=args.dry_run,
             )
         except ValueError as exc:
             print(f"error: {exc}", file=sys.stderr)

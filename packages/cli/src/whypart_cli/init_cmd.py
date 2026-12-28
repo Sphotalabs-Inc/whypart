@@ -3,14 +3,12 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 from pathlib import Path
 
 from whypart_core.decisions.format import DECISIONS_DIR
 from whypart_core.gitignore import GITIGNORE, append_ignore_rule
 from whypart_core.importer.scan import commit_sources, count_scannable_docs
 from whypart_core.layout import CACHE_IGNORE_RULE, LEDGER_DIR
-from whypart_core.links import INSTALL_DOCS_URL
 from whypart_core.reasoning.conflict_config import (
     CONFLICT_CONFIG_PATH,
     ConflictConfig,
@@ -24,14 +22,13 @@ from whypart_cli.agent_targets import (
     ALL_AGENTS,
     TARGET_KEYS,
     TARGETS,
-    USER_LEVEL_CONFIGS,
     AgentTarget,
     detection_reasons,
-    installed_cli,
     parse_agents,
     write_mcp_config,
     write_rule,
 )
+from whypart_cli.init_output import ScanReport, format_dry_run, format_init_output
 from whypart_cli.install_env import shared_environment_warning
 
 POLICY_REL_PATH = LEDGER_DIR / "policy.yml"
@@ -60,25 +57,6 @@ rules:
     on_violation: warn
 """
 
-# Leads with developer value (S29): what the tool does for the person running `init`.
-EMBEDDINGS_LABEL = "Optional real embeddings for related decisions:"
-EMBEDDINGS_TOOL_COMMAND = 'uv tool install --force "whypart[embeddings]"'
-EMBEDDINGS_DOCS_POINTER = f"see {INSTALL_DOCS_URL}"
-HEADLINE = (
-    "Decision memory for AI-assisted codebases — "
-    "never lose the why behind a line, function, or file."
-)
-
-
-@dataclass(frozen=True)
-class ScanReport:
-    doc_count: int
-    commit_count: int
-
-    @property
-    def total(self) -> int:
-        return self.doc_count + self.commit_count
-
 
 def scan_candidates(*, root: Path, max_commits: int = DEFAULT_SCAN_MAX_COMMITS) -> ScanReport:
     """Count decision candidates without a model, a network call, or a write.
@@ -99,12 +77,7 @@ def scan_candidates(*, root: Path, max_commits: int = DEFAULT_SCAN_MAX_COMMITS) 
     return ScanReport(doc_count=doc_count, commit_count=commit_count)
 
 
-def embeddings_command() -> str:
-    """One thing to do, for the way this process was installed: a command, or the docs."""
-    return EMBEDDINGS_TOOL_COMMAND if installed_cli() else EMBEDDINGS_DOCS_POINTER
-
-
-def scaffold_repo(*, root: Path, policy: bool = False) -> list[str]:
+def scaffold_repo(*, root: Path, policy: bool = False, dry_run: bool = False) -> list[str]:
     """Create whypart layout when missing. Returns human-readable actions taken.
 
     The CI policy stub is written only on request (``init --policy``): most repos never use it.
@@ -114,25 +87,28 @@ def scaffold_repo(*, root: Path, policy: bool = False) -> list[str]:
     decisions_dir = contained_path(root, root / DECISIONS_DIR)
     policy_path = contained_path(root, root / POLICY_REL_PATH)
 
-    rl_dir.mkdir(parents=True, exist_ok=True)
-    decisions_dir.mkdir(parents=True, exist_ok=True)
+    if not dry_run:
+        rl_dir.mkdir(parents=True, exist_ok=True)
+        decisions_dir.mkdir(parents=True, exist_ok=True)
 
     has_decision_files = any(decisions_dir.glob("*.md"))
     gitkeep_path = decisions_dir / GITKEEP
     if not has_decision_files and not gitkeep_path.exists():
-        gitkeep_path.write_text("", encoding="utf-8")
+        if not dry_run:
+            gitkeep_path.write_text("", encoding="utf-8")
         actions.append(f"created {decisions_dir.relative_to(root)}/{GITKEEP}")
 
     if policy and not policy_path.is_file():
-        policy_path.write_text(POLICY_STUB, encoding="utf-8")
+        if not dry_run:
+            policy_path.write_text(POLICY_STUB, encoding="utf-8")
         actions.append(f"created {policy_path.relative_to(root)}")
 
-    _ensure_local_embedder(root, actions)
-    _ensure_cache_ignored(root, actions)
+    _ensure_local_embedder(root, actions, dry_run=dry_run)
+    _ensure_ignored(root, CACHE_IGNORE_RULE, actions, dry_run=dry_run)
     return actions
 
 
-def _ensure_local_embedder(root: Path, actions: list[str]) -> None:
+def _ensure_local_embedder(root: Path, actions: list[str], *, dry_run: bool) -> None:
     """Start a new repo on the semantic embedder when it is installed.
 
     Only when no conflict.yml exists: an existing one is the team's choice. Without
@@ -141,18 +117,14 @@ def _ensure_local_embedder(root: Path, actions: list[str]) -> None:
     """
     if (root / CONFLICT_CONFIG_PATH).exists() or not local_embedder_available():
         return
-    write_conflict_config(root, ConflictConfig(embedding_provider="local"))
+    if not dry_run:
+        write_conflict_config(root, ConflictConfig(embedding_provider="local"))
     actions.append(f"created {CONFLICT_CONFIG_PATH} (local embedding model)")
 
 
-def _ensure_cache_ignored(root: Path, actions: list[str]) -> None:
-    """Add the local cache exclusion without changing other ignore rules."""
-    _ensure_ignored(root, CACHE_IGNORE_RULE, actions)
-
-
-def _ensure_ignored(root: Path, line: str, actions: list[str]) -> None:
+def _ensure_ignored(root: Path, line: str, actions: list[str], *, dry_run: bool) -> None:
     """Append `line` to .gitignore when missing, leaving other rules alone."""
-    note = append_ignore_rule(root, line)
+    note = append_ignore_rule(root, line, dry_run=dry_run)
     if note is not None and note not in actions and f"created {GITIGNORE}" not in actions:
         actions.append(note)
 
@@ -165,6 +137,7 @@ def _ensure_agent_files(
     rules: bool,
     actions: list[str],
     notes: list[str],
+    dry_run: bool,
 ) -> list[AgentTarget]:
     """Write each chosen agent's MCP config and rule file; returns the agents that changed.
 
@@ -172,12 +145,23 @@ def _ensure_agent_files(
     meant to be committed.
     """
     changed: list[AgentTarget] = []
+    # Agents can share a rule file, directly or through a symlink: handle each file once.
+    ruled: set[Path] = set()
     for target in targets:
         before = len(actions)
-        if write_mcp_config(root, target, whypart_root=whypart_root, actions=actions, notes=notes):
-            _ensure_ignored(root, target.mcp_path or "", actions)
-        if rules:
-            write_rule(root, target, actions)
+        if write_mcp_config(
+            root,
+            target,
+            whypart_root=whypart_root,
+            actions=actions,
+            notes=notes,
+            dry_run=dry_run,
+        ):
+            _ensure_ignored(root, target.mcp_path or "", actions, dry_run=dry_run)
+        rule_file = (root / target.rule_path).resolve()
+        if rules and rule_file not in ruled:
+            write_rule(root, target, actions, dry_run=dry_run)
+            ruled.add(rule_file)
         if len(actions) > before:
             changed.append(target)
     return changed
@@ -199,6 +183,9 @@ def add_init_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) ->
     )
     init.add_argument("--no-scan", action="store_true", help="Skip the candidate scan")
     init.add_argument(
+        "--dry-run", action="store_true", help="List what would be written, and write nothing"
+    )
+    init.add_argument(
         "--agents",
         default=None,
         help=(
@@ -216,87 +203,6 @@ def add_init_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) ->
     )
 
 
-def _scan_lines(report: ScanReport) -> list[str]:
-    if report.total == 0:
-        return [
-            "No decision candidates found. Records will accrue as your agent "
-            "calls `record_decision`."
-        ]
-    return [
-        f"Found {report.total} decision candidates in this repo "
-        f"({report.doc_count} documents, {report.commit_count} commit messages). "
-        "They were read on this machine; nothing was sent anywhere.",
-        "",
-        "To turn them into decisions (needs a model; a local one keeps it all here):",
-        "  whypart config --provider anthropic --model claude-sonnet-5   # one-time",
-        "  whypart import --extracted-by anthropic/claude-sonnet-5       # propose them",
-        "  whypart confirm --all                                         # review, accept",
-    ]
-
-
-# Cursor reads .cursor/mcp.json only from the folder it has open. Opened one level up, it never sees
-# this file, and a hand-written "." entry then points the server at the wrong repo.
-CURSOR_MCP_HINT = (
-    "Cursor reads .cursor/mcp.json only from the folder you open, so open {root} itself "
-    "(`cursor {root}`), not a parent folder. Then check Settings > MCP shows whypart "
-    "switched on."
-)
-
-
-# Codex ignores a project's config until the project is trusted, and says nothing about it.
-CODEX_TRUST_HINT = (
-    "Codex reads .codex/config.toml only in a project you have trusted, so open {root} in "
-    "Codex and accept the trust prompt. `codex mcp list` should then show whypart."
-)
-
-
-def format_init_output(
-    *,
-    root: Path,
-    actions: list[str],
-    changed: list[AgentTarget],
-    notes: list[str],
-    report: ScanReport | None = None,
-    show_user_level: bool = True,
-    agent_notes: list[str] | None = None,
-) -> str:
-    lines = [HEADLINE, "", f"whypart initialized in {root.resolve()}", ""]
-    lines.append("Decision records live in .whypart/decisions/")
-    lines.extend(f"  + {action}" for action in actions)
-    if not actions:
-        lines.append("  No changes: everything was already set up.")
-    lines.extend(["", *agent_notes] if agent_notes else [])
-    if changed:
-        names = ", ".join(t.label for t in changed if t.mcp_path) or "your agent"
-        lines.extend(["", f"Restart {names} to pick up the MCP server and the rule."])
-        if any(t.key == "cursor" for t in changed):
-            lines.append(CURSOR_MCP_HINT.format(root=root.resolve()))
-        if any(t.key == "codex" for t in changed):
-            lines.append(CODEX_TRUST_HINT.format(root=root.resolve()))
-    for note in notes:
-        lines.extend(["", note])
-    if show_user_level:
-        lines.extend(["", "Other agents keep their MCP config in your home directory:"])
-        lines.extend(f"  {name}: {where}" for name, where in USER_LEVEL_CONFIGS)
-    if report is not None:
-        lines.extend(["", *_scan_lines(report)])
-    if not local_embedder_available():
-        lines.extend(["", f"{EMBEDDINGS_LABEL} {embeddings_command()}"])
-    lines.extend(
-        [
-            "",
-            "Next:",
-            "  whypart ui     # a checklist walks you through the rest",
-            "",
-            "What shows up when:",
-            "  Review     after your agent records its first decision",
-            "  Map        after `whypart map --scan` (no model needed), or your agent maps it",
-            "  Conflicts  once related decisions are judged (optional; your agent can do it)",
-        ]
-    )
-    return "\n".join(lines) + "\n"
-
-
 def _select_agents(root: Path, agents: str | None) -> tuple[tuple[AgentTarget, ...], list[str]]:
     """The agents to set up, and the lines that say what was skipped and why.
 
@@ -308,7 +214,7 @@ def _select_agents(root: Path, agents: str | None) -> tuple[tuple[AgentTarget, .
     detected = tuple(t for t in TARGETS if t.key in reasons)
     if not detected:
         return TARGETS, [
-            "No coding agent detected, so all of them were set up "
+            "No coding agent detected, so this covers all of them "
             f"(`whypart init --agents <{'|'.join(TARGET_KEYS)}>` to choose)."
         ]
     # A target that is only a rule file is covered when a detected agent writes that file.
@@ -335,6 +241,7 @@ def run_init(
     agents: str | None = None,
     rules: bool = True,
     policy: bool = False,
+    dry_run: bool = False,
 ) -> str:
     """Scaffold the target repo and return stdout text (always idempotent).
 
@@ -343,13 +250,23 @@ def run_init(
     resolved_root = root.resolve()
     targets, agent_notes = _select_agents(resolved_root, agents)
     # Scan first: the rule files written below are prose too, and are not the repo's decisions.
-    report = scan_candidates(root=resolved_root) if scan else None
-    actions = scaffold_repo(root=resolved_root, policy=policy)
+    report = scan_candidates(root=resolved_root) if scan and not dry_run else None
+    actions = scaffold_repo(root=resolved_root, policy=policy, dry_run=dry_run)
     warning = shared_environment_warning()
     notes: list[str] = [warning] if warning else []
     changed = _ensure_agent_files(
-        resolved_root, whypart_root, targets, rules=rules, actions=actions, notes=notes
+        resolved_root,
+        whypart_root,
+        targets,
+        rules=rules,
+        actions=actions,
+        notes=notes,
+        dry_run=dry_run,
     )
+    if dry_run:
+        return format_dry_run(
+            root=resolved_root, actions=actions, notes=notes, agent_notes=agent_notes
+        )
     return format_init_output(
         root=resolved_root,
         actions=actions,
@@ -358,4 +275,5 @@ def run_init(
         report=report,
         show_user_level=len(targets) == len(TARGETS),
         agent_notes=agent_notes,
+        embedder_available=local_embedder_available(),
     )

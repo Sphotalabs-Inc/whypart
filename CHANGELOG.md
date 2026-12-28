@@ -6,6 +6,10 @@ Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
 These come from a tester's notes. Thank you.
 
+### Added
+
+- `whypart init --dry-run` lists what `init` would create or update, and writes nothing.
+
 ### Changed
 
 - `query_decisions` without `semantic` now keeps records that contain every word of the query, in
