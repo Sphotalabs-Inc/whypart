@@ -49,6 +49,7 @@ def build_decision_record(
         id=decision_id,
         ai_tool=inp.ai_tool,
         model=inp.model,
+        effort=inp.effort,
         oversight=inp.resolved_oversight,
         proposed_by=inp.proposed_by,
         approved_by=inp.approved_by,

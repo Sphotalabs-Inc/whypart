@@ -121,6 +121,7 @@ def lint_decision_text(record: DecisionRecord) -> None:
         " ".join(record.frontmatter.assumptions),
         " ".join(record.frontmatter.justifies),
         record.frontmatter.model or "",
+        record.frontmatter.effort or "",
         record.frontmatter.confidence or "",
         record.frontmatter.retired_reason or "",
         record.frontmatter.superseded_reason or "",

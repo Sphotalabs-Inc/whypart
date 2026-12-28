@@ -35,6 +35,7 @@ class DecisionSummary(BaseModel):
     # Who and when, for every transition a reviewer may be asked to trust.
     ai_tool: str | None = None
     model: str | None = None
+    effort: str | None = None
     recorded_at: datetime | None = None
     # True when recorded_at is the commit that added the file, not a date in the record.
     recorded_at_from_git: bool = False
@@ -89,6 +90,7 @@ def decision_summary(
     return DecisionSummary(
         ai_tool=fm.ai_tool,
         model=fm.model,
+        effort=fm.effort,
         recorded_at=fm.recorded_at or git_date,
         recorded_at_from_git=git_date is not None,
         approved_by=fm.approved_by,

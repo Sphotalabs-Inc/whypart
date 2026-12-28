@@ -181,6 +181,8 @@ Three fields are worth knowing:
 | `oversight` | `pending` until a person looks; then `reviewed`, `modified` or `rejected`. An agent cannot set it: a record written through MCP is always `pending`, whatever the agent passes. |
 | `proposed_by` | `ai` if the agent chose it, `human` if you stated or accepted the choice before the agent acted. |
 
+A record can also carry `effort`, the reasoning effort the agent says it ran at.
+
 ### 4.2 You review it
 
 ```bash

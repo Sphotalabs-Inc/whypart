@@ -72,6 +72,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
         assumptions: list[str] | None = None,
         confidence: str | None = None,
         model: str | None = None,
+        effort: str | None = None,
         oversight: str | None = None,
         proposed_by: str | None = None,
         approved_by: str | None = None,
@@ -88,6 +89,8 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
             file path is saved but warned about.
         model: exact model id behind the choice, e.g. claude-sonnet-4-5 or grok-4; required
             unless ai_tool is none.
+        effort: the reasoning effort you are running at, e.g. low, medium or high, if you can
+            tell; leave it out rather than guess.
         oversight, approved_by: ignored; kept only so older rule files do not break. The record
             is always saved pending and a person gives the verdict with `whypart approve`.
         proposed_by: whose idea the choice was. 'human' only if the user stated or explicitly
@@ -116,6 +119,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
                 assumptions=assumptions,
                 confidence=confidence,
                 model=model,
+                effort=effort,
                 oversight=oversight,
                 proposed_by=proposed_by,
                 approved_by=approved_by,

@@ -27,7 +27,8 @@
 
   function recorder(d) {
     if (d.ai_tool === "none") return "a person";
-    return d.ai_tool + (d.model ? " (" + d.model + ")" : "");
+    const ran = [d.model, d.effort && d.effort + " effort"].filter(Boolean).join(", ");
+    return d.ai_tool + (ran ? " (" + ran + ")" : "");
   }
 
   function lines(d) {

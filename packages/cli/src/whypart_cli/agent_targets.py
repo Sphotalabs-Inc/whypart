@@ -47,6 +47,8 @@ When making a non-trivial architectural or behavioral choice:
 3. After deciding, call `record_decision` with `ai_tool` set to the active tool (e.g.
    `claude-code`, `cursor`, `copilot`), `model` set to the exact model id, and `justifies`
    loci as `path::symbol` or `path:START-END`.
+   Set `effort` to the reasoning effort you are running at, if you can tell (in Claude Code,
+   `echo $CLAUDE_EFFORT`); leave it out rather than guess.
    Never pass `oversight` or `approved_by`: the record is saved `pending` and a person gives
    the verdict with `whypart approve` or in `whypart ui`.
    Set `proposed_by`: `human` only if the user stated or explicitly accepted the choice in

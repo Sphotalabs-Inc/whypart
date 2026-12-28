@@ -4,10 +4,15 @@ Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
 ## 0.3.0a16 — pre-release
 
-These come from the testing notes of @jasonbrown02. Thank you.
+These come from the testing notes of Jason Brown (@jasonbrown02). Thank you.
+
+Run `whypart init` again after upgrading, to update the agent rule.
 
 ### Added
 
+- A decision record can carry `effort`, the reasoning effort your agent ran at, shown in the UI
+  beside the model. It is what the agent reports, and providers name their levels differently.
+  Older versions ignore it, and drop it if they rewrite the record.
 - `whypart init --dry-run` lists what `init` would create or update, and writes nothing.
 
 ### Changed
@@ -64,7 +69,7 @@ Run `whypart init` again after upgrading, to update the agent rule.
 
 ## 0.3.0a14 — pre-release
 
-Most of this release comes from a tester's notes and review. Thank you.
+Most of this release comes from the notes and security review of Jason Brown. Thank you.
 
 ### Added
 

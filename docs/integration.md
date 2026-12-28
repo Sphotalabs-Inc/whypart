@@ -242,6 +242,7 @@ Call **after** a meaningful choice is made (and before or with the PR).
 | `watchers` | no | Machine conditions, e.g. `postgres_version >= 15` (frontmatter) |
 | `confidence` | no | e.g. `high` |
 | `model` | yes unless `ai_tool` is `none` | Exact model id, e.g. `claude-sonnet-4-5` or `grok-4` |
+| `effort` | no | The reasoning effort the agent ran at, as a short label such as `low`, `medium` or `high`. Anything else is left out with a warning |
 | `oversight` | no | **Ignored.** A record written through MCP is always `pending`; a person gives the verdict with `whypart approve <id> [--as modified\|rejected]` or in the UI. Kept in the signature for one release so older rule files still work; passing it adds a warning |
 | `proposed_by` | no, but warned if missing | `human` (the user stated or explicitly accepted the choice before it was made) \| `ai` (the agent chose or recommended it). Shown in the UI as **agreed** / **recommended**. Independent of `oversight`, which records whether a person reviewed the record afterwards |
 | `approved_by` | no | **Ignored**, like `oversight`. The approver is the git `user.name` of the person who runs `approve` |
@@ -278,6 +279,8 @@ When making a non-trivial architectural or behavioral choice:
 3. After deciding, call `record_decision` with `ai_tool` set to the active tool (e.g.
    `claude-code`, `cursor`, `copilot`), `model` set to the exact model id, and `justifies`
    loci as `path::symbol` or `path:START-END`.
+   Set `effort` to the reasoning effort you are running at, if you can tell (in Claude Code,
+   `echo $CLAUDE_EFFORT`); leave it out rather than guess.
    Never pass `oversight` or `approved_by`: the record is saved `pending` and a person gives
    the verdict with `whypart approve` or in `whypart ui`.
    Set `proposed_by`: `human` only if the user stated or explicitly accepted the choice in
