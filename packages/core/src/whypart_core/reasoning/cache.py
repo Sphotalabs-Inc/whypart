@@ -84,6 +84,8 @@ class CachingEmbedder:
             return
         try:
             directory.mkdir(parents=True, exist_ok=True)
-            (directory / f"{key}.json").write_text(json.dumps(vector), encoding="utf-8")
+            entry = directory / f"{key}.json"
+            if not entry.is_symlink():  # a committed link could point anywhere
+                entry.write_text(json.dumps(vector), encoding="utf-8")
         except OSError:
             return

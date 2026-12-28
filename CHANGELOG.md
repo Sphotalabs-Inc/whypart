@@ -8,6 +8,17 @@ These come from the testing notes of Jason Brown (@jasonbrown02). Thank you.
 
 Run `whypart init` again after upgrading, to update the agent rule.
 
+### Security
+
+- `map --allow-cloud` no longer sends your API key without consent: it now covers file paths
+  only. Scripts that relied on it need `whypart consent grant api_key` once.
+- Only `localhost`, `127.0.0.1` and `::1` count as this machine. A `*.localhost` address now
+  needs `https` and your consent.
+- More writes and deletes refuse a link that leaves the repository: `.gitkeep`, the embedding
+  cache and proposal reject. The HTML export does not write through a link.
+- `get_judging_task` marks decision text as data and says which records are unreviewed.
+- One git helper no longer accepts a ref that looks like an option.
+
 ### Added
 
 - A decision record can carry `effort`, the reasoning effort your agent ran at, shown in the UI

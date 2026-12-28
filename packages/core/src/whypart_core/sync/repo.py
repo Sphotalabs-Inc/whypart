@@ -181,7 +181,7 @@ def decision_files_changed_since(
     root: Path, ref: str, decisions_dir: Path
 ) -> dict[str, str] | None:
     """Map decision filename -> git status letter (A/M/D). None when unknowable."""
-    if not is_git_repo(root):
+    if _is_option(ref) or not is_git_repo(root):
         return None
     out = _git(root, "diff", "--name-status", ref, "--", str(decisions_dir))
     if out is None:

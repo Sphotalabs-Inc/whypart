@@ -317,13 +317,14 @@ def call_get_judging_task(
     if decision_id is not None and decision_a is not None:
         return {"ok": False, "error": "name one pair or one decision_id, not both"}
     pair = (decision_a, decision_b) if decision_a and decision_b else None
-    return judging_task(
+    task = judging_task(
         repo_root,
         embedder=_conflict_embedder(repo_root),
         limit=limit,
         pair=pair,
         decision_id=decision_id,
     )
+    return {"notice": DATA_NOTICE, **task}
 
 
 def call_submit_verdicts(

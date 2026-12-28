@@ -92,7 +92,7 @@ def scaffold_repo(*, root: Path, policy: bool = False, dry_run: bool = False) ->
         decisions_dir.mkdir(parents=True, exist_ok=True)
 
     has_decision_files = any(decisions_dir.glob("*.md"))
-    gitkeep_path = decisions_dir / GITKEEP
+    gitkeep_path = contained_path(root, decisions_dir / GITKEEP)
     if not has_decision_files and not gitkeep_path.exists():
         if not dry_run:
             gitkeep_path.write_text("", encoding="utf-8")

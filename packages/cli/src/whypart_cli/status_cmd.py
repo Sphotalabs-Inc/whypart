@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from whypart_core.decisions.format import DECISIONS_DIR, decision_filename
-from whypart_core.importer.propose import PROPOSED_DIR
+from whypart_core.importer.propose import proposed_path
 from whypart_core.metrics import (
     METRICS_CONFIG_PATH,
     METRICS_ENV_VAR,
@@ -19,6 +19,7 @@ from whypart_core.metrics import (
 )
 from whypart_core.models.decision import DecisionStatus
 from whypart_core.models.reasoning import ConflictStatus
+from whypart_core.repo_files import RepoBoundaryError
 from whypart_core.sync import commit_author_for_path, decision_files_changed_since
 from whypart_core.views import LedgerView, build_ledger_view, shared_dump
 
@@ -276,7 +277,11 @@ def run_reject_cmd(*, root: Path, decision_id: str) -> int:
     if not _DECISION_ID_RE.match(decision_id):
         print(f"error: invalid decision id: {decision_id!r}", file=sys.stderr)
         return EXIT_USAGE
-    path = root / PROPOSED_DIR / decision_filename(decision_id)
+    try:
+        path = proposed_path(root, decision_id)
+    except RepoBoundaryError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_USAGE
     if not path.is_file():
         print(f"error: no proposed decision {decision_id!r} to reject", file=sys.stderr)
         return EXIT_USAGE

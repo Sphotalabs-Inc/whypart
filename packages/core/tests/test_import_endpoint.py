@@ -31,7 +31,6 @@ SECRET = "hunter2-not-a-real-password"
         "http://localhost:11434",
         "http://127.0.0.1:18080/v1",
         "http://[::1]:8080",
-        "http://box.localhost",
     ],
 )
 def test_https_anywhere_and_http_only_on_this_machine_are_accepted(url: str) -> None:
@@ -43,6 +42,7 @@ def test_https_anywhere_and_http_only_on_this_machine_are_accepted(url: str) -> 
     ("url", "reason"),
     [
         ("http://api.example.com/v1", "clear text"),
+        ("http://box.localhost", "clear text"),
         ("http://192.168.1.20:11434", "clear text"),
         (f"https://user:{SECRET}@api.example.com/v1", "user name or password"),
         ("https://api.example.com/v1?key=abc", "query or fragment"),

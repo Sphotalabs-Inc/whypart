@@ -104,10 +104,12 @@ def judging_task(
             "a": {
                 "context": candidate.a.frontmatter.context or "",
                 "choice": candidate.a.frontmatter.choice or "",
+                "oversight": candidate.a.frontmatter.oversight.value,
             },
             "b": {
                 "context": candidate.b.frontmatter.context or "",
                 "choice": candidate.b.frontmatter.choice or "",
+                "oversight": candidate.b.frontmatter.oversight.value,
             },
         }
         for candidate in batch
