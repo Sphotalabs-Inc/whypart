@@ -2,9 +2,9 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
-## Unreleased
+## 0.3.0a16 — pre-release
 
-These come from a tester's notes. Thank you.
+These come from the testing notes of @jasonbrown02. Thank you.
 
 ### Added
 
