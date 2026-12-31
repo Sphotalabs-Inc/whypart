@@ -146,7 +146,8 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
         so an agent can find relevant priors even without exact keywords. It uses the
         embedder set in the repo's .whypart/conflict.yml; a non-empty ``warnings``
         in the result means that embedder could not start and word matching answered
-        instead, so treat the ranking as weaker.
+        instead, so treat the ranking as weaker. ``semantic=True`` also writes an embedding
+        cache under .whypart/cache/.
 
         Returns at most ``limit`` compact hits (id, context, choice, justifies, status,
         oversight, proposed_by, superseded_by, and conflicts_with when a judge found a clash),
@@ -237,6 +238,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
         Each pair is two recorded decisions (id, context, choice). Decide whether both answer
         the same question and whether both choices can hold at once, then answer with
         submit_verdicts. Use this instead of `whypart judge` when no model is configured.
+        Finding the pairs writes an embedding cache under .whypart/cache/.
         """
         return json.dumps(
             call_get_judging_task(

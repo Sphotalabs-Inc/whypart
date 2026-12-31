@@ -192,6 +192,9 @@ def missing_classes(
     """
     if destination(config) is None:
         return []
+    # With no address nothing can be sent: let the model call report the missing base_url.
+    if config.provider is ExtractorProvider.OPENAI_COMPATIBLE and not config.base_url:
+        return []
     needed = list(classes)
     if config.api_key_env and DataClass.API_KEY not in needed:
         needed.append(DataClass.API_KEY)

@@ -18,6 +18,7 @@ from whypart_core.decisions import (
 from whypart_core.decisions.format import DECISIONS_DIR, DecisionIdError
 from whypart_core.decisions.lifecycle import RetireError
 from whypart_core.models.decision import (
+    DECISION_ID_PATTERN,
     AiTool,
     DecisionProposer,
     DecisionRecord,
@@ -316,6 +317,10 @@ def call_get_judging_task(
         return {"ok": False, "error": "name both decision_a and decision_b, or neither"}
     if decision_id is not None and decision_a is not None:
         return {"ok": False, "error": "name one pair or one decision_id, not both"}
+    # The ids are quoted back in the instructions, so only an id's shape gets that far.
+    named = (decision_a, decision_b, decision_id)
+    if any(i is not None and not re.fullmatch(DECISION_ID_PATTERN, i) for i in named):
+        return {"ok": False, "error": f"not a decision id; one matches {DECISION_ID_PATTERN}"}
     pair = (decision_a, decision_b) if decision_a and decision_b else None
     task = judging_task(
         repo_root,

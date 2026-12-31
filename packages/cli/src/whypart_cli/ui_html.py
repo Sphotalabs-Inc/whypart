@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
+
+from whypart_core.repo_files import RepoBoundaryError, contained_path
 
 _BOOTSTRAP_MARKER = "__WP_BOOTSTRAP_JSON__"
 _LOGO_MARKER = "__WP_LOGO_SRC__"
@@ -189,7 +192,7 @@ def render_spa_html(*, token: str | None = None, view: dict[str, Any] | None = N
     return html.replace(_LOGO_MARKER, logo_src)
 
 
-def write_status_html(path: Path, view_dump: dict[str, Any]) -> None:
+def write_status_html(path: Path, view_dump: dict[str, Any], *, root: Path) -> None:
     """Write a read-only self-contained HTML export (no token, no API endpoints)."""
     html = render_spa_html(view=view_dump)
     css = (_ASSETS_DIR / "style.css").read_text(encoding="utf-8")
@@ -252,4 +255,12 @@ def write_status_html(path: Path, view_dump: dict[str, Any]) -> None:
     )
     if path.is_symlink():  # the path is the user's, but a repository can commit a link there
         raise OSError(f"{path} is a symbolic link; refusing to write through it")
+    # A path the user put inside the repository must stay there: a committed directory link
+    # could send it elsewhere. A path outside is theirs to choose, links and all.
+    absolute = Path(os.path.abspath(path))
+    if absolute.is_relative_to(root.resolve()):
+        try:
+            contained_path(root, absolute)
+        except RepoBoundaryError as exc:
+            raise OSError(str(exc)) from exc
     path.write_text(html, encoding="utf-8")

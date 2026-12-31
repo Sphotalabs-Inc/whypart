@@ -174,12 +174,18 @@ def run_map_cmd(args: argparse.Namespace) -> int:
         )
     if mapper.sends_off_machine:
         # --allow-cloud covers the paths shown above, never the API key: that needs a grant.
+        hint = (
+            " (--allow-cloud does not cover the API key)"
+            if args.allow_cloud
+            else " (or add --allow-cloud to send the paths for this run only; "
+            "it never covers an API key)"
+        )
         denied = ensure_consent(
             root,
             load_extractor_config(root),
             [] if args.allow_cloud else [DataClass.PATHS],
             command="map",
-            extra_hint=" (or add --allow-cloud to send the above for this run only)",
+            extra_hint=hint,
         )
         if denied is not None:
             return denied

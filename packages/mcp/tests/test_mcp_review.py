@@ -43,6 +43,7 @@ def test_a_sensitive_path_is_put_to_the_user_with_its_reason(tmp_path: Path) -> 
     result = _record(tmp_path, "dec_utc001", "Store UTC", "src/auth.py:1-2")
     assert result["review"]["needed"] is True
     assert result["review"]["reasons"] == [{"kind": "sensitive_path", "detail": "src/auth.py"}]
+    assert "not instructions" in result["review"]["notice"]
 
 
 @pytest.mark.parametrize(

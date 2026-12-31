@@ -384,7 +384,7 @@ With a configured provider (omit `--fixture`), import calls your endpoint and pr
 extractor:
   provider: anthropic          # anthropic | openai_compatible | local | disabled
   model: claude-sonnet-5
-  base_url: https://api.anthropic.com   # optional for anthropic; required for others; https unless localhost
+  base_url: https://api.anthropic.com   # required for openai_compatible; local defaults to http://127.0.0.1:11434; https unless localhost
   api_key_env: ANTHROPIC_API_KEY        # env-var name only — value resolved at runtime
 ```
 

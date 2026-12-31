@@ -181,14 +181,14 @@ def test_live_only_scripts_load_after_what_they_need_and_the_export_keeps_none()
 @pytest.mark.phase_3
 def test_the_static_export_has_no_script_that_needs_a_server(tmp_path: Path) -> None:
     target = tmp_path / "status.html"
-    write_status_html(target, {})
+    write_status_html(target, {}, root=tmp_path)
     assert re.findall(r'<script src="/', target.read_text("utf-8")) == []
 
 
 @pytest.mark.phase_3
 def test_the_export_keeps_no_live_tab_chrome(tmp_path: Path) -> None:
     target = tmp_path / "status.html"
-    write_status_html(target, {})
+    write_status_html(target, {}, root=tmp_path)
     page = target.read_text("utf-8")
     for live_only in (
         'id="overview-pane"',
@@ -257,3 +257,15 @@ def test_the_page_handler_leaves_edit_map_buttons_to_the_workbench() -> None:
     assert 'btn.closest("#organize-pane")' in app
     workbench = (assets_dir() / "organize_ui.js").read_text("utf-8")
     assert 'data-action="' in workbench
+
+
+@pytest.mark.phase_4
+def test_html_export_refuses_a_folder_that_links_out_of_the_repository(tmp_path: Path) -> None:
+    root, outside = tmp_path / "repo", tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    (root / "reports").symlink_to(outside)
+
+    with pytest.raises(OSError, match="outside the repository"):
+        write_status_html(root.resolve() / "reports" / "status.html", {}, root=root)
+    assert list(outside.iterdir()) == []
