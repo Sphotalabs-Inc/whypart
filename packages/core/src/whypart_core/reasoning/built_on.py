@@ -32,7 +32,7 @@ from whypart_core.reasoning.anchors import split_locus
 from whypart_core.reasoning.code_refs import imported_use_lines
 from whypart_core.reasoning.symbols import PYTHON_EXTENSIONS, extract_symbols
 from whypart_core.reasoning.ts_symbols import TS_EXTENSIONS
-from whypart_core.repo_files import RepoBoundaryError, contained_path
+from whypart_core.repo_files import unlinked_path
 from whypart_core.sync.history import (
     Change,
     branch_change,
@@ -251,7 +251,10 @@ def _search(root: Path, wanted: list[_Wanted], tip: str, head: str) -> dict[str,
     return found
 
 
-def _read_cache(path: Path, key: str) -> dict[str, str] | None:
+def _read_cache(root: Path, key: str) -> dict[str, str] | None:
+    path = unlinked_path(root, CACHE_PATH)
+    if path is None:
+        return None
     try:
         stored = json.loads(path.read_text(encoding="utf-8"))
         if stored["key"] != key:
@@ -262,11 +265,13 @@ def _read_cache(path: Path, key: str) -> dict[str, str] | None:
 
 
 def _write_cache(root: Path, key: str, found: dict[str, str]) -> None:
+    path = unlinked_path(root, CACHE_PATH)
+    if path is None:
+        return
     try:
-        path = contained_path(root, root / CACHE_PATH)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"key": key, "found": found}), encoding="utf-8")
-    except (OSError, RepoBoundaryError):
+    except OSError:
         return  # a cache that cannot be written costs time, not correctness
 
 
@@ -282,7 +287,7 @@ def built_on(root: Path, records: Sequence[DecisionRecord]) -> dict[str, str]:
     )
     material = json.dumps([_CACHE_VERSION, tip, head, asked])
     key = hashlib.sha256(material.encode("utf-8")).hexdigest()
-    cached = _read_cache(root / CACHE_PATH, key)
+    cached = _read_cache(root, key)
     if cached is not None:
         return cached
     wanted = _wanted(root, records, head)

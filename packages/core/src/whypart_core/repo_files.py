@@ -53,3 +53,17 @@ def read_repo_text(root: Path, relative: str) -> str | None:
         return path.read_text(encoding="utf-8")
     except (OSError, UnicodeError):
         return None
+
+
+def unlinked_path(root: Path, relative: Path) -> Path | None:
+    """``root / relative``, or None when any step below ``root`` is a symlink.
+
+    For whypart's own caches, which are never links: a committed one would have them read or
+    overwrite another file, even one inside the repository. A skipped cache only costs time.
+    """
+    path = root
+    for part in relative.parts:
+        path = path / part
+        if path.is_symlink():
+            return None
+    return path

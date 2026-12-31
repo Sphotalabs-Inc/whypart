@@ -2,6 +2,23 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
+## Unreleased
+
+From Jason Brown's re-test of 0.3.0a16. Thank you.
+
+### Security
+
+- The embedding and "built on" caches are no longer read or written through a symlink, even one
+  that stays inside the repository.
+- `status --html` refuses a path inside the repository whose folders link outside it.
+- `get_judging_task` rejects anything that is not a decision id, and `record_decision` marks its
+  review reasons and warnings as data.
+
+### Changed
+
+- `query_decisions` and `get_judging_task` say that they write an embedding cache.
+- When `map` refuses for lack of consent, it says that `--allow-cloud` never covers the API key.
+
 ## 0.3.0a16 — pre-release
 
 These come from the testing notes of Jason Brown (@jasonbrown02). Thank you.

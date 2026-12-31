@@ -91,7 +91,7 @@ def run_status_cmd(
 
     if html_path is not None:
         try:
-            write_status_html(html_path, shared_dump(view))
+            write_status_html(html_path, shared_dump(view), root=root)
         except OSError as exc:
             print(f"error: could not write HTML export: {exc}", file=sys.stderr)
             return EXIT_USAGE
