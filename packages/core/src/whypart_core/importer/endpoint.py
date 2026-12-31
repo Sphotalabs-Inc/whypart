@@ -16,6 +16,8 @@ LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 SECURE_SCHEME = "https"
 LOOPBACK_ONLY_SCHEME = "http"
 DEFAULT_PORTS = {"http": 80, "https": 443}
+# Where Ollama listens out of the box; a `local` model with no base_url is called here.
+LOCAL_DEFAULT_BASE_URL = "http://127.0.0.1:11434"
 
 
 class EndpointError(ValueError):

@@ -17,9 +17,9 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ValidationError, field_validator
+from pydantic import BaseModel, ValidationError, field_validator, model_validator
 
-from whypart_core.importer.endpoint import validate_base_url
+from whypart_core.importer.endpoint import LOCAL_DEFAULT_BASE_URL, validate_base_url
 from whypart_core.layout import LEDGER_DIR
 from whypart_core.repo_files import contained_path
 
@@ -45,6 +45,12 @@ class ExtractorConfig(BaseModel):
     @classmethod
     def _checked_base_url(cls, value: str | None) -> str | None:
         return validate_base_url(value) if value else value
+
+    @model_validator(mode="after")
+    def _default_local_base_url(self) -> ExtractorConfig:
+        if self.provider is ExtractorProvider.LOCAL and not self.base_url:
+            self.base_url = LOCAL_DEFAULT_BASE_URL
+        return self
 
 
 class ConfigError(ValueError):

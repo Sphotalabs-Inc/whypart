@@ -373,7 +373,17 @@ whypart confirm --all --confirmed-by sam
 ```
 
 Only the *name* of the environment variable is stored, never the key. A local model (Ollama or
-similar) works too and keeps everything on your machine. Later, `whypart catchup` imports
+similar) works too and keeps everything on your machine:
+
+```bash
+whypart config --provider local --model llama3.1
+```
+
+Without `--base-url`, `local` calls Ollama's default address, `http://127.0.0.1:11434`, and asks
+for no consent. For a model on another port or host, pass `--base-url`; one that is not on this
+machine needs `https` and your consent. `openai_compatible` always needs `--base-url`.
+
+Later, `whypart catchup` imports
 only what changed since the last run (`--dry-run` shows the delta without calling a model).
 
 ### 5.2 Check for contradictions

@@ -91,7 +91,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Extractor provider (non-interactive when set)",
     )
     config.add_argument("--model", help="Model id for the configured provider")
-    config.add_argument("--base-url", help="Provider base URL (OpenAI-compatible / local)")
+    config.add_argument(
+        "--base-url",
+        help="Provider base URL (required for openai_compatible; local defaults to Ollama)",
+    )
     config.add_argument(
         "--api-key-env",
         help="Env-var name holding the API key (never written to config as a value)",
