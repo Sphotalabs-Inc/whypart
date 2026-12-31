@@ -2,7 +2,7 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
-## Unreleased
+## 0.3.0a17 — pre-release
 
 From Jason Brown's re-test of 0.3.0a16. Thank you.
 
@@ -13,6 +13,13 @@ From Jason Brown's re-test of 0.3.0a16. Thank you.
 - `status --html` refuses a path inside the repository whose folders link outside it.
 - `get_judging_task` rejects anything that is not a decision id, and `record_decision` marks its
   review reasons and warnings as data.
+
+### Fixed
+
+- `config --provider local` without `--base-url` now means Ollama at `http://127.0.0.1:11434`,
+  and asks for no consent. Before, the next model call asked to send data to an unset address.
+- `openai_compatible` without `--base-url` now reports that it is required, without first asking
+  for consent.
 
 ### Changed
 
