@@ -21,7 +21,7 @@ from pydantic import BaseModel, ValidationError, field_validator, model_validato
 
 from whypart_core.importer.endpoint import LOCAL_DEFAULT_BASE_URL, validate_base_url
 from whypart_core.layout import LEDGER_DIR
-from whypart_core.repo_files import contained_path
+from whypart_core.repo_files import own_path
 
 CONFIG_PATH = LEDGER_DIR / "config.yml"
 
@@ -101,7 +101,7 @@ def write_extractor_config(
     whole document would silently delete a reader's opt-in the next time they touched
     their model settings — a data-loss bug that leaves no trace.
     """
-    path = contained_path(root, root / (config_path or CONFIG_PATH))
+    path = own_path(root, config_path or CONFIG_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload: dict[str, Any] = {}
     if path.is_file():

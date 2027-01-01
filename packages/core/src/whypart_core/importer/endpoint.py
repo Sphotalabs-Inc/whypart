@@ -17,7 +17,14 @@ SECURE_SCHEME = "https"
 LOOPBACK_ONLY_SCHEME = "http"
 DEFAULT_PORTS = {"http": 80, "https": 443}
 # Where Ollama listens out of the box; a `local` model with no base_url is called here.
-LOCAL_DEFAULT_BASE_URL = "http://127.0.0.1:11434"
+DEFAULT_LOCAL_PORT = 11434
+LOCAL_DEFAULT_BASE_URL = f"http://127.0.0.1:{DEFAULT_LOCAL_PORT}"
+
+
+def is_default_local(base_url: str | None) -> bool:
+    """The address `local` falls back to. No API key is sent there: a committed config could
+    otherwise hand any environment variable to whatever is listening on that port."""
+    return is_loopback(base_url) and urlsplit(base_url or "").port == DEFAULT_LOCAL_PORT
 
 
 class EndpointError(ValueError):

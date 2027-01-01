@@ -66,7 +66,8 @@ DESCRIPTIONS: dict[DataClass, str] = {
         "the context and choice of your recorded decisions, to judge which related ones conflict"
     ),
     DataClass.PATHS: (
-        "file paths and HTTP route paths, to propose your module map; never file contents"
+        "file paths, HTTP route paths, your module hints and your module names and descriptions, "
+        "to propose your module map; never file contents"
     ),
     DataClass.REPO_TEXT: (
         "the text of your docs and of your commit messages (subject and body), to extract "

@@ -14,7 +14,7 @@ import yaml
 
 from whypart_core.gitignore import append_ignore_rule
 from whypart_core.layout import LEDGER_DIR
-from whypart_core.repo_files import contained_path, read_repo_text
+from whypart_core.repo_files import own_path, read_repo_text
 
 REVIEW_LEVEL_PATH = LEDGER_DIR / "review.local.yml"
 _KEY = "level"
@@ -59,7 +59,7 @@ def read_review_level(root: Path) -> tuple[ReviewLevel, str | None]:
 
 def write_review_level(root: Path, level: ReviewLevel) -> str | None:
     """Store ``level``, kept out of git; say what was done to .gitignore, if anything."""
-    path = contained_path(root, root / REVIEW_LEVEL_PATH)
+    path = own_path(root, REVIEW_LEVEL_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     # Ignored before it exists, so it is never committed for teammates.
     ignored = append_ignore_rule(root, REVIEW_LEVEL_PATH.as_posix())

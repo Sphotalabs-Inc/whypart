@@ -19,6 +19,7 @@ from urllib import error, request
 from pydantic import ValidationError
 
 from whypart_core.importer.config import ExtractorConfig, ExtractorProvider, resolve_api_key
+from whypart_core.importer.endpoint import is_default_local, is_loopback
 
 ANTHROPIC_DEFAULT_BASE_URL = "https://api.anthropic.com"
 ANTHROPIC_DEFAULT_MODEL = "claude-sonnet-5"
@@ -70,6 +71,9 @@ class _RefuseRedirect(request.HTTPRedirectHandler):
 
 
 _OPENER = request.build_opener(_RefuseRedirect)
+# A call to this machine skips any HTTP(S)_PROXY: a proxy would receive the prompt and the key
+# in clear text, and no consent is asked for a local address.
+_DIRECT_OPENER = request.build_opener(request.ProxyHandler({}), _RefuseRedirect)
 
 
 def http_post_json(
@@ -81,7 +85,8 @@ def http_post_json(
     body = json.dumps(payload).encode("utf-8")
     req = request.Request(url, data=body, headers=dict(headers), method="POST")
     try:
-        with _OPENER.open(req, timeout=timeout) as response:
+        opener = _DIRECT_OPENER if is_loopback(url) else _OPENER
+        with opener.open(req, timeout=timeout) as response:
             raw = json.loads(response.read().decode("utf-8"))
     except error.HTTPError as exc:
         if HTTPStatus.MULTIPLE_CHOICES <= exc.code < HTTPStatus.BAD_REQUEST:
@@ -237,6 +242,8 @@ def build_structured_client(
         raise LlmError("no model is configured; run `whypart config`")
     post = http_post or http_post_json
     key = api_key if api_key is not None else resolve_api_key(config)
+    if is_default_local(config.base_url):
+        key = None
     chosen = model or config.model
 
     def client(

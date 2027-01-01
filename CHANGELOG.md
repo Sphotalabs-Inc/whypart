@@ -14,6 +14,19 @@ Run `whypart init` again after upgrading, to update the agent rule.
   `link_decision` tool records which of them the new one replaces or narrows.
 - Older versions ignore `narrows`, and drop it if they rewrite the record.
 
+### Security
+
+From Jason Brown's re-test of 0.3.0a17. Thank you.
+
+- A call to a model on this machine no longer goes through `HTTP_PROXY`.
+- No API key is sent to `127.0.0.1:11434`, the default `local` address. A local server that
+  needs a key must listen on another port.
+- `status --html` no longer leaves the repository through a link after `..`, or when the repo's
+  path is spelled another way.
+- whypart's own files are not written through any symlink, and a linked decision file is refused.
+- Anchor warnings, `get_mapping_task` and `get_import_task` mark repository text as data.
+- The `map` consent question names everything it sends.
+
 ## 0.3.0a17 — pre-release
 
 From Jason Brown's re-test of 0.3.0a16. Thank you.

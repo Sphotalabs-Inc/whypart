@@ -39,13 +39,14 @@ from whypart_core.reasoning.why import WhyHit, WhyTarget, match_rank, resolve_wh
 from whypart_mcp.hits import (
     DATA_NOTICE,
     QUERY_LIMIT,
+    REPO_NOTICE,
     compact_hit,
     in_force,
     in_force_first,
     is_rejected,
 )
 from whypart_mcp.links import same_code_fields
-from whypart_mcp.review import review_status
+from whypart_mcp.review import REVIEW_NOTICE, review_status
 
 _LINE_LOCUS = re.compile(r":\d+(-\d+)?$")
 
@@ -127,6 +128,19 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
     except (PiiLintError, RetireError, DecisionIdError, LinkError) as exc:
         return {"ok": False, "error": str(exc)}
     status, status_warnings = review_status(repo_root, record.frontmatter.id, _conflict_embedder)
+    anchor_warnings = symbol_locus_warnings(justifies, sources)
+    warnings = (
+        _verdict_warnings(kwargs)
+        + _bare_path_warnings(justifies)
+        + anchor_warnings
+        + _supersede_warnings(kwargs.get("supersedes"))
+        + _proposed_by_warnings(proposed_by)
+        + _effort_warnings(kwargs.get("effort"), inp.effort)
+        + status_warnings
+    )
+    if anchor_warnings:
+        # They quote identifier names from the repository's files.
+        status["review"]["notice"] = REVIEW_NOTICE
     return {
         "ok": True,
         **status,
@@ -134,13 +148,7 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
         "path": path.relative_to(repo_root).as_posix(),
         "decision_id": record.frontmatter.id,
         "markdown": render_decision_markdown(record),
-        "warnings": _verdict_warnings(kwargs)
-        + _bare_path_warnings(justifies)
-        + symbol_locus_warnings(justifies, sources)
-        + _supersede_warnings(kwargs.get("supersedes"))
-        + _proposed_by_warnings(proposed_by)
-        + _effort_warnings(kwargs.get("effort"), inp.effort)
-        + status_warnings,
+        "warnings": warnings,
     }
 
 
@@ -259,7 +267,7 @@ def call_get_import_task(repo_root: Path, *, limit: int = 8) -> dict[str, Any]:
     """Documents and commit messages still unseen, for the agent to extract proposals from."""
     from whypart_core.importer.agent_route import import_task
 
-    return import_task(repo_root, limit=limit)
+    return {"notice": REPO_NOTICE, **import_task(repo_root, limit=limit)}
 
 
 def call_submit_candidates(
@@ -278,7 +286,7 @@ def call_get_mapping_task(repo_root: Path, *, delta: bool = False) -> dict[str, 
     """The digest (or the drift delta) an agent maps the application from; never file contents."""
     from whypart_core.modules.agent_route import mapping_task
 
-    return mapping_task(repo_root, delta=delta)
+    return {"notice": REPO_NOTICE, **mapping_task(repo_root, delta=delta)}
 
 
 def call_submit_module_map(

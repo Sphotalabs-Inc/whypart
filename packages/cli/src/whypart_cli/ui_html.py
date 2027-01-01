@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import base64
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any
 
-from whypart_core.repo_files import RepoBoundaryError, contained_path
+from whypart_core.repo_files import leaves_by_link
 
 _BOOTSTRAP_MARKER = "__WP_BOOTSTRAP_JSON__"
 _LOGO_MARKER = "__WP_LOGO_SRC__"
@@ -257,10 +256,8 @@ def write_status_html(path: Path, view_dump: dict[str, Any], *, root: Path) -> N
         raise OSError(f"{path} is a symbolic link; refusing to write through it")
     # A path the user put inside the repository must stay there: a committed directory link
     # could send it elsewhere. A path outside is theirs to choose, links and all.
-    absolute = Path(os.path.abspath(path))
-    if absolute.is_relative_to(root.resolve()):
-        try:
-            contained_path(root, absolute)
-        except RepoBoundaryError as exc:
-            raise OSError(str(exc)) from exc
+    if leaves_by_link(root, path):
+        raise OSError(
+            f"{path} leads outside the repository through a link; refusing to write there"
+        )
     path.write_text(html, encoding="utf-8")
