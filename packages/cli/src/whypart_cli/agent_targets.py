@@ -43,7 +43,8 @@ reason filled in, and do not run it for them:
 When making a non-trivial architectural or behavioral choice:
 1. Call MCP `query_decisions` with a short description (use `semantic: true` when available).
 2. Prefer aligning with prior Decision records; if diverging, explain why in the new record
-   and pass the old record's id as `supersedes` when the new one replaces it.
+   and pass the old record's id as `supersedes` when the new one replaces it, or in `narrows`
+   when the old one stands apart from an exception. A hit's `narrowed_by` says what changed.
 3. After deciding, call `record_decision` with `ai_tool` set to the active tool (e.g.
    `claude-code`, `cursor`, `copilot`), `model` set to the exact model id, and `justifies`
    loci as `path::symbol` or `path:START-END`.
@@ -57,6 +58,8 @@ When making a non-trivial architectural or behavioral choice:
    finish: show its context, choice and rejected alternatives as written, say why from
    `review.reasons`, and give `whypart approve <id>` (`--as rejected` to refuse it). Do not run
    it, and do not change the review level (`whypart review-level`): both are the user's.
+   If the result lists `same_code`, read each one. For any the new record replaces or
+   narrows, ask the user, and only on their yes call `link_decision`. Say nothing of the rest.
 5. If `unjudged_related` is above 0, call `get_judging_task` with `decision_id` set to the new
    record, submit only the pairs that clash, and tell the user about each one.
 6. Commit `.whypart/decisions/*.md` in the same PR as the code change.

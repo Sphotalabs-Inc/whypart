@@ -44,13 +44,15 @@ def is_retired(record: DecisionRecord) -> bool:
 
 
 def is_replacement_pair(a: DecisionRecord, b: DecisionRecord) -> bool:
-    """One record names the other as the decision it replaces.
+    """One record names the other as the decision it replaces or narrows.
 
     Covers a successor that is still a proposal, or a ledger where the old record's
     status was never flipped: the pair is "same question, new answer" by design.
     """
-    return a.frontmatter.supersedes == b.frontmatter.id or (
-        b.frontmatter.supersedes == a.frontmatter.id
+    return any(
+        old.frontmatter.id == new.frontmatter.supersedes
+        or old.frontmatter.id in (new.frontmatter.narrows or [])
+        for new, old in ((a, b), (b, a))
     )
 
 

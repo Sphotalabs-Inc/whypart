@@ -51,6 +51,11 @@
     } else if (successor) {
       out.push("Superseded by " + successor);
     }
+    const links = function (ids) {
+      return ids.map(global.WpRender.decisionLink).join(", ");
+    };
+    if (d.narrows && d.narrows.length) out.push("Narrows " + links(d.narrows));
+    if (d.narrowed_by && d.narrowed_by.length) out.push("Narrowed by " + links(d.narrowed_by));
     return out;
   }
 

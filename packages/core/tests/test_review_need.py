@@ -284,6 +284,7 @@ _ALL_REASONS = [ReviewReason(kind=kind, detail="x") for kind in ReviewKind]
             {
                 ReviewKind.POLICY_UNREADABLE,
                 ReviewKind.REPLACES,
+                ReviewKind.NARROWS,
                 ReviewKind.POLICY_PATH,
                 ReviewKind.CONFLICT,
             },

@@ -62,6 +62,10 @@ def _status_lines(hit: WhyHit) -> list[str]:
         lines.append(f"  status: superseded{successor} — see the successor for current guidance")
         if fm.superseded_reason:
             lines.append(f"  why it was superseded: {fm.superseded_reason}")
+    if fm.narrows:
+        lines.append(f"  narrows: {', '.join(fm.narrows)}")
+    if hit.narrowed_by:
+        lines.append(f"  narrowed by: {', '.join(hit.narrowed_by)} — read it with this one")
     if fm.status == DecisionStatus.RETIRED:
         lines.append(f"  status: retired — no longer guidance ({fm.retired_reason})")
     return lines

@@ -15,6 +15,7 @@ from mcp.types import ToolAnnotations
 from whypart_core.models.decision import DecisionOversight, DecisionProposer
 
 from whypart_mcp.hits import QUERY_LIMIT
+from whypart_mcp.links import call_link_decision
 from whypart_mcp.tools import (
     call_decisions_for,
     call_get_import_task,
@@ -80,6 +81,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
         body: str | None = None,
         decision_id: str | None = None,
         supersedes: str | None = None,
+        narrows: list[str] | None = None,
     ) -> str:
         """Record a governance decision as `.whypart/decisions/<id>.md`.
 
@@ -98,10 +100,14 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
             unset only when you cannot tell.
         supersedes: id of the ledger decision this one replaces. That record is kept and
             marked superseded; use it instead of silently contradicting a prior decision.
+        narrows: ids of decisions that stay in force but that this one changes in part, for
+            example by adding an exception.
 
         The result says whether the user should be asked to review this record
         (``review.needed``, by the level they set, with ``review.reasons``) and how many
-        related pairs involving it have no verdict yet (``unjudged_related``).
+        related pairs involving it have no verdict yet (``unjudged_related``). ``same_code``
+        lists decisions in force on the same functions: ask the user about any this one
+        replaces or narrows, and record a yes with ``link_decision``.
         """
         if oversight is not None and oversight not in {v.value for v in DecisionOversight}:
             allowed = ", ".join(v.value for v in DecisionOversight)
@@ -127,6 +133,22 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
                 body=body,
                 decision_id=decision_id,
                 supersedes=supersedes,
+                narrows=narrows,
+            )
+        )
+
+    @mcp.tool()
+    def link_decision(
+        decision_id: str, narrows: list[str] | None = None, supersedes: str | None = None
+    ) -> str:
+        """Link a decision you just recorded to older ones, after the user agrees.
+
+        decision_id: the new record; it must still be pending. narrows: ids that stay in force
+        but that it changes in part. supersedes: the one id it replaces outright.
+        """
+        return json.dumps(
+            call_link_decision(
+                root, decision_id=decision_id, narrows=narrows, supersedes=supersedes
             )
         )
 

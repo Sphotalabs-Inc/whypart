@@ -194,6 +194,13 @@ class DecisionFrontmatter(BaseModel):
             "the evidence trail shows what was believed and when it changed."
         ),
     )
+    narrows: list[str] | None = Field(
+        default=None,
+        description=(
+            "Ids of decisions that stay in force but that this one changes in part. Unset "
+            "rather than empty, so records without it are written as before."
+        ),
+    )
     retired_by: str | None = Field(
         default=None,
         description="Who took the decision out of force (same PII exception as approved_by)",
@@ -258,6 +265,10 @@ class RecordDecisionInput(BaseModel):
     supersedes: str | None = Field(
         default=None,
         description="Id of the ledger decision this one replaces, once a person approves this one",
+    )
+    narrows: list[str] = Field(
+        default_factory=list,
+        description="Ids of ledger decisions this one changes in part; they stay in force",
     )
 
     @model_validator(mode="after")

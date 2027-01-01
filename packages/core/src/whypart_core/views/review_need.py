@@ -1,10 +1,10 @@
 """Which pending decisions a person is asked about, and why.
 
 A queue of every pending record becomes a chore or gets rubber-stamped, so a person is asked
-only when there is a reason that can be stated: the record replaces a decision still in force, it
-touches a path the team's policy or the built-in list marks as sensitive, a judge found it clashes
-with another, or later code was built on it. Every reason comes from the team's files, the
-record's own links and anchors, or the repository: the agent never rates its own impact.
+only when there is a reason that can be stated: the record replaces or narrows a decision still in
+force, it touches a path the team's policy or the built-in list marks as sensitive, a judge found
+it clashes with another, or later code was built on it. Every reason comes from the team's files,
+the record's own links and anchors, or the repository: the agent never rates its own impact.
 
 Computed when read and never written to a record, so a change to the rules changes the list at
 once. Everything else stays ``pending``: it guides agents as before and can be reviewed any time.
@@ -64,6 +64,7 @@ _ALWAYS_ASKED = frozenset(
     {
         ReviewKind.POLICY_UNREADABLE,
         ReviewKind.REPLACES,
+        ReviewKind.NARROWS,
         ReviewKind.POLICY_PATH,
         ReviewKind.CONFLICT,
     }
@@ -89,6 +90,7 @@ def _describe(reason: ReviewReason) -> DescribedReason:
     text = {
         ReviewKind.POLICY_UNREADABLE: "the team's policy file cannot be read",
         ReviewKind.REPLACES: f"replaces {detail}",
+        ReviewKind.NARROWS: f"narrows {detail}",
         ReviewKind.POLICY_PATH: (
             f"touches {path} (your rule {rule})" if path else f"asked for by your rule {rule}"
         ),
@@ -181,6 +183,10 @@ def _standing_reasons(
         old = by_id.get(fm.supersedes) if fm.supersedes else None
         if old is not None and in_force(old.status, old.oversight):
             reasons.append(ReviewReason(kind=ReviewKind.REPLACES, detail=old.id))
+        for target in fm.narrows or []:
+            narrowed = by_id.get(target)
+            if narrowed is not None and in_force(narrowed.status, narrowed.oversight):
+                reasons.append(ReviewReason(kind=ReviewKind.NARROWS, detail=target))
         reasons += _path_reasons([split_locus(locus)[0] for locus in fm.justifies], rules)
         reasons += [
             ReviewReason(kind=ReviewKind.CONFLICT, detail=peer.id)

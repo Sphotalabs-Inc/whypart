@@ -17,6 +17,7 @@ from whypart_core.decisions import (
 )
 from whypart_core.decisions.format import DECISIONS_DIR, DecisionIdError
 from whypart_core.decisions.lifecycle import RetireError
+from whypart_core.decisions.narrowing import LinkError, narrowed_by_map
 from whypart_core.models.decision import (
     DECISION_ID_PATTERN,
     AiTool,
@@ -43,6 +44,7 @@ from whypart_mcp.hits import (
     in_force_first,
     is_rejected,
 )
+from whypart_mcp.links import same_code_fields
 from whypart_mcp.review import review_status
 
 _LINE_LOCUS = re.compile(r":\d+(-\d+)?$")
@@ -118,15 +120,17 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
         body=kwargs.get("body"),
         decision_id=kwargs.get("decision_id"),
         supersedes=kwargs.get("supersedes"),
+        narrows=list(kwargs.get("narrows") or []),
     )
     try:
         record, path = record_decision_to_path(inp, root=repo_root, recorded_at=datetime.now(UTC))
-    except (PiiLintError, RetireError, DecisionIdError) as exc:
+    except (PiiLintError, RetireError, DecisionIdError, LinkError) as exc:
         return {"ok": False, "error": str(exc)}
     status, status_warnings = review_status(repo_root, record.frontmatter.id, _conflict_embedder)
     return {
         "ok": True,
         **status,
+        **same_code_fields(repo_root, record.frontmatter.id),
         "path": path.relative_to(repo_root).as_posix(),
         "decision_id": record.frontmatter.id,
         "markdown": render_decision_markdown(record),
@@ -171,6 +175,7 @@ def call_query_decisions(
     ranked = in_force_first([hit for hit in hits if not is_rejected(hit)])
     shown = ranked[: max(limit, 0)]
     superseded_map = superseded_by_map(records)
+    narrowers = narrowed_by_map(records)
     conflicts = standing_conflicts(repo_root, records)
     return {
         "ok": True,
@@ -185,6 +190,7 @@ def call_query_decisions(
                 r,
                 superseded_map.get(r.frontmatter.id),
                 conflicts=conflicts.get(r.frontmatter.id, []),
+                narrowed_by=narrowers.get(r.frontmatter.id, []),
                 full=full,
             )
             for r in shown
@@ -224,6 +230,7 @@ def call_decisions_for(
                 best[ident] = hit
     ordered = sorted(best.values(), key=_precision)
     conflicts = standing_conflicts(root, records)
+    narrowers = narrowed_by_map(records)
     return {
         "ok": True,
         "notice": DATA_NOTICE,
@@ -234,6 +241,7 @@ def call_decisions_for(
                     h.record,
                     superseded_map.get(h.record.frontmatter.id),
                     conflicts=conflicts.get(h.record.frontmatter.id, []),
+                    narrowed_by=narrowers.get(h.record.frontmatter.id, []),
                 ),
                 "match": h.match.value,
             }

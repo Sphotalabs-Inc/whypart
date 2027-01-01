@@ -18,6 +18,7 @@ from whypart_core.decisions.format import (
 )
 from whypart_core.decisions.ids import generate_decision_id
 from whypart_core.decisions.lifecycle import RetireError, mark_superseded, require_in_force
+from whypart_core.decisions.narrowing import check_narrows
 from whypart_core.metrics import MetricEvent, emit
 from whypart_core.models.decision import (
     OUT_OF_FORCE,
@@ -56,6 +57,7 @@ def build_decision_record(
         approved_at=recorded_at if inp.approved_by else None,
         recorded_at=recorded_at,
         supersedes=inp.supersedes,
+        narrows=list(inp.narrows) or None,
         justifies=list(inp.justifies),
         watchers=list(inp.watchers),
         confidence=inp.confidence,
@@ -91,6 +93,7 @@ def record_decision_to_path(
         )
     if inp.supersedes:
         require_in_force(inp.supersedes, root=root, decisions_dir=decisions_dir)
+    check_narrows(record, root=root, decisions_dir=decisions_dir)
     write_decision_file(path, record)
     reloaded = read_decision_file(path)
     if render_decision_markdown(reloaded) != render_decision_markdown(record):

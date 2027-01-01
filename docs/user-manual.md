@@ -206,6 +206,7 @@ asks you only about pending decisions where it can say why:
 | Reason shown | When |
 |---|---|
 | `replaces dec_…` | It replaces a decision that is still in force |
+| `narrows dec_…` | It changes part of a decision that stays in force (§8) |
 | `touches <path> (your rule <id>)` | Code it explains matches one of your team's rules (below) |
 | `touches <path> (sensitive path)` | A file it explains has one of these in its path: `auth`, `login`, `password`, `secret`, `credential`, `token`, `crypt`, `consent`, `privacy`, `security`, `permission`, `payment`, `billing`, `migration`; or it is under `.github/workflows/` |
 | `conflicts with dec_…` | It was judged to clash with another decision (§5.2) |
@@ -320,6 +321,15 @@ whypart retire dec_dhzm4x --reason "The cache layer was removed"   # nothing rep
   `whypart supersede dec_dhzm4x --successor dec_9k2m1p --reason "Covers both cases"`, or
   click **Keep** on the one that stands in the conflict on the Conflicts tab. The other becomes
   `superseded` with who chose, when and the reason; the one that stands is not changed.
+
+When a new decision changes only part of an older one, for example by adding an exception, the
+agent records it with `narrows`. The older decision stays in force, and agents, `why` and the UI
+show it together with the decision that narrows it. This applies as soon as the new record is
+written, before approval, because it takes nothing out of force; rejecting or retiring the new
+record removes it.
+
+When a decision is recorded, the agent is also given the other decisions on the same functions
+and classes. It asks you about any the new one replaces or narrows, and links them if you agree.
 
 Retired and superseded decisions stay visible, labelled, and drop out of conflicts, coverage and
 the waiting list.

@@ -19,7 +19,13 @@ READ_ONLY_CALLS: dict[str, dict[str, Any]] = {
     "get_judging_task": {},
     "get_modules": {},
 }
-WRITE_TOOLS = {"record_decision", "submit_candidates", "submit_module_map", "submit_verdicts"}
+WRITE_TOOLS = {
+    "record_decision",
+    "submit_candidates",
+    "submit_module_map",
+    "submit_verdicts",
+    "link_decision",
+}
 # Derived vectors, rebuilt at will and git-ignored: not a change to the repository.
 CACHE_DIR = Path(".whypart", "cache")
 

@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 from whypart_core.decisions import load_decisions_from_dir, superseded_by_map
 from whypart_core.decisions.format import DECISIONS_DIR
+from whypart_core.decisions.narrowing import narrowed_by_map
 from whypart_core.importer.propose import PROPOSED_DIR
 from whypart_core.models.decision import (
     OUT_OF_FORCE,
@@ -268,6 +269,7 @@ def build_ledger_view(
     undated = any(record.frontmatter.recorded_at is None for record in ledger_records)
     git_dates = first_commit_dates(root, DECISIONS_DIR) if undated else {}
     successors = superseded_by_map(ledger_records)
+    narrowers = narrowed_by_map(ledger_records)
     queue = review_queue(root, ledger_records)
     note_flagged(root, queue.reasons, queue.level)
     decisions = [
@@ -275,6 +277,7 @@ def build_ledger_view(
             record,
             git_dates,
             successors,
+            narrowed_by=[r.frontmatter.id for r in narrowers.get(record.frontmatter.id, [])],
             reasons=queue.reasons.get(record.frontmatter.id, []),
             needs_review=record.frontmatter.id in queue.asked,
         )
