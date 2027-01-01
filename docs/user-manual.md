@@ -236,7 +236,7 @@ it to catch everything.
 |---|---|
 | `all` | Every pending decision |
 | `standard` (default) | Every pending decision with one of the reasons above |
-| `minimal` | Only replacements, conflicts, your team's rules and an unreadable policy file. A sensitive change that no team rule names is not asked about, and neither is one that was built on |
+| `minimal` | Only replacements, narrowings, conflicts, your team's rules and an unreadable policy file. A sensitive change that no team rule names is not asked about, and neither is one that was built on |
 
 ```bash
 whypart review-level            # show your level

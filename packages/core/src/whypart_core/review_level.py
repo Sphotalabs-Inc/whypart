@@ -32,12 +32,12 @@ DEFAULT_REVIEW_LEVEL = ReviewLevel.STANDARD
 LEVEL_MEANINGS = {
     ReviewLevel.ALL: "you are asked about every pending decision",
     ReviewLevel.STANDARD: (
-        "you are asked when a decision replaces another, touches a sensitive or policy path, "
-        "conflicts, or later code builds on it"
+        "you are asked when a decision replaces or narrows another, touches a sensitive or "
+        "policy path, conflicts, or later code builds on it"
     ),
     ReviewLevel.MINIMAL: (
-        "you are asked only about replacements, conflicts and your team's policy rules; a "
-        "sensitive change that no team rule names is not asked about"
+        "you are asked only about replacements, narrowings, conflicts and your team's policy "
+        "rules; a sensitive change that no team rule names is not asked about"
     ),
 }
 
