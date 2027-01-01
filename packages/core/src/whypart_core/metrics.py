@@ -15,7 +15,7 @@ import yaml
 from whypart_core.layout import LEDGER_DIR
 from whypart_core.models.decision import DecisionOversight
 from whypart_core.models.review import ReviewKind
-from whypart_core.repo_files import RepoBoundaryError, contained_path
+from whypart_core.repo_files import RepoBoundaryError, own_path
 from whypart_core.review_level import ReviewLevel
 
 METRICS_PATH = LEDGER_DIR / "metrics.jsonl"
@@ -96,7 +96,7 @@ def _append(root: Path, payloads: list[dict[str, MetricValue]]) -> None:
     """Append every payload in one write, so a batch costs one open and stays line-atomic."""
     chunk = "".join(json.dumps(payload, sort_keys=True) + "\n" for payload in payloads)
     try:
-        path = contained_path(root, root / METRICS_PATH)
+        path = own_path(root, METRICS_PATH)
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as stream:
             stream.write(chunk)

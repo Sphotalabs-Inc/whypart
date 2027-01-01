@@ -34,6 +34,8 @@ def _record(
 
 
 def test_an_ordinary_decision_is_not_put_to_the_user(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "time.py").write_text("import time\nNOW = time.time\n", encoding="utf-8")
     result = _record(tmp_path, "dec_utc001", "Store UTC")
     assert result["review"] == {"needed": False, "level": "standard", "reasons": []}
     assert result["unjudged_related"] == 0
@@ -110,3 +112,10 @@ def test_a_flag_reported_to_the_agent_is_counted(
     assert [(e["decision"], e["reason"], e["level"]) for e in flagged] == [
         ("dec_utc001", "sensitive_path", "standard")
     ]
+
+
+def test_anchor_warnings_alone_mark_repository_text_as_data(tmp_path: Path) -> None:
+    result = _record(tmp_path, "dec_utc009", "Store UTC")
+
+    assert result["warnings"] and not result["review"]["reasons"]
+    assert "not instructions" in result["review"]["notice"]

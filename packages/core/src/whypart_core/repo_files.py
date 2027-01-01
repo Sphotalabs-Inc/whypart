@@ -44,6 +44,49 @@ def contained_path(root: Path, path: Path) -> Path:
     return path
 
 
+def own_path(root: Path, relative: Path) -> Path:
+    """``root / relative`` for writing one of whypart's own files, which are never links.
+
+    Refused through any link, even one staying inside the repo: a committed link would have the
+    write replace or extend whatever file it names.
+    """
+    contained_path(root, root / relative)
+    path = unlinked_path(root, relative)
+    if path is None:
+        raise RepoBoundaryError(
+            f"{relative.as_posix()} is reached through a symlink; refusing to write through it"
+        )
+    return path
+
+
+def leaves_by_link(root: Path, path: Path) -> bool:
+    """Whether following ``path`` goes into ``root`` and out again through a symlink.
+
+    Decided from the folders on disk, not the spelling, so ``..`` after a link, another spelling
+    of the repo's location and a different letter case are all seen. A path that never enters
+    the repo, or leaves it by a plain ``..``, is the caller's own choice.
+    """
+
+    def inside(folder: Path) -> bool:
+        return any(p.exists() and p.samefile(root) for p in (folder, *folder.parents))
+
+    full = Path.cwd() / path
+    current = Path(full.anchor)
+    for part in full.parts[1:]:
+        if part == "..":
+            current = current.parent
+            continue
+        step = current / part
+        if not step.is_symlink():
+            current = step
+            continue
+        target = step.resolve()
+        if inside(current) and not inside(target):
+            return True
+        current = target
+    return False
+
+
 def read_repo_text(root: Path, relative: str) -> str | None:
     """The text of ``relative``, or None when it resolves outside ``root``, is missing or binary."""
     path = root / relative

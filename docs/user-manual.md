@@ -515,13 +515,15 @@ data, per repo:
 | Kind | Sent by | What it is |
 |---|---|---|
 | `decision_text` | `judge` | The context and choice of your decisions |
-| `paths` | `map` | File and route paths; never file contents |
+| `paths` | `map` | File and route paths, your module hints, and module names and descriptions; never file contents |
 | `repo_text` | `import`, `catchup` | Your docs, and your commit messages with their bodies; never diffs or authors |
 | `api_key` | every call and `config --test`, when `api_key_env` is set | The secret in the named environment variable, sent as an auth header |
 
 The key is allowed for one address and one variable name together. `.whypart/config.yml` is
 committed, so a repo you cloned can name any variable and any host; whypart shows both and asks
-before it sends the key, including for **Test connection**.
+before it sends the key, including for **Test connection**. A model on this machine needs no
+consent, so no key is ever sent to `127.0.0.1:11434`, the default `local` address: a local server
+that needs a key must listen on another port. Calls to this machine skip `HTTP_PROXY`.
 
 The first time a command needs a kind you have not allowed, it shows what it would send and
 asks. In CI it refuses instead. Manage this with `whypart consent` or in **Settings**. The

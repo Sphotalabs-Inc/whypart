@@ -82,6 +82,9 @@ def write_decision_file(path: Path, record: DecisionRecord) -> Path:
 
 
 def read_decision_file(path: Path) -> DecisionRecord:
+    """The record at ``path``, never read through a symlink: a committed link points anywhere."""
+    if path.is_symlink():
+        raise DecisionFormatError(f"{path.name} is a symlink; replace it with the file itself")
     return parse_decision_markdown(path.read_text(encoding="utf-8"))
 
 

@@ -17,7 +17,7 @@ from whypart_core.modules.config import (
 )
 from whypart_core.modules.globs import PathMatcher
 from whypart_core.modules.models import Manifest, Module, ModuleStatus, RejectedModule
-from whypart_core.repo_files import contained_path
+from whypart_core.repo_files import own_path
 
 FINGERPRINT_LENGTH = 16
 # libyaml's loader when PyYAML has it: the same safe subset, several times faster on a big map.
@@ -50,7 +50,7 @@ def load_manifest(root: Path) -> Manifest:
 
 def write_manifest(root: Path, manifest: Manifest) -> Path:
     """Write atomically with a stable order, so an unchanged scan produces no diff."""
-    path = contained_path(root, root / MANIFEST_PATH)
+    path = own_path(root, MANIFEST_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = manifest.model_copy(
         update={
@@ -78,7 +78,7 @@ def write_manifest(root: Path, manifest: Manifest) -> Path:
         if not module["evidence"]:
             module.pop("evidence")
     text = yaml.safe_dump(payload, sort_keys=False, allow_unicode=True)
-    temporary = contained_path(root, path.with_suffix(".yml.tmp"))
+    temporary = own_path(root, MANIFEST_PATH.with_suffix(".yml.tmp"))
     temporary.write_text(text, encoding="utf-8")
     os.replace(temporary, path)
     return path

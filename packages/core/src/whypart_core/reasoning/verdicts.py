@@ -42,7 +42,7 @@ from whypart_core.reasoning.related import (
     is_retired,
     relate_decisions,
 )
-from whypart_core.repo_files import contained_path
+from whypart_core.repo_files import own_path
 
 VERDICTS_PATH = LEDGER_DIR / "verdicts.yml"
 VERDICTS_VERSION = "1"
@@ -127,7 +127,7 @@ def effective_verdicts(root: Path) -> dict[str, StoredVerdict]:
 
 def write_verdicts(root: Path, verdicts: Mapping[str, StoredVerdict]) -> Path:
     """Write every verdict, sorted by pair for a stable diff."""
-    path = contained_path(root, root / VERDICTS_PATH)
+    path = own_path(root, VERDICTS_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload: dict[str, Any] = {
         "version": VERDICTS_VERSION,
