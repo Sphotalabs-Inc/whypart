@@ -115,6 +115,8 @@ class _Recorder(BaseHTTPRequestHandler):
 
     def _answer(self) -> None:
         type(self).seen.append(dict(self.headers))
+        # Closing with the body unread resets the connection on Windows.
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
         self.send_response(self.status)
         if self.location:
             self.send_header("Location", self.location)
