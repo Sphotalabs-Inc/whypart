@@ -1,6 +1,6 @@
 [project]
 name = "whypart-workspace"
-version = "0.3.0a17"
+version = "0.3.0a18"
 description = "whypart monorepo workspace root"
 requires-python = ">=3.12"
 readme = "README.md"
