@@ -49,6 +49,7 @@ def compact_hit(
     superseded_by: str | None,
     *,
     conflicts: Sequence[ConflictPeer] = (),
+    narrowed_by: Sequence[DecisionRecord] = (),
     full: bool = False,
 ) -> dict[str, Any]:
     fm = record.frontmatter
@@ -65,6 +66,18 @@ def compact_hit(
     # Names the pending replacement, so two records that disagree are visibly linked.
     if fm.supersedes:
         hit["supersedes"] = fm.supersedes
+    if fm.narrows:
+        hit["narrows"] = fm.narrows
+    # The choice comes along, so the older record is never read without what changed it.
+    if narrowed_by:
+        hit["narrowed_by"] = [
+            {
+                "id": later.frontmatter.id,
+                "oversight": later.frontmatter.oversight.value,
+                "choice": later.frontmatter.choice,
+            }
+            for later in narrowed_by
+        ]
     if conflicts:
         hit["conflicts_with"] = [peer.model_dump(mode="json") for peer in conflicts]
     if fm.retired_reason:

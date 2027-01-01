@@ -249,6 +249,20 @@ Call **after** a meaningful choice is made (and before or with the PR).
 | `justifies` | no | Code loci, e.g. `["payments/retry.py::retry", "payments/retry.py:40-72"]` — needed for `why`; bare file paths are saved with a warning |
 | `body` | no | Optional markdown body |
 | `decision_id` | no | Stable id; auto-generated if omitted |
+| `supersedes` | no | Id of the decision this one replaces, once a person approves this one |
+| `narrows` | no | Ids of decisions that stay in force but that this one changes in part. Their hits gain `narrowed_by` |
+
+The result's `same_code`, when present, lists up to 8 decisions in force on the same `path::symbol` anchors, with `total`.
+
+#### `link_decision`
+
+Adds `narrows` or `supersedes` to a record that is still `pending`, after the user agrees.
+
+| Argument | Required | Notes |
+|---|---|---|
+| `decision_id` | yes | The record to add the link to |
+| `narrows` | no | Ids it changes in part |
+| `supersedes` | no | The id it replaces |
 
 **Output:** writes `.whypart/decisions/<id>.md` in the app repo. Commit it with the change. The
 result also carries:
@@ -275,7 +289,8 @@ cover that code, so you change it knowing why it is the way it is.
 When making a non-trivial architectural or behavioral choice:
 1. Call MCP `query_decisions` with a short description (use `semantic: true` when available).
 2. Prefer aligning with prior Decision records; if diverging, explain why in the new record
-   and pass the old record's id as `supersedes` when the new one replaces it.
+   and pass the old record's id as `supersedes` when the new one replaces it, or in `narrows`
+   when the old one stands apart from an exception. A hit's `narrowed_by` says what changed.
 3. After deciding, call `record_decision` with `ai_tool` set to the active tool (e.g.
    `claude-code`, `cursor`, `copilot`), `model` set to the exact model id, and `justifies`
    loci as `path::symbol` or `path:START-END`.

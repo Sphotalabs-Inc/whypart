@@ -50,6 +50,8 @@ class DecisionSummary(BaseModel):
     superseded_decided_by: str | None = None
     superseded_at: datetime | None = None
     superseded_reason: str | None = None
+    narrows: list[str] = []
+    narrowed_by: list[str] = []
     justifies: list[str]
     watchers: list[str]
     # What a reviewer vouches for beyond the choice: carried so a surface can show
@@ -82,6 +84,7 @@ def decision_summary(
     git_dates: Mapping[str, datetime] | None = None,
     successors: Mapping[str, str] | None = None,
     *,
+    narrowed_by: Sequence[str] = (),
     reasons: Sequence[DescribedReason] = (),
     needs_review: bool = False,
 ) -> DecisionSummary:
@@ -102,6 +105,8 @@ def decision_summary(
         superseded_decided_by=fm.superseded_decided_by,
         superseded_at=fm.superseded_at,
         superseded_reason=fm.superseded_reason,
+        narrows=list(fm.narrows or []),
+        narrowed_by=list(narrowed_by),
         id=fm.id,
         status=fm.status.value,
         context=fm.context,

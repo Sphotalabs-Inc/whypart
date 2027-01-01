@@ -13,6 +13,7 @@ from whypart_core.decisions.fingerprint import (
     read_lines,
     resolve_anchor,
 )
+from whypart_core.decisions.narrowing import narrowed_by_map
 from whypart_core.decisions.service import superseded_by_map
 from whypart_core.models.decision import DecisionRecord
 from whypart_core.reasoning.anchors import missing_symbols
@@ -51,6 +52,7 @@ class WhyHit:
     record: DecisionRecord
     match: MatchKind
     superseded_by: str | None = None
+    narrowed_by: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -188,6 +190,7 @@ def resolve_why(
     within = _spans_in_target(lines, target)
     gone = _gone_symbols(records, target.path, lines)
     superseded_map = superseded_by_map(records)
+    narrowers = narrowed_by_map(records)
     hits: list[WhyHit] = []
     for record in records:
         kind = _record_kind(record, target, target_symbol, lines, within, gone)
@@ -197,6 +200,9 @@ def resolve_why(
                     record=record,
                     match=kind,
                     superseded_by=superseded_map.get(record.frontmatter.id),
+                    narrowed_by=tuple(
+                        r.frontmatter.id for r in narrowers.get(record.frontmatter.id, [])
+                    ),
                 )
             )
     hits.sort(key=lambda hit: hit.record.frontmatter.id)
@@ -249,6 +255,8 @@ def why_payload(
                 "id": hit.record.frontmatter.id,
                 "status": hit.record.frontmatter.status.value,
                 "superseded_by": hit.superseded_by,
+                "narrows": hit.record.frontmatter.narrows or [],
+                "narrowed_by": list(hit.narrowed_by),
                 "retired_reason": hit.record.frontmatter.retired_reason,
                 "superseded_reason": hit.record.frontmatter.superseded_reason,
                 "context": hit.record.frontmatter.context,
