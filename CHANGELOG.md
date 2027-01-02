@@ -2,7 +2,7 @@
 
 Versions move in lockstep across `whypart-core`, `whypart` and `whypart-mcp`.
 
-## Unreleased
+## 0.3.0a18 — pre-release
 
 Run `whypart init` again after upgrading, to update the agent rule.
 
@@ -13,6 +13,7 @@ Run `whypart init` again after upgrading, to update the agent rule.
 - `record_decision` returns `same_code`, the other decisions on the same functions, and the new
   `link_decision` tool records which of them the new one replaces or narrows.
 - Older versions ignore `narrows`, and drop it if they rewrite the record.
+- You are asked to review a decision that narrows another, at every review level.
 
 ### Security
 
