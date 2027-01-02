@@ -13,7 +13,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from whypart_core.importer.scan import RULE_BEGIN, RULE_BLOCK, RULE_END
+from whypart_core.importer.scan import CURSOR_RULE_PATH, RULE_BEGIN, RULE_BLOCK, RULE_END
 from whypart_core.repo_files import contained_path
 
 from whypart_cli.config_formats import has_server, server_config_text
@@ -90,7 +90,7 @@ TARGETS = (
         "cursor",
         "Cursor",
         ".cursor/mcp.json",
-        ".cursor/rules/whypart.mdc",
+        CURSOR_RULE_PATH.as_posix(),
         owns_rule_file=True,
     ),
     AgentTarget(

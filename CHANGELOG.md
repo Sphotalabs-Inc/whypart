@@ -14,6 +14,7 @@ Run `whypart init` again after upgrading, to update the agent rule.
   `link_decision` tool records which of them the new one replaces or narrows.
 - Older versions ignore `narrows`, and drop it if they rewrite the record.
 - You are asked to review a decision that narrows another, at every review level.
+- `import` and `catchup` read Cursor's `.mdc` rule files, without their settings header.
 
 ### Security
 

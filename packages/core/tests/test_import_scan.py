@@ -5,7 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from whypart_core.importer.scan import commit_sources, scan_docs, scannable_paths
+from whypart_core.importer.scan import (
+    commit_sources,
+    count_scannable_docs,
+    scan_docs,
+    scannable_paths,
+)
 
 
 def _write(root: Path, rel: str, text: str = "x") -> None:
@@ -115,3 +120,26 @@ def test_person_trailers_never_leave_and_never_count_towards_the_floor() -> None
     assert [source.path for source in sources] == ["git:" + "e" * 12]
     assert "example.com" not in sources[0].text and "-by:" not in sources[0].text
     assert sources[0].text.endswith("comparisons must be total.")
+
+
+@pytest.mark.phase_5
+def test_scan_reads_cursor_mdc_rules_without_their_settings(tmp_path: Path) -> None:
+    rule = "---\ndescription: payments\nglobs: src/**\nalwaysApply: false\n---\n\nUse Stripe.\n"
+    _write(tmp_path, ".cursor/rules/payments.mdc", rule)
+
+    [source] = scan_docs(tmp_path)
+    assert source.path == ".cursor/rules/payments.mdc"
+    assert source.text.strip() == "Use Stripe."
+    assert count_scannable_docs(tmp_path) == 1
+    assert scannable_paths([source.path]) == [source.path]
+
+
+@pytest.mark.phase_5
+def test_scan_skips_the_cursor_rule_init_writes(tmp_path: Path) -> None:
+    """whypart's own Cursor rule has no markers; it must not be read back as the repo's prose."""
+    for rel in (".cursor/rules/whypart.mdc", "app/.cursor/rules/whypart.mdc"):
+        _write(tmp_path, rel, "# whypart\n\nCall decisions_for.\n")
+
+    assert scan_docs(tmp_path) == []
+    assert count_scannable_docs(tmp_path) == 0
+    assert scannable_paths([".cursor/rules/whypart.mdc"]) == []

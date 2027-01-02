@@ -371,9 +371,9 @@ Each of these is independent. Skip them on a first try.
 
 ### 5.1 Backfill decisions from docs you already have
 
-Most repos have decisions buried in `CLAUDE.md`, `.cursorrules` or `docs/*.md`. `import`
-reads them with a model you choose and stages **proposals**; nothing reaches the ledger until
-you confirm.
+Most repos have decisions buried in `CLAUDE.md`, `.cursorrules`, `.cursor/rules/*.mdc` or
+`docs/*.md`. `import` reads them with a model you choose and stages **proposals**; nothing
+reaches the ledger until you confirm.
 
 ```bash
 whypart config --provider anthropic --model claude-sonnet-5 --api-key-env ANTHROPIC_API_KEY

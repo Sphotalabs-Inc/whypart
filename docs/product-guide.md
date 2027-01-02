@@ -37,7 +37,7 @@ If most hints on your repo turn out wrong, that's a tuning problem, not somethin
 
 **1. Live, while you code.** Wire the MCP server into Cursor / Claude Code (see `integration.md`). Your agent calls `record_decision` after a real choice and `query_decisions` before making one — decisions accrue as you work, with zero extra steps.
 
-**2. Import from what you've already written.** Most repos already have decisions buried in `claude.md`, `.cursorrules`, or a `docs/*.md` file — just not in a reviewable, queryable form. `whypart import` reads those docs, proposes decision records, and — the useful part — checks new proposals against each other and your existing ledger for **contradictions**. This is often how the first real value shows up: two docs quietly disagreeing about the same thing.
+**2. Import from what you've already written.** Most repos already have decisions buried in `claude.md`, `.cursorrules`, `.cursor/rules/*.mdc`, or a `docs/*.md` file — just not in a reviewable, queryable form. `whypart import` reads those docs, proposes decision records, and — the useful part — checks new proposals against each other and your existing ledger for **contradictions**. This is often how the first real value shows up: two docs quietly disagreeing about the same thing.
 
 Either way, nothing is written to the ledger without a human confirming it first.
 
