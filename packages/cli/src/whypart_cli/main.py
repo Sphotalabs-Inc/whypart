@@ -22,6 +22,7 @@ from whypart_cli.mcp_cmd import run_mcp_cmd
 from whypart_cli.modules_cmd import run_modules_cmd
 from whypart_cli.parser import build_parser
 from whypart_cli.retire_cmd import run_retire_cmd
+from whypart_cli.review_by_cmd import run_review_by_cmd
 from whypart_cli.review_level_cmd import run_review_level_cmd
 from whypart_cli.status_cmd import run_reject_cmd, run_status_cmd
 from whypart_cli.supersede_cmd import run_supersede_cmd
@@ -166,6 +167,10 @@ def main(argv: list[str] | None = None) -> int:
             decision_id=args.decision_id,
             reason=args.reason,
             retired_by=args.retired_by,
+        )
+    if args.command == "review-by":
+        return run_review_by_cmd(
+            root=args.root, decision_id=args.decision_id, when=args.date, owner=args.owner
         )
     if args.command == "review-level":
         return run_review_level_cmd(root=args.root, level=args.level)

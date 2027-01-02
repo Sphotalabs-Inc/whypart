@@ -60,6 +60,7 @@ def build_decision_record(
         narrows=list(inp.narrows) or None,
         justifies=list(inp.justifies),
         watchers=list(inp.watchers),
+        review_by=inp.review_by,
         confidence=inp.confidence,
         context=inp.context,
         choice=inp.choice,

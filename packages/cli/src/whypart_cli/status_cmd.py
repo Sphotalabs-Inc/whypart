@@ -158,6 +158,12 @@ def run_status_cmd(
         print("stale (assumption breached):")
         for d in view.stale:
             print(f"  {d.id}  {d.choice or ''}")
+    due = [d for d in view.decisions if d.review_due]
+    if due:
+        print("review date passed (check each still holds):")
+        for d in due:
+            asks = f"  ask {d.owner}" if d.owner else ""
+            print(f"  {d.id}  {d.review_by}{asks}  {d.choice or ''}")
     if view.conflicts:
         print("conflicts (judged: same question, answers clash):")
         for conflict in view.conflicts:

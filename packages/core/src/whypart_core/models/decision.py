@@ -1,7 +1,7 @@
 """Decision record domain types."""
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated
 
@@ -68,6 +68,16 @@ def normalize_effort(value: object) -> str | None:
     """The reasoning effort as a lowercase label, or None when there is no usable one."""
     label = str(value or "").strip().lower()
     return label if _EFFORT_LABEL.fullmatch(label) else None
+
+
+def normalize_review_by(value: object) -> date | None:
+    """A ``YYYY-MM-DD`` review date, or None when there is no usable one."""
+    if isinstance(value, date):
+        return value
+    try:
+        return date.fromisoformat(str(value or "").strip())
+    except ValueError:
+        return None
 
 
 class DecisionStatus(StrEnum):
@@ -201,6 +211,14 @@ class DecisionFrontmatter(BaseModel):
             "rather than empty, so records without it are written as before."
         ),
     )
+    owner: str | None = Field(
+        default=None,
+        description="Who to ask when the review date passes (same PII exception as approved_by)",
+    )
+    review_by: date | None = Field(
+        default=None,
+        description="After this date, check the decision still holds; nothing expires by itself",
+    )
     retired_by: str | None = Field(
         default=None,
         description="Who took the decision out of force (same PII exception as approved_by)",
@@ -270,6 +288,8 @@ class RecordDecisionInput(BaseModel):
         default_factory=list,
         description="Ids of ledger decisions this one changes in part; they stay in force",
     )
+
+    review_by: Annotated[date | None, BeforeValidator(normalize_review_by)] = None
 
     @model_validator(mode="after")
     def _require_model_for_ai_tool(self) -> "RecordDecisionInput":

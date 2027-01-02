@@ -107,6 +107,7 @@ def lint_decision_text(record: DecisionRecord) -> None:
         record.frontmatter.approved_by,
         record.frontmatter.retired_by,
         record.frontmatter.superseded_decided_by,
+        record.frontmatter.owner,
     )
     for name in named:
         if name:

@@ -21,7 +21,8 @@
   function badges(d) {
     const esc = global.WpRender.escapeHtml;
     const seen = {};
-    return reasons(d)
+    const due = d.review_due ? ' <span class="badge reason-badge">review date passed</span>' : "";
+    return due + reasons(d)
       .map(function (r) {
         if (seen[r.kind]) return "";
         seen[r.kind] = true;

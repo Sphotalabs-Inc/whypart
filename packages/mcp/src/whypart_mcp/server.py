@@ -82,6 +82,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
         decision_id: str | None = None,
         supersedes: str | None = None,
         narrows: list[str] | None = None,
+        review_by: str | None = None,
     ) -> str:
         """Record a governance decision as `.whypart/decisions/<id>.md`.
 
@@ -102,6 +103,8 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
             marked superseded; use it instead of silently contradicting a prior decision.
         narrows: ids of decisions that stay in force but that this one changes in part, for
             example by adding an exception.
+        review_by: YYYY-MM-DD, only when the reason can stop being true without a code change
+            (a deadline, a trial, a temporary limit). Do not set one otherwise.
 
         The result says whether the user should be asked to review this record
         (``review.needed``, by the level they set, with ``review.reasons``) and how many
@@ -134,6 +137,7 @@ def create_mcp_server(*, repo_root: Path | None = None) -> FastMCP:
                 decision_id=decision_id,
                 supersedes=supersedes,
                 narrows=narrows,
+                review_by=review_by,
             )
         )
 
