@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from whypart_core.decisions import render_decision_markdown
+from whypart_core.decisions.review_date import review_due
 from whypart_core.models.decision import DecisionOversight, DecisionRecord
 from whypart_core.models.decision import in_force as core_in_force
 from whypart_core.reasoning.verdicts import ConflictPeer
@@ -75,6 +76,12 @@ def compact_hit(
         hit["supersedes"] = fm.supersedes
     if fm.narrows:
         hit["narrows"] = fm.narrows
+    # Left out until set. ``review_due`` is what an agent acts on.
+    if fm.review_by:
+        hit["review_by"] = fm.review_by.isoformat()
+        hit["review_due"] = review_due(record)
+        if fm.owner:
+            hit["owner"] = fm.owner
     # The choice comes along, so the older record is never read without what changed it.
     if narrowed_by:
         hit["narrowed_by"] = [

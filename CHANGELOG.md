@@ -14,6 +14,11 @@ Run `whypart init` again after upgrading, to update the agent rule.
   `link_decision` tool records which of them the new one replaces or narrows.
 - Older versions ignore `narrows`, and drop it if they rewrite the record.
 - You are asked to review a decision that narrows another, at every review level.
+- A decision can have a review date and an owner, set with
+  `whypart review-by <id> <date> [--owner <who>]`. Once the date passes, `status` and the Review
+  tab list it and agents are told to ask before relying on it. Agents can propose a date.
+- Older versions ignore both, and drop them if they rewrite the record.
+- `import` and `catchup` read Cursor's `.mdc` rule files, without their settings header.
 
 ### Security
 

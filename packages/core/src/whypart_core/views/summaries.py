@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel
 
 from whypart_core.decisions.format import decision_filename
+from whypart_core.decisions.review_date import review_due
 from whypart_core.models.decision import DecisionRecord
 from whypart_core.views.review_need import DescribedReason
 
@@ -50,6 +51,9 @@ class DecisionSummary(BaseModel):
     superseded_decided_by: str | None = None
     superseded_at: datetime | None = None
     superseded_reason: str | None = None
+    owner: str | None = None
+    review_by: date | None = None
+    review_due: bool = False
     narrows: list[str] = []
     narrowed_by: list[str] = []
     justifies: list[str]
@@ -105,6 +109,9 @@ def decision_summary(
         superseded_decided_by=fm.superseded_decided_by,
         superseded_at=fm.superseded_at,
         superseded_reason=fm.superseded_reason,
+        owner=fm.owner,
+        review_by=fm.review_by,
+        review_due=review_due(record),
         narrows=list(fm.narrows or []),
         narrowed_by=list(narrowed_by),
         id=fm.id,

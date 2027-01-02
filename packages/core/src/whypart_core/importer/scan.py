@@ -16,7 +16,10 @@ from whypart_core.layout import LEDGER_DIR
 from whypart_core.repo_files import resolves_inside
 
 # Non-markdown decision-bearing files worth scanning, plus all markdown.
-DEFAULT_DOC_GLOBS: tuple[str, ...] = (".cursorrules", "**/*.md")
+DEFAULT_DOC_GLOBS: tuple[str, ...] = (".cursorrules", "**/*.md", "**/*.mdc")
+# A Cursor `.mdc` rule opens with settings (description, globs, alwaysApply), not prose.
+MDC_SUFFIX = ".mdc"
+_FRONTMATTER = re.compile(r"\A---\n.*?^---[ \t]*(?:\n|\Z)", re.DOTALL | re.MULTILINE)
 
 # The block `init` writes into an agent's shared rule file (CLAUDE.md, AGENTS.md, ...). It is
 # tooling text, not the repo's own prose, so a scan must neither read it nor count a file for it.
@@ -26,6 +29,8 @@ RULE_BLOCK = re.compile(re.escape(RULE_BEGIN) + r".*?" + re.escape(RULE_END), re
 # A file bigger than the rule block plus markers cannot hold only the rule, so counting
 # need not open it; a test pins the rule under this size.
 RULE_ONLY_MAX_BYTES = 4096
+# The one rule file `init` writes whole, with no markers, so it is known by where it sits.
+CURSOR_RULE_PATH = PurePosixPath(".cursor/rules/whypart.mdc")
 
 # Commit sources are addressed `git:<sha>` — deliberately not a valid file path,
 # so a decision's source_ref makes plain it came from history, not a document.
@@ -74,17 +79,26 @@ def strip_rule_blocks(text: str) -> str:
     return RULE_BLOCK.sub("", text)
 
 
+def _prose(path: Path, text: str) -> str:
+    """The part of a document's ``text`` that the repo's own authors wrote."""
+    if path.suffix == MDC_SUFFIX:
+        text = _FRONTMATTER.sub("", text)
+    return strip_rule_blocks(text)
+
+
 def _has_prose(path: Path) -> bool:
     """False for a file that holds nothing but the whypart rule (or nothing at all)."""
     try:
         if path.stat().st_size > RULE_ONLY_MAX_BYTES:
             return True
-        return bool(strip_rule_blocks(path.read_text(encoding="utf-8")).strip())
+        return bool(_prose(path, path.read_text(encoding="utf-8")).strip())
     except (UnicodeDecodeError, OSError):
         return True
 
 
 def _is_excluded(parts: tuple[str, ...], exclude_parts: frozenset[str]) -> bool:
+    if parts[-len(CURSOR_RULE_PATH.parts) :] == CURSOR_RULE_PATH.parts:
+        return True
     return any(part in exclude_parts or "venv" in part for part in parts)
 
 
@@ -200,7 +214,7 @@ def scan_docs(
                 text = path.read_text(encoding="utf-8")
             except (UnicodeDecodeError, OSError):
                 continue
-            text = strip_rule_blocks(text)
+            text = _prose(path, text)
             if not text.strip():
                 continue
             seen[rel_posix] = ImportSource(path=rel_posix, text=text)

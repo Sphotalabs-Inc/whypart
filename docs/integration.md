@@ -251,6 +251,7 @@ Call **after** a meaningful choice is made (and before or with the PR).
 | `decision_id` | no | Stable id; auto-generated if omitted |
 | `supersedes` | no | Id of the decision this one replaces, once a person approves this one |
 | `narrows` | no | Ids of decisions that stay in force but that this one changes in part. Their hits gain `narrowed_by` |
+| `review_by` | no | `YYYY-MM-DD` to check the decision still holds, for a reason that can end without a code change. Hits then carry `review_by` and `review_due`, and `owner` once a person sets one |
 
 The result's `same_code`, when present, lists up to 8 decisions in force on the same `path::symbol` anchors, with `total`.
 
@@ -284,7 +285,8 @@ adapt it for another agent:
 # whypart
 
 Before editing a file, call MCP `decisions_for` with its path: it returns the decisions that
-cover that code, so you change it knowing why it is the way it is.
+cover that code, so you change it knowing why it is the way it is. If one says `review_due`,
+its review date has passed: tell the user, and ask whether it still holds before you rely on it.
 
 When making a non-trivial architectural or behavioral choice:
 1. Call MCP `query_decisions` with a short description (use `semantic: true` when available).

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from whypart_core.decisions.review_date import review_due
 from whypart_core.models.decision import OUT_OF_FORCE, DecisionOversight, DecisionStatus
 from whypart_core.reasoning import MatchKind, Nearby, WhyHit
 from whypart_core.reasoning.why import WhyTarget, match_rank
@@ -62,6 +63,10 @@ def _status_lines(hit: WhyHit) -> list[str]:
         lines.append(f"  status: superseded{successor} — see the successor for current guidance")
         if fm.superseded_reason:
             lines.append(f"  why it was superseded: {fm.superseded_reason}")
+    if fm.review_by:
+        asks = f", owner {fm.owner}" if fm.owner else ""
+        passed = " — date passed, check it still holds" if review_due(hit.record) else ""
+        lines.append(f"  review by: {fm.review_by.isoformat()}{asks}{passed}")
     if fm.narrows:
         lines.append(f"  narrows: {', '.join(fm.narrows)}")
     if hit.narrowed_by:

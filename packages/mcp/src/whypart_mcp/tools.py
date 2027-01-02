@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -102,6 +102,12 @@ def _effort_warnings(given: object, kept: str | None) -> list[str]:
     return ["effort was left out: pass a short level such as 'low', 'medium' or 'high'"]
 
 
+def _review_by_warnings(given: object, kept: date | None) -> list[str]:
+    if not given or kept:
+        return []
+    return ["review_by was left out: pass a date as YYYY-MM-DD"]
+
+
 def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
     proposed_by_raw = kwargs.get("proposed_by")
     proposed_by = DecisionProposer(proposed_by_raw) if proposed_by_raw else None
@@ -122,6 +128,7 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
         decision_id=kwargs.get("decision_id"),
         supersedes=kwargs.get("supersedes"),
         narrows=list(kwargs.get("narrows") or []),
+        review_by=kwargs.get("review_by"),
     )
     try:
         record, path = record_decision_to_path(inp, root=repo_root, recorded_at=datetime.now(UTC))
@@ -136,6 +143,7 @@ def call_record_decision(repo_root: Path, **kwargs: Any) -> dict[str, Any]:
         + _supersede_warnings(kwargs.get("supersedes"))
         + _proposed_by_warnings(proposed_by)
         + _effort_warnings(kwargs.get("effort"), inp.effort)
+        + _review_by_warnings(kwargs.get("review_by"), inp.review_by)
         + status_warnings
     )
     if anchor_warnings:

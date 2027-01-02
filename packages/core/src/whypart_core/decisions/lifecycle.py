@@ -25,9 +25,10 @@ class RetireError(ValueError):
     """The decision cannot be taken out of force."""
 
 
-def _in_force(
-    decision_id: str, *, root: Path, decisions_dir: Path | None
+def load_in_force(
+    decision_id: str, *, root: Path, decisions_dir: Path | None = None
 ) -> tuple[Path, DecisionRecord]:
+    """The file and record of a ledger decision that is neither retired nor superseded."""
     path = contained_dir(root, decisions_dir or DECISIONS_DIR) / decision_filename(decision_id)
     if not path.is_file():
         raise RetireError(f"no decision {decision_id!r} in the ledger")
@@ -40,7 +41,7 @@ def _in_force(
 
 def require_in_force(decision_id: str, *, root: Path, decisions_dir: Path | None = None) -> None:
     """Raise RetireError unless ``decision_id`` is a ledger decision still in force."""
-    _in_force(decision_id, root=root, decisions_dir=decisions_dir)
+    load_in_force(decision_id, root=root, decisions_dir=decisions_dir)
 
 
 def retire_decision(
@@ -58,7 +59,7 @@ def retire_decision(
         raise RetireError("retired_by is required: who is retiring this decision?")
     if not why:
         raise RetireError("a reason is required: why does this decision no longer apply?")
-    path, record = _in_force(decision_id, root=root, decisions_dir=decisions_dir)
+    path, record = load_in_force(decision_id, root=root, decisions_dir=decisions_dir)
     record.frontmatter.status = DecisionStatus.RETIRED
     record.frontmatter.retired_by = who
     record.frontmatter.retired_at = retired_at
@@ -90,7 +91,7 @@ def supersede_decision(
         raise RetireError("a reason is required: why does the other decision stand?")
     if successor_id == decision_id:
         raise RetireError("a decision cannot supersede itself")
-    path, record = _in_force(decision_id, root=root, decisions_dir=decisions_dir)
+    path, record = load_in_force(decision_id, root=root, decisions_dir=decisions_dir)
     # Pointing at a decision that is itself out of force would leave no guidance in force.
     require_in_force(successor_id, root=root, decisions_dir=decisions_dir)
     record.frontmatter.status = DecisionStatus.SUPERSEDED
@@ -107,7 +108,7 @@ def mark_superseded(
     decision_id: str, *, root: Path, decisions_dir: Path | None = None
 ) -> DecisionRecord:
     """Mark a decision ``superseded``; its successor names it in ``supersedes``."""
-    path, record = _in_force(decision_id, root=root, decisions_dir=decisions_dir)
+    path, record = load_in_force(decision_id, root=root, decisions_dir=decisions_dir)
     record.frontmatter.status = DecisionStatus.SUPERSEDED
     write_decision_file(path, record)
     return record

@@ -14,6 +14,7 @@ from whypart_core.decisions.fingerprint import (
     resolve_anchor,
 )
 from whypart_core.decisions.narrowing import narrowed_by_map
+from whypart_core.decisions.review_date import review_due
 from whypart_core.decisions.service import superseded_by_map
 from whypart_core.models.decision import DecisionRecord
 from whypart_core.reasoning.anchors import missing_symbols
@@ -257,6 +258,13 @@ def why_payload(
                 "superseded_by": hit.superseded_by,
                 "narrows": hit.record.frontmatter.narrows or [],
                 "narrowed_by": list(hit.narrowed_by),
+                "owner": hit.record.frontmatter.owner,
+                "review_by": (
+                    hit.record.frontmatter.review_by.isoformat()
+                    if hit.record.frontmatter.review_by
+                    else None
+                ),
+                "review_due": review_due(hit.record),
                 "retired_reason": hit.record.frontmatter.retired_reason,
                 "superseded_reason": hit.record.frontmatter.superseded_reason,
                 "context": hit.record.frontmatter.context,

@@ -18,6 +18,7 @@ from whypart_cli.judge_cmd import add_judge_parser
 from whypart_cli.map_cmd import add_map_parser
 from whypart_cli.modules_cmd import add_modules_parser
 from whypart_cli.retire_cmd import add_retire_parser
+from whypart_cli.review_by_cmd import add_review_by_parser
 from whypart_cli.review_level_cmd import add_review_level_parser
 from whypart_cli.supersede_cmd import add_supersede_parser
 
@@ -25,7 +26,7 @@ from whypart_cli.supersede_cmd import add_supersede_parser
 COMMAND_GROUPS = """\
 command groups:
   everyday   init, ui, why, status
-  review     confirm, reject, approve, retire, supersede, dismiss
+  review     confirm, reject, approve, retire, supersede, dismiss, review-by
   setup      config, consent, conflict-config, review-level
   advanced   import, catchup, judge, map, modules, check, mcp
 
@@ -239,6 +240,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_modules_parser(sub)
     add_approve_parser(sub)
     add_retire_parser(sub)
+    add_review_by_parser(sub)
     add_supersede_parser(sub)
     add_review_level_parser(sub)
 

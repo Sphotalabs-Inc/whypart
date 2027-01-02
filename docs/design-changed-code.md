@@ -1,6 +1,7 @@
 # Design: decisions that may be out of date
 
-**Status:** `narrows` and the record-time matches are built. The review date is not.
+**Status:** `narrows`, the record-time matches and the review date are built. A decision also has
+an `owner`, set by a person with the date.
 
 ## Problem
 
@@ -98,7 +99,6 @@ agent asks before relying on it. The date is set on purpose, so it cannot be noi
 - Decisions that share no symbol: 3 of the 7 existing `supersedes` links would not have been
   found this way.
 
-## Order of work
+## Still open
 
-1. Have a person label a sample of the pairs, as a check on the AI labels.
-2. `review_by`.
+Have a person label a sample of the pairs, as a check on the AI labels.

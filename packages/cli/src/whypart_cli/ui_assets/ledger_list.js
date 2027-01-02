@@ -127,6 +127,20 @@
     );
   }
 
+  /** Past their review date, whatever their verdict: the owner checks each still holds. */
+  function dueHtml(view) {
+    const due = (view.decisions || []).filter(function (d) {
+      return d.review_due;
+    });
+    if (!due.length) return "";
+    return card(
+      "Review date passed (" + due.length + ")",
+      '<p class="hint">Check each still holds. Move or remove the date with ' +
+        "<code>whypart review-by</code>, or mark it No longer applies.</p>" +
+        due.map(decisionRow).join("")
+    );
+  }
+
   /** The Review tab: the level, what waits at it, and the rest of the pending decisions. */
   function queueHtml(view) {
     if (isEmpty(view)) {
@@ -140,7 +154,7 @@
       );
     }
     const unreviewed = pending(view, global.WpNeeds.isUnreviewed);
-    return global.WpLevel.html(view) + waitingHtml(view, unreviewed.length) + unreviewedHtml(unreviewed);
+    return global.WpLevel.html(view) + waitingHtml(view, unreviewed.length) + dueHtml(view) + unreviewedHtml(unreviewed);
   }
 
   function decisionsById(view) {

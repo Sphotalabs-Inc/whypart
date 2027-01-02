@@ -334,6 +334,21 @@ and classes. It asks you about any the new one replaces or narrows, and links th
 Retired and superseded decisions stay visible, labelled, and drop out of conflicts, coverage and
 the waiting list.
 
+**Review date.** Some reasons end without any code changing: a trial, a deadline, a temporary
+limit. Give such a decision a date and an owner:
+
+```bash
+whypart review-by dec_dhzm4x 2027-03-01                # you are the owner
+whypart review-by dec_dhzm4x 2027-03-01 --owner sam    # someone else is
+whypart review-by dec_dhzm4x none                      # remove both
+```
+
+Once the date has passed, `whypart status` and the Review tab list the decision, and your agent
+is told to ask whether it still holds before relying on it. Nothing is retired or hidden, and no
+one is notified: you see it the next time you look. Your agent can propose a date when it records
+a decision, but only this command sets an owner. The date says when to look, not whether the
+decision is still true.
+
 ### 4.5 Ask why
 
 `why` works on a file, a line, or a function:
@@ -371,9 +386,9 @@ Each of these is independent. Skip them on a first try.
 
 ### 5.1 Backfill decisions from docs you already have
 
-Most repos have decisions buried in `CLAUDE.md`, `.cursorrules` or `docs/*.md`. `import`
-reads them with a model you choose and stages **proposals**; nothing reaches the ledger until
-you confirm.
+Most repos have decisions buried in `CLAUDE.md`, `.cursorrules`, `.cursor/rules/*.mdc` or
+`docs/*.md`. `import` reads them with a model you choose and stages **proposals**; nothing
+reaches the ledger until you confirm.
 
 ```bash
 whypart config --provider anthropic --model claude-sonnet-5 --api-key-env ANTHROPIC_API_KEY
@@ -572,6 +587,7 @@ the agent sees only what it can already see in your repo.
 | `whypart review-level [all\|standard\|minimal]` | Show or change how much you are asked to review (§4.3) |
 | `whypart approve <id>` | Give a pending decision a verdict, as your git identity |
 | `whypart retire <id> --reason <why>` | Take a decision that no longer applies out of force |
+| `whypart review-by <id> <date\|none> [--owner <who>]` | Set when to check a decision still holds (§4.4) |
 | `whypart supersede <id> --successor <id> --reason <why>` | Settle two decisions that clash: the first is kept as history and points at the one that stands |
 | `whypart why <path[:line\|::function]>` | Which decision explains this line, function, or file |
 | `whypart import` / `catchup` | Propose decisions from docs and commits |
